@@ -27,6 +27,12 @@ body {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .28 0 0 0 0 .25 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f)'/%3E%3C/svg%3E");
 }
 .stage { position: fixed; inset: 0 0 var(--footer-h) 0; z-index: 1; }
+/* First load: html[data-boot] is set before the first paint (layout.tsx) and cleared once the stamp engine has laid the
+   page out for its URL, so a section link doesn't flash the home headline and footer first, and nothing (the footer, the
+   dimmed stamps) animates into its starting state. If the script never clears it, everything shows after 3s anyway. */
+html[data-boot] .tagline, html[data-boot] .footer, html[data-boot] #content { visibility: hidden; animation: boot-show 0s 3s forwards; }
+html[data-boot] *, html[data-boot] *::before, html[data-boot] *::after { transition: none !important; }
+@keyframes boot-show { to { visibility: visible; } }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 6px var(--paper); }
 
 /* stamps */

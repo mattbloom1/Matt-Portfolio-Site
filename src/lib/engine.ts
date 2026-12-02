@@ -25,6 +25,9 @@ let order: SectionId[] = []; // ids in mini-nav slots, left to right
 let busy = false;
 let clockTimer = 0;
 let disposed = false;
+/** The home fan-in while it runs: a re-layout then moves only the slots, so the stamps keep flying into them. */
+let intro: gsap.core.Timeline | null = null;
+const endIntro = () => { intro?.kill(); intro = null; };
 /** End a transition, then re-sync with the URL/viewport if they changed meanwhile. */
 function done() {
   busy = false;
@@ -243,7 +246,7 @@ function layoutNav() {
   const { rects } = measureNav();
   for (const s of SECTIONS) {
     const el = stampEls.get(s.id)!, { left, top, w } = rects[s.id], o = offsetOf(s.id);
-    gsap.set(el, { left, top, width: w, rotation: tilt[s.id], x: o.x, y: o.y, opacity: 1, scale: 1 });
+    gsap.set(el, intro ? { left, top, width: w } : { left, top, width: w, rotation: tilt[s.id], x: o.x, y: o.y, opacity: 1, scale: 1 });
   }
   stampsEl.dataset.mode = 'nav';
 }
@@ -439,6 +442,7 @@ async function select(id: SectionId) {
     then the page fades up. Labels and dimming wait until the stamps land (CSS, while data-moving is set). */
 async function navToPage(id: SectionId) {
   busy = true;
+  endIntro();
   stage.dataset.moving = '';
   const stamps = [...stampEls.values()];
   gsap.killTweensOf(stamps);
@@ -510,18 +514,16 @@ async function goHome() {
 
 /* ---------- entrances ---------- */
 function fanIn() {
-  const W = stage.clientWidth;
-  if (!reduce) {
-    gsap.set([...stampEls.values()], { pointerEvents: 'none' });
-    gsap.delayedCall(T(1.4) + SECTIONS.length * 0.08 + 0.05, () => { if (!disposed && state === 'nav') gsap.set([...stampEls.values()], { pointerEvents: 'auto' }); });
-  }
+  const W = stage.clientWidth, stamps = [...stampEls.values()];
+  if (!reduce) gsap.set(stamps, { pointerEvents: 'none' });
+  intro = gsap.timeline({ onComplete: () => { intro = null; if (!disposed && state === 'nav') gsap.set(stamps, { pointerEvents: 'auto' }); } });
   SECTIONS.forEach((s, i) => {
     const el = stampEls.get(s.id)!;
     const side = i % 2 === 0 ? -1 : 1;
-    if (reduce) { gsap.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.2 }); return; }
-    gsap.fromTo(el,
+    if (reduce) { intro!.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0); return; }
+    intro!.fromTo(el,
       { x: side * W * 0.9, y: gsap.utils.random(-120, 120), rotation: tilt[s.id] + side * gsap.utils.random(25, 60), opacity: 0 },
-      { x: offsetOf(s.id).x, y: offsetOf(s.id).y, rotation: tilt[s.id], opacity: 1, duration: T(1.4), delay: i * 0.08 * (reduce ? 0 : 1), ease: 'power3.out', overwrite: 'auto' });
+      { x: offsetOf(s.id).x, y: offsetOf(s.id).y, rotation: tilt[s.id], opacity: 1, duration: T(1.4), ease: 'power3.out' }, i * 0.08);
   });
 }
 
@@ -550,6 +552,7 @@ function enterInstant(id: SectionId | null, slug: string | null = null) {
   delete stage.dataset.detailOpen; // a leftover open project would keep the stamps hidden (blank page)
   contentEl.querySelectorAll<HTMLElement>('.detail').forEach((d) => { d.hidden = true; });
   setModal(false);
+  endIntro();
   gsap.killTweensOf([...stampEls.values(), contentEl]);
   stampEls.forEach((el) => { gsap.set(el, { pointerEvents: 'auto', opacity: 1 }); el.removeAttribute('tabindex'); });
   if (id) {
@@ -725,6 +728,9 @@ document.fonts?.ready.then(() => { if (!disposed) onResize(); });
   const route = parseRoute();
   if (route.id) enterInstant(route.id, route.slug);
   else { enterInstant(null); fanIn(); }
+  // The page is laid out for its URL: let it show, with transitions back on from the next frame (see html[data-boot] in globals.css).
+  void document.body.offsetWidth;
+  requestAnimationFrame(() => { delete document.documentElement.dataset.boot; });
 }
 
 return () => {
@@ -739,6 +745,7 @@ return () => {
   contentEl.removeEventListener('load', onImgDone, true);
   contentEl.removeEventListener('error', onImgDone, true);
   disposed = true;
+  endIntro();
   dragging = false; justDragged = false;
   gsap.killTweensOf([...stampEls.values(), contentEl, homeBtn]);
   stage.querySelectorAll('.column-curtain').forEach((e) => e.remove());

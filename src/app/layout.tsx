@@ -16,6 +16,10 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#ece9e2' };
 
+/* Runs before the first paint: the saved or clock-based theme (same rule as lib/nightmode.ts), so night mode never fades in
+   over a day-coloured page, and data-boot, which keeps the page still and hidden until the stamp engine has laid it out. */
+const BOOT = `try{var d=document.documentElement,v=localStorage.getItem('theme.v1'),h=new Date().getHours();d.dataset.theme=v==='day'||v==='night'?v:h>=19||h<6?'night':'day'}catch(e){}document.documentElement.dataset.boot=''`;
+
 const PERSON = {
   '@context': 'https://schema.org', '@type': 'Person', name: 'Matthew Bloomfield', jobTitle: 'Creative Technologist & Designer',
   url: 'https://www.matthewsbloomfield.com/', email: 'mailto:matthewb3333@gmail.com',
@@ -24,8 +28,9 @@ const PERSON = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable} ${footer.variable} ${label.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${display.variable} ${body.variable} ${mono.variable} ${footer.variable} ${label.variable}`}>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: BOOT }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(PERSON) }} />
         {children}
         {/* Cookieless, privacy-friendly, free on Vercel Hobby. Only rendered on Vercel (it ignores basePath elsewhere). */}
