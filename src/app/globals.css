@@ -26,11 +26,6 @@ body {
   position: fixed; inset: 0; z-index: 6; pointer-events: none; opacity: 0.22; mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .28 0 0 0 0 .25 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f)'/%3E%3C/svg%3E");
 }
-.bg {
-  position: fixed; inset: -12%; z-index: 0; opacity: 0;
-  background-size: cover; background-position: center;
-  filter: blur(46px) saturate(1.05);
-}
 .stage { position: fixed; inset: 0 0 var(--footer-h) 0; z-index: 1; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 6px var(--paper); }
 
@@ -54,6 +49,13 @@ body {
 }
 .stamps[data-mode='nav'] .stamp:hover .tag, .stamps[data-mode='nav'] .stamp:focus-visible .tag { opacity: 1; }
 .stamp[hidden] { display: none; }
+/* Section pages dim every stamp but the current one. While the stamps travel between home and a page (data-moving)
+   nothing is dimmed and the labels hide, as they would be light on light mid-flight; both fade in once they land. */
+.stamp img { transition: opacity .35s; }
+.stage:not([data-moving]) .stamps[data-mode='mini'] .stamp:not([aria-current]) img { opacity: .6; }
+.stage[data-moving] .stamp .tag { opacity: 0 !important; }
+/* stand-in for the dark title block while it wipes in or out (engine.ts columnCurtain) */
+.column-curtain { position: absolute; z-index: 2; pointer-events: none; }
 
 .home {
   position: absolute;

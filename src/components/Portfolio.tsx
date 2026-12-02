@@ -35,7 +35,6 @@ export default function Portfolio({ content }: { content: SiteContent }) {
         </filter>
       </svg>
       <div className="grain" aria-hidden="true" />
-      <div className="bg" id="bg" aria-hidden="true" />
       <canvas ref={canvasRef} className="drawing" aria-hidden="true" />
       <main id="stage" className="stage" data-state="nav">
         {/* Home has no visible heading; sections bring their own h1, so this one hides there (CSS). */}

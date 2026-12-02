@@ -16,7 +16,6 @@ const stage = $('stage');
 const stampsEl = $('stamps');
 const homeBtn = $<HTMLButtonElement>('home');
 const contentEl = $('content');
-const bgEl = $('bg');
 const bleedLayer = $('bleed-layer');
 
 type State = 'nav' | 'page';
@@ -29,6 +28,7 @@ let disposed = false;
 /** End a transition, then re-sync with the URL/viewport if they changed meanwhile. */
 function done() {
   busy = false;
+  delete stage.dataset.moving;
   if (disposed) return;
   const { id, slug } = parseRoute();
   if (id !== active) enterInstant(id, slug);
@@ -42,7 +42,6 @@ const isMobile = () => window.innerWidth < 640;
 const isSplit = () => window.innerWidth >= 900;
 const colWidth = () => Math.max(240, stage.clientWidth * 0.22);
 const restRotation = (id: SectionId) => (state === 'nav' ? tilt[id] : 0);
-const imgSmall = (id: SectionId) => `${process.env.NEXT_PUBLIC_BASE_PATH || ''}/stamps/${id}-600.webp`;
 /* ---------- close button (home): a hand-drawn-style X, matching the footer tool icons ---------- */
 function mountLogo() {
   homeBtn.innerHTML = '<svg class="x-icon" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
@@ -245,7 +244,6 @@ function layoutNav() {
   for (const s of SECTIONS) {
     const el = stampEls.get(s.id)!, { left, top, w } = rects[s.id], o = offsetOf(s.id);
     gsap.set(el, { left, top, width: w, rotation: tilt[s.id], x: o.x, y: o.y, opacity: 1, scale: 1 });
-    gsap.set(el.querySelector('img'), { opacity: 1 });
   }
   stampsEl.dataset.mode = 'nav';
 }
@@ -303,14 +301,32 @@ function layoutMini() {
   stampEls.forEach((el, id) => {
     el.removeAttribute('tabindex');
     gsap.set(el, { opacity: 1, pointerEvents: 'auto' });
-    gsap.set(el.querySelector('img'), { opacity: id === active ? 1 : 0.6 });
+    // the CSS dims every stamp but the current one
     if (id === active) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
   });
 }
 
-function swapBackground(id: SectionId) {
-  bgEl.style.backgroundImage = `url(${imgSmall(id)})`; // blurred backdrop: the small file is plenty
+/* ---------- the dark title block during transitions ---------- */
+/** A plain stand-in for the dark title block (the left column on wide screens, the band under the stamp row on
+    narrow ones), measured from the page's own heading block. It wipes in or out by itself while the stamps travel,
+    so they always land in, or leave from, a dark column. */
+function columnCurtain() {
+  const head = contentEl.querySelector<HTMLElement>('.panel-head');
+  if (!head) return null;
+  const r = head.getBoundingClientRect(), box = contentEl.getBoundingClientRect(), s = stage.getBoundingClientRect();
+  const top = Math.max(r.top, box.top), bottom = Math.min(r.bottom, box.bottom); // only the part in view
+  if (bottom <= top) return null;
+  const el = document.createElement('div');
+  el.className = 'column-curtain';
+  Object.assign(el.style, { left: `${r.left - s.left}px`, top: `${top - s.top}px`, width: `${r.width}px`, height: `${bottom - top}px`, background: getComputedStyle(head).backgroundColor });
+  stage.insertBefore(el, contentEl); // under the page and the stamps
+  return el;
 }
+const OPEN = 'inset(0% 0% 0% 0%)';
+/** Wide screens: the column wipes from the left edge. Narrow: the band wipes down from the stamp row. */
+const shut = () => (isSplit() ? 'inset(0% 100% 0% 0%)' : 'inset(0% 0% 100% 0%)');
+/** Flip stagger: the clicked stamp moves first, the rest follow it. */
+const lead = (first: HTMLElement) => (i: number, el: Element) => (reduce || el === first ? 0 : 0.06 + i * 0.03);
 
 /* ---------- content ---------- */
 function renderContent(id: SectionId) {
@@ -404,17 +420,7 @@ function startFilmStrip() {
     if (raf) cancelAnimationFrame(raf);
   };
 }
-function showContent(focus: boolean, swap = false) {
-  if (swap) {
-    // Section to section: the page frame stays put, only the body fades in, so the background never shows through.
-    const body = contentEl.querySelector('.panel-body');
-    if (body) gsap.fromTo(body, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: T(0.6), ease: 'power3.out', clearProps: 'transform' });
-    if (focus) (contentEl.querySelector('h1') as HTMLElement | null)?.focus({ preventScroll: true });
-    return;
-  }
-  gsap.fromTo(contentEl, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: T(0.8), ease: 'power3.out', onComplete: () => { gsap.set(contentEl, { clearProps: 'transform' }); } });
-  if (focus) (contentEl.querySelector('h1') as HTMLElement | null)?.focus({ preventScroll: true });
-}
+const focusHeading = () => contentEl.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
 
 /* ---------- state transitions ---------- */
 function setPath(path: string, mode: 'push' | 'replace' = 'push', state: unknown = null) {
@@ -428,26 +434,35 @@ async function select(id: SectionId) {
   else await pageSwap(id);
 }
 
-const wait = (sec: number) => new Promise<void>((r) => { gsap.delayedCall(sec, r); });
 
+/** Home -> section page: the dark column wipes in, the clicked stamp leads the others into it,
+    then the page fades up. Labels and dimming wait until the stamps land (CSS, while data-moving is set). */
 async function navToPage(id: SectionId) {
   busy = true;
-  gsap.killTweensOf([...stampEls.values()]);
-  gsap.set([...stampEls.values()], { x: (_i: number, t: Element) => offsetOf((t as HTMLElement).dataset.id as SectionId).x, y: (_i: number, t: Element) => offsetOf((t as HTMLElement).dataset.id as SectionId).y, rotation: (_i: number, t: Element) => tilt[(t as HTMLElement).dataset.id as SectionId] });
+  stage.dataset.moving = '';
+  const stamps = [...stampEls.values()];
+  gsap.killTweensOf(stamps);
+  stamps.forEach((el) => { const sid = el.dataset.id as SectionId, o = offsetOf(sid); gsap.set(el, { x: o.x, y: o.y, rotation: tilt[sid], scale: 1 }); });
   active = id;
   order = SECTIONS.map((s) => s.id); // all five stamps stay, in fixed slots
-  const flipState = Flip.getState([...stampEls.values()]);
+  const from = Flip.getState(stamps);
   state = 'page';
   stage.dataset.state = 'page'; // the footer leaves and the stage fills the screen before the column is laid out
   // Put the (still invisible) page in first: the stamp column is sized from where its heading sits.
   gsap.set(contentEl, { opacity: 0 });
   renderContent(id);
   layoutMini();
-  Flip.from(flipState, { duration: T(0.8), ease: 'power3.inOut', stagger: reduce ? 0 : 0.04, absolute: false });
+  focusHeading();
   homeBtn.hidden = false;
-  gsap.fromTo(homeBtn, { opacity: 0 }, { opacity: 1, duration: T(0.5), delay: T(0.5) });
-  await wait(T(0.35));
-  showContent(true);
+  const curtain = columnCurtain();
+  const tl = gsap.timeline();
+  if (curtain) tl.fromTo(curtain, { clipPath: shut() }, { clipPath: OPEN, duration: T(0.5), ease: 'power3.out' }, 0);
+  tl.add(Flip.from(from, { duration: T(0.8), ease: 'power3.inOut', stagger: lead(stampEls.get(id)!), absolute: false }), 0);
+  tl.to(contentEl, { opacity: 1, duration: T(0.5), ease: 'power2.out' }, T(0.45));
+  tl.from(contentEl.querySelector('.panel-body'), { y: 18, duration: T(0.8), ease: 'power3.out', clearProps: 'transform' }, T(0.45));
+  tl.fromTo(homeBtn, { opacity: 0 }, { opacity: 1, duration: T(0.5) }, T(0.5));
+  await tl;
+  curtain?.remove();
   done();
 }
 
@@ -455,38 +470,41 @@ async function pageSwap(id: SectionId) {
   busy = true;
   const prev = active as SectionId;
   active = id;
-  // Stamps never move: just light up the new one. Only the page body swaps, the dark column stays.
-  gsap.to(stampEls.get(prev)!.querySelector('img'), { opacity: 0.6, duration: T(0.3) });
-  gsap.to(stampEls.get(id)!.querySelector('img'), { opacity: 1, duration: T(0.3) });
+  // Stamps never move: the new one lights up (CSS). Only the page body swaps, the dark column stays.
   stampEls.get(prev)!.removeAttribute('aria-current');
   stampEls.get(id)!.setAttribute('aria-current', 'page');
-  gsap.to(contentEl.querySelector('.panel-body'), { opacity: 0, duration: T(0.2) });
-  await wait(T(0.25));
+  await gsap.to(contentEl.querySelector('.panel-body'), { opacity: 0, duration: T(0.2) });
   renderContent(id);
-  showContent(true, true);
+  gsap.fromTo(contentEl.querySelector('.panel-body'), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: T(0.6), ease: 'power3.out', clearProps: 'transform' });
+  focusHeading();
   done();
 }
 
+/** Section page -> home, the same move in reverse: the page clears, then the column wipes away as the stamps fly home. */
 async function goHome() {
   if (busy || state !== 'page') return;
   busy = true;
-  gsap.to(contentEl, { opacity: 0, duration: T(0.25), onComplete: () => { contentEl.hidden = true; stopFilmStrip(); } });
-  gsap.to(bgEl, { opacity: 0, duration: T(0.7) });
+  stage.dataset.moving = '';
   gsap.to(homeBtn, { opacity: 0, duration: T(0.3), onComplete: () => { homeBtn.hidden = true; } });
+  await gsap.to([contentEl.querySelector('.panel-head h1'), contentEl.querySelector('.panel-body')], { opacity: 0, duration: T(0.2) });
+  const curtain = columnCurtain(); // measured while the page is still laid out
+  contentEl.hidden = true;
+  stopFilmStrip();
   const activeEl = stampEls.get(active as SectionId)!;
   active = null;
   state = 'nav';
   stage.dataset.state = 'nav';
-  const all = [...stampEls.values()];
-  const flipState = Flip.getState(all);
+  const stamps = [...stampEls.values()];
+  const from = Flip.getState(stamps);
   layoutNav();
-  gsap.set(activeEl, { pointerEvents: 'auto' });
-  activeEl.removeAttribute('tabindex');
   activeEl.focus({ preventScroll: true });
-  Flip.from(flipState, { duration: T(0.9), ease: 'power3.inOut', stagger: reduce ? 0 : 0.04, absolute: false });
   document.title = HOME_TITLE;
   setPath(routePath(null));
-  await new Promise((r) => setTimeout(r, T(1) * 1000));
+  const tl = gsap.timeline();
+  tl.add(Flip.from(from, { duration: T(0.9), ease: 'power3.inOut', stagger: lead(activeEl), absolute: false }), 0);
+  if (curtain) tl.fromTo(curtain, { clipPath: OPEN }, { clipPath: shut(), duration: T(0.6), ease: 'power3.inOut' }, T(0.1));
+  await tl;
+  curtain?.remove();
   done();
 }
 
@@ -532,7 +550,7 @@ function enterInstant(id: SectionId | null, slug: string | null = null) {
   delete stage.dataset.detailOpen; // a leftover open project would keep the stamps hidden (blank page)
   contentEl.querySelectorAll<HTMLElement>('.detail').forEach((d) => { d.hidden = true; });
   setModal(false);
-  gsap.killTweensOf([...stampEls.values(), contentEl, bgEl]);
+  gsap.killTweensOf([...stampEls.values(), contentEl]);
   stampEls.forEach((el) => { gsap.set(el, { pointerEvents: 'auto', opacity: 1 }); el.removeAttribute('tabindex'); });
   if (id) {
     state = 'page';
@@ -540,19 +558,16 @@ function enterInstant(id: SectionId | null, slug: string | null = null) {
     order = SECTIONS.map((s) => s.id);
     stage.dataset.state = 'page';
     renderContent(id); // before layoutMini: the stamp column is sized from where the page heading sits
-    gsap.set(contentEl, { opacity: 1, y: 0 });
+    gsap.set(contentEl, { opacity: 1 });
     layoutMini();
     homeBtn.hidden = false;
     gsap.set(homeBtn, { opacity: 1 });
-    swapBackground(id);
-    gsap.set(bgEl, { opacity: 0 });
     if (slug) syncDetail(slug);
   } else {
     state = 'nav';
     active = null;
     stage.dataset.state = 'nav';
     layoutNav();
-    gsap.set(bgEl, { opacity: 0 });
     contentEl.hidden = true;
     stopFilmStrip();
     homeBtn.hidden = true;
@@ -616,7 +631,9 @@ const hideDetail = () => {
   return true;
 };
 const showDetail = (d: HTMLElement) => {
-  gsap.set(contentEl, { clearProps: 'transform' });
+  // a transform on the page body would pin the fixed overlay to the body instead of the screen
+  const body = contentEl.querySelector('.panel-body');
+  if (body) { gsap.killTweensOf(body, 'y'); gsap.set(body, { clearProps: 'transform' }); }
   d.hidden = false;
   setModal(true);
   stage.dataset.detailOpen = '1';
@@ -723,7 +740,8 @@ return () => {
   contentEl.removeEventListener('error', onImgDone, true);
   disposed = true;
   dragging = false; justDragged = false;
-  gsap.killTweensOf([...stampEls.values(), contentEl, bgEl, homeBtn]);
+  gsap.killTweensOf([...stampEls.values(), contentEl, homeBtn]);
+  stage.querySelectorAll('.column-curtain').forEach((e) => e.remove());
   stampsEl.replaceChildren();
   bleedLayer.replaceChildren();
   document.title = HOME_TITLE;
