@@ -501,8 +501,8 @@ async function goHome() {
   document.title = HOME_TITLE;
   setPath(routePath(null));
   const tl = gsap.timeline();
-  tl.add(Flip.from(from, { duration: T(0.9), ease: 'power3.inOut', stagger: lead(activeEl), absolute: false }), 0);
-  if (curtain) tl.fromTo(curtain, { clipPath: OPEN }, { clipPath: shut(), duration: T(0.6), ease: 'power3.inOut' }, T(0.1));
+  tl.add(Flip.from(from, { duration: T(0.8), ease: 'power2.inOut', stagger: lead(activeEl), absolute: false }), 0);
+  if (curtain) tl.fromTo(curtain, { clipPath: OPEN }, { clipPath: shut(), duration: T(0.55), ease: 'power2.inOut' }, T(0.05));
   await tl;
   curtain?.remove();
   done();

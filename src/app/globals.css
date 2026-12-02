@@ -650,7 +650,8 @@ html, body, .panel, .footer { transition: background-color .5s ease, color .5s e
 /* Home headline: centered above the stamps, only while the stamps are laid out on the desk */
 .tagline { position: absolute; left: 0; right: 0; top: 30px; margin: 0; padding: 0 20px; text-align: center; font: 400 26px/1.45 var(--serif); z-index: 2; pointer-events: none; transition: opacity .3s; }
 .tagline span { opacity: .7; }
-.stage:not([data-state='nav']) .tagline { opacity: 0; }
+/* The tagline waits for the stamps to land, so it never shows through them on the way home. */
+.stage:not([data-state='nav']) .tagline, .stage[data-moving] .tagline { opacity: 0; }
 @media (max-width: 640px) { .tagline { top: 16px; font-size: 16px; line-height: 1.4; } }
 .cards.filtering .card { animation: none !important; }
 
