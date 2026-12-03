@@ -58,7 +58,7 @@ html[data-boot] *, html[data-boot] *::before, html[data-boot] *::after { transit
 /* Section pages dim every stamp but the current one. While the stamps travel between home and a page (data-moving)
    nothing is dimmed and the labels hide, as they would be light on light mid-flight; both fade in once they land. */
 .stamp img { transition: opacity .35s; }
-.stage[data-state='page']:not([data-moving]) .stamps[data-mode='mini'] .stamp:not([aria-current]) img { opacity: .6; }
+.stage:not([data-moving]) .stamps[data-mode='mini'] .stamp:not([aria-current]) img { opacity: .6; }
 .stage[data-moving] .stamp .tag { opacity: 0 !important; }
 /* stand-in for the dark title block while it wipes in or out (engine.ts columnCurtain) */
 .column-curtain { position: absolute; z-index: 2; pointer-events: none; }
@@ -726,33 +726,23 @@ h1, .series { text-wrap: balance; }
   .stage[data-state='page'] .roll + .roll { margin-top: 16px; }
 }
 
-/* Drawing: a lone pencil in the footer. Pressing it puts the stage in draw mode (engine.ts): the stamps step aside and the
-   pencil opens out into the tools, ending with "stamps back". */
-.draw-set { display: none; align-items: center; gap: 6px; }
-.draw-open { opacity: .7; }
-body:has(#stage[data-state='draw']) .draw-open { display: none; }
-body:has(#stage[data-state='draw']) .draw-set { display: flex; }
-.draw-close { width: auto; padding: 0 10px 0 6px; gap: 6px; grid-auto-flow: column; margin-left: 8px; border-color: color-mix(in srgb, var(--ink) 35%, transparent); opacity: .8; }
-.dc-label { font: 500 12px var(--mono); letter-spacing: .1em; text-transform: lowercase; white-space: nowrap; }
-#stage[data-state='draw'] { touch-action: none; cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke-linejoin='round'%3E%3Cpath d='M4 20l1-4L16.5 4.5a1.5 1.5 0 012 0l1 1a1.5 1.5 0 010 2L8 19z' stroke='%23fff' stroke-width='3.4'/%3E%3Cpath d='M4 20l1-4L16.5 4.5a1.5 1.5 0 012 0l1 1a1.5 1.5 0 010 2L8 19z' stroke='%2315171c' stroke-width='1.4'/%3E%3C/g%3E%3C/svg%3E") 3 21, crosshair; }
-#stage[data-state='draw'][data-tool='eraser'] { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34'%3E%3Ccircle cx='17' cy='17' r='15.5' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3Ccircle cx='17' cy='17' r='15.5' fill='none' stroke='%2315171c' stroke-width='1'/%3E%3C/svg%3E") 17 17, cell; }
-/* Wide screens: the footer's name and clock make way for the open tools when the row gets tight. */
-@media (max-width: 1100px) {
-  body:has(#stage[data-state='draw']) .foot-left, body:has(#stage[data-state='draw']) .foot-right { opacity: 0; pointer-events: none; }
+/* Drawing tools on phones and touch screens: a panel on the right edge, just above the footer, that folds down to a pencil tab (folded until opened). Desktop keeps them in the footer. */
+.tools-toggle { display: none; }
+@media (max-width: 899px), (pointer: coarse) {
+  .foot-tools { position: fixed; left: auto; right: 0; top: auto; bottom: calc(var(--footer-h) + 12px); transform: none; flex-direction: column; align-items: center; gap: 2px; padding: 4px; background: var(--paper); border: 1px solid var(--ink); border-right: 0; box-shadow: -2px 3px 0 rgba(20,20,20,.12); }
+  .foot-tools .tool { width: 44px; height: 44px; opacity: .7; }
+  .foot-tools .tool.on { opacity: 1; }
+  .foot-tools .tool:disabled { opacity: .3; }
+  .foot-tools .tools-toggle { display: grid; opacity: 1; }
+  .foot-tools:not([data-folded]) .tools-toggle { border-bottom-color: color-mix(in srgb, var(--ink) 25%, transparent); }
+  .tools-toggle .tt-show, .foot-tools[data-folded] .tools-toggle .tt-hide { display: none; }
+  .foot-tools[data-folded] .tools-toggle .tt-show { display: block; }
+  .foot-tools[data-folded] > :not(.tools-toggle) { display: none; }
+  /* the send bubble opens to the left of the panel instead of above it */
+  .foot-tools .send-wrap .bubble { bottom: 50%; left: auto; right: calc(100% + 14px); transform: translate(6px, 50%); }
+  .foot-tools .send-wrap .bubble::after { top: 50%; left: 100%; transform: translate(-5px, -50%) rotate(-45deg); }
+  .foot-tools .send-wrap:hover .bubble, .foot-tools .send-wrap:focus-within .bubble, .foot-tools .send-wrap.show .bubble, .foot-tools .send-wrap .bubble.show { transform: translate(0, 50%); }
 }
-/* Phones: the name and email take the footer's middle, so the pencil floats just above the footer at the right edge.
-   In draw mode the tools take over the footer row instead (44px targets), and the name and clock step out. */
-@media (max-width: 640px) {
-  .foot-tools { left: auto; right: 12px; bottom: calc(100% + 10px); transform: none; }
-  .draw-open { width: 44px; height: 44px; opacity: 1; background: var(--paper); border: 1px solid var(--ink); border-radius: 50%; box-shadow: 1px 2px 0 rgba(20,20,20,.12); }
-  body:has(#stage[data-state='draw']) .foot-tools { left: 0; right: 0; bottom: 0; height: var(--footer-h); justify-content: center; display: flex; align-items: center; }
-  .draw-set { gap: 2px; }
-  .draw-set .tool { width: 44px; height: 44px; }
-  .draw-close { width: 44px; padding: 0; margin-left: 4px; }
-  .dc-label { display: none; }
-  .send-wrap .bubble { font-size: 12px; }
-}
-@media (pointer: coarse) and (min-width: 641px) { .draw-set .tool, .draw-open { min-width: 44px; min-height: 44px; } .draw-close { padding: 0 12px 0 8px; } }
 
 /* Phone type scale (<=640px), set against Apple's Dynamic Type (Large) and Material 3:
    36 display, 28 headline, 22 title, 18 lead, 16 body, 13 label, 11-12 caption.
