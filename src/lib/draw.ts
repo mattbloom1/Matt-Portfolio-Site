@@ -1,5 +1,4 @@
-/** Charcoal-pencil drawing on the paper, only while draw mode is on (the pencil in the footer, engine.ts).
-    Pointer events are read from the document so links, buttons and text keep working. */
+/** Charcoal-pencil drawing on the paper. Pointer events are read from the document so links, buttons and text keep working. */
 export function initDrawing(canvas: HTMLCanvasElement, sendBtn: HTMLButtonElement): () => void {
   const ctx = canvas.getContext('2d');
   if (!ctx) return () => {};
@@ -7,8 +6,6 @@ export function initDrawing(canvas: HTMLCanvasElement, sendBtn: HTMLButtonElemen
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   let erasing = false;
   let tool: 'pencil' | 'eraser' = 'pencil';
-  const stage = document.getElementById('stage');
-  const drawing = () => stage?.dataset.state === 'draw';
   const pencilBtn = document.getElementById('tool-pencil');
   const eraserBtn = document.getElementById('tool-eraser');
   const setTool = (t: 'pencil' | 'eraser') => {
@@ -16,7 +13,6 @@ export function initDrawing(canvas: HTMLCanvasElement, sendBtn: HTMLButtonElemen
     pencilBtn?.classList.toggle('on', t === 'pencil'); pencilBtn?.setAttribute('aria-pressed', String(t === 'pencil'));
     eraserBtn?.classList.toggle('on', t === 'eraser'); eraserBtn?.setAttribute('aria-pressed', String(t === 'eraser'));
     canvas.dataset.tool = t;
-    if (stage) stage.dataset.tool = t; // the cursor (CSS)
   };
   const pickPencil = () => setTool('pencil');
   const pickEraser = () => setTool('eraser');
@@ -24,6 +20,27 @@ export function initDrawing(canvas: HTMLCanvasElement, sendBtn: HTMLButtonElemen
   eraserBtn?.addEventListener('click', pickEraser);
   setTool('pencil');
 
+  // Phones and touch screens show the tools as a panel on the right edge that folds down to a pencil tab.
+  const toolsPanel = document.getElementById('foot-tools');
+  const toggleBtn = document.getElementById('tools-toggle');
+  const FOLD_KEY = 'drawToolsFolded';
+  const setFolded = (on: boolean) => {
+    toolsPanel?.toggleAttribute('data-folded', on);
+    toggleBtn?.setAttribute('aria-expanded', String(!on));
+    const label = on ? 'Show drawing tools' : 'Hide drawing tools';
+    toggleBtn?.setAttribute('aria-label', label);
+    toggleBtn?.setAttribute('title', label);
+  };
+  // Folded to a small tab until someone opens it, so on a phone the stamps aren't covered; their choice is remembered.
+  let folded = true;
+  try { folded = localStorage.getItem(FOLD_KEY) !== '0'; } catch { /* private mode */ }
+  setFolded(folded);
+  const onToggle = () => {
+    folded = !folded;
+    setFolded(folded);
+    try { localStorage.setItem(FOLD_KEY, folded ? '1' : '0'); } catch { /* private mode: lasts for the visit */ }
+  };
+  toggleBtn?.addEventListener('click', onToggle);
   let cooldownUntil = 0;
 
   function size() {
@@ -71,12 +88,12 @@ export function initDrawing(canvas: HTMLCanvasElement, sendBtn: HTMLButtonElemen
     c.restore();
   };
   const toCanvas = (d: ImageData) => { const t = document.createElement('canvas'); t.width = d.width; t.height = d.height; t.getContext('2d')!.putImageData(d, 0, 0); return t; };
-  /** Ctrl+Z / Cmd+Z undoes the last stroke, anywhere but a section page or a text field. */
+  /** Ctrl+Z / Cmd+Z undoes the last stroke, unless someone is typing in a field. */
   const onKeyUndo = (e: KeyboardEvent) => {
     if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'z') return;
-    if (stage?.dataset.state === 'page') return;
     const t = e.target as HTMLElement | null;
     if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    if (!undoStack.length) return; // leave the browser's own undo alone when there's no drawing to undo
     e.preventDefault();
     undo();
   };
@@ -164,7 +181,7 @@ export function initDrawing(canvas: HTMLCanvasElement, sendBtn: HTMLButtonElemen
 
   const down = (e: PointerEvent) => {
     if ((e.button !== 0 && e.button !== 2) || id !== -1 || !stageOnly(e.target)) return;
-    if (!drawing()) return; // the paper is only drawn on in draw mode
+    if (document.getElementById('stage')?.dataset.state === 'page' && e.pointerType === 'touch') return; // let touch scroll content
     erasing = e.button === 2 || tool === 'eraser';
     snapshot(); // only for a real stroke, so a scroll doesn't add an empty undo step
     e.preventDefault();
@@ -183,7 +200,7 @@ export function initDrawing(canvas: HTMLCanvasElement, sendBtn: HTMLButtonElemen
     if (e.pointerId !== id) return;
     id = -1; last = null;
   };
-  const ctxMenu = (e: Event) => { if (drawing() && stageOnly(e.target)) e.preventDefault(); };
+  const ctxMenu = (e: Event) => { if (stageOnly(e.target)) e.preventDefault(); };
 
   document.addEventListener('pointerdown', down);
   document.addEventListener('pointermove', move);
@@ -206,6 +223,7 @@ export function initDrawing(canvas: HTMLCanvasElement, sendBtn: HTMLButtonElemen
     eraserBtn?.removeEventListener('click', pickEraser);
     undoBtn?.removeEventListener('click', undo);
     resetBtn?.removeEventListener('click', reset);
+    toggleBtn?.removeEventListener('click', onToggle);
     sendBtn.removeEventListener('mouseenter', onEnter);
     sendBtn.removeEventListener('focus', onEnter);
   };
