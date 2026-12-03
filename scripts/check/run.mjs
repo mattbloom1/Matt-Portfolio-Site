@@ -89,19 +89,45 @@ async function main() {
         const where = `${name} ${w} ${path}`;
         console.log(where);
         const { page, errors } = await visit(context, base, path, where);
-        // Scroll through once so lazy images load, then measure sideways scroll and take the shot from the top.
-        await page.evaluate(async () => {
-          const step = innerHeight * 0.8;
-          for (let y = 0; y < document.documentElement.scrollHeight; y += step) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 120)); }
-          scrollTo(0, 0);
-        }).catch(() => {});
+        // The page scrolls inside a panel (.content, or .detail on project pages), not the window. Find the biggest
+        // scrolling box, step through it once so lazy images load, then check it and the window for sideways scroll.
+        const box = await page.evaluate(() => {
+          const els = [...document.querySelectorAll('*')].filter((e) => {
+            const cs = getComputedStyle(e);
+            return /(auto|scroll)/.test(cs.overflowY) && e.scrollHeight > e.clientHeight + 2 && e.clientWidth > innerWidth * 0.6 && e.getClientRects().length;
+          });
+          els.sort((a, b) => b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight);
+          const el = els[0];
+          if (el) el.setAttribute('data-check-scroller', '');
+          return el ? { scrollH: el.scrollHeight, clientH: el.clientHeight, name: el.className || el.tagName } : null;
+        }).catch(() => null);
+        const scrollTo = (y) => page.evaluate((y) => {
+          const el = document.querySelector('[data-check-scroller]');
+          if (el) el.scrollTop = y; else window.scrollTo(0, y);
+        }, y).catch(() => {});
+        const scrollH = box ? box.scrollH : await page.evaluate(() => document.documentElement.scrollHeight);
+        const clientH = box ? box.clientH : HEIGHT[w];
+        for (let y = 0; y < scrollH; y += clientH * 0.8) { await scrollTo(y); await page.waitForTimeout(150); }
+        await scrollTo(0);
         await page.waitForTimeout(1500);
-        const sideways = await page.evaluate(() => { scrollTo(10000, 0); const x = scrollX; scrollTo(0, 0); return x; }).catch(() => 0);
+        const sideways = await page.evaluate(() => {
+          const el = document.querySelector('[data-check-scroller]');
+          const inner = el ? el.scrollWidth - el.clientWidth : 0;
+          window.scrollTo(10000, 0); const x = scrollX; window.scrollTo(0, 0);
+          return Math.max(inner, x);
+        }).catch(() => 0);
         if (sideways > 1) fail(where, `page scrolls sideways by ${sideways}px`);
         for (const e of errors) fail(where, `script error: ${e}`);
-        const file = `${name}-${w}-${path === '/' ? 'home' : path.replace(/^\/|\/$/g, '').replace(/\//g, '--')}.jpg`;
-        await page.screenshot({ path: join(OUT, file), fullPage: true, type: 'jpeg', quality: 70, timeout: 60000 })
-          .then(() => shots.push(file), (e) => fail(where, `screenshot failed (${e.message.split('\n')[0]})`));
+        // One shot per screenful (overlapping by 10%), at most 8, so long pages are seen top to bottom.
+        const base_ = `${name}-${w}-${path === '/' ? 'home' : path.replace(/^\/|\/$/g, '').replace(/\//g, '--')}`;
+        const parts = Math.min(8, Math.max(1, Math.ceil((scrollH - clientH) / (clientH * 0.9)) + 1));
+        for (let i = 0; i < parts; i++) {
+          await scrollTo(Math.round(i * clientH * 0.9));
+          await page.waitForTimeout(i ? 500 : 0);
+          const file = parts === 1 ? `${base_}.jpg` : `${base_}-${i + 1}.jpg`;
+          await page.screenshot({ path: join(OUT, file), type: 'jpeg', quality: 70, timeout: 60000 })
+            .then(() => shots.push(file), (e) => fail(where, `screenshot failed (${e.message.split('\n')[0]})`));
+        }
         await page.close();
       }
       await context.close();

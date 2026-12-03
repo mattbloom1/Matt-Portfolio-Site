@@ -39,7 +39,9 @@ npm run build      # static site in out/ (prebuild makes image variants and sync
   `/about/` and the first project page; every other sitemap route once in Chromium at 1440.
 - Fails on: a page that isn't HTTP 200, a script error, a first layout that never finishes (`html[data-boot]` still set),
   a broken same-site file (4xx/5xx), or a page that scrolls sideways.
-- Full-page screenshots (JPEG) of each page at each size, in day theme, plus `report.json` (sha, failures, file list).
+- Fails too if the page's scrolling panel (`.content`, or `.detail` on project pages; the window itself doesn't scroll) is wider than the screen.
+- Screenshots (JPEG, day theme) of each page at each size, one per screenful top to bottom (`-1.jpg`, `-2.jpg`, ... up to 8),
+  plus `report.json` (sha, failures, file list).
 
 Screenshots are kept in two places:
 - The run's `screenshots` artifact (Actions tab), for people.
@@ -47,7 +49,7 @@ Screenshots are kept in two places:
   artifacts (their network proxy doesn't allow GitHub's artifact storage host), but they can fetch git refs:
   ```
   git fetch --depth 1 origin refs/ci/screenshots/<branch>
-  mkdir -p /tmp/shots && git --work-tree=/tmp/shots checkout FETCH_HEAD -- . && cat /tmp/shots/report.json
+  mkdir -p /tmp/shots && git archive FETCH_HEAD | tar -x -C /tmp/shots && cat /tmp/shots/report.json
   ```
   Check `report.json`'s `sha` matches the commit you pushed, then open the `.jpg` files with the Read tool and look at each one.
   The ref is deleted when its branch is.
