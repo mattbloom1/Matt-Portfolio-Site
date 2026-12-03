@@ -20,9 +20,10 @@ npm run build      # static site in out/ (prebuild makes image variants and sync
 ```
 
 ## Deploy
-- Push any branch: Vercel builds a preview at
-  `https://matt-portfolio-site-git-<branch>-matt-bloomfields-projects-6ac18058.vercel.app` (slashes in the branch become dashes)
-  and a per-commit URL listed under the project's deployments.
+- Push any branch: Vercel builds a preview of it. The branch URL is
+  `https://matt-portfolio-site-git-<branch>-matt-bloomfields-projects-6ac18058.vercel.app` (slashes become dashes), but
+  Vercel shortens it to `matt-portfolio-si-git-<hash>-...` when it would pass 63 characters, so don't build it by hand.
+  To find a commit's preview: the Vercel connector's `list_deployments` with `sha` gives its own URL and its state.
 - Merge to `main`: Vercel deploys production to www.matthewsbloomfield.com. Nobody has to press anything.
 - Keys stay in Vercel, never in the repo: `RESEND_API_KEY` (production, sensitive). The rate limiter in `api/_ratelimit.js`
   uses Upstash/KV if `UPSTASH_REDIS_REST_*` or `KV_REST_API_*` are set, otherwise per-instance memory.
@@ -61,7 +62,9 @@ To run the checks yourself: `npm run build && npm i --no-save playwright@1.65.1 
 1. Branch from `main`, commit, push.
 2. Wait for the Vercel preview (READY) and the "Site checks" run (green). Read the screenshots.
 3. Open the preview through the Vercel connector and look at what changed.
-4. Merge to `main` (squash). Wait for the production deployment of the merge commit to be READY, then check the live page.
+4. Open a PR and merge it (squash). Right after a PR opens, GitHub is still working out whether it can merge, and a merge
+   then fails with 405 "Base branch was modified": wait until the PR's `mergeable` is `true`, then merge with the head `sha`.
+5. Wait for the production deployment of the merge commit to be READY, then check the live page.
 
 ## Content
 - Sanity project `6zrc4vv3`, dataset `production` (public read, no token). Studio: `cd studio && npm install && npm run dev`.
