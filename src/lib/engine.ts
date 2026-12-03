@@ -18,7 +18,8 @@ const homeBtn = $<HTMLButtonElement>('home');
 const contentEl = $('content');
 const bleedLayer = $('bleed-layer');
 
-type State = 'nav' | 'page';
+/** nav: home. page: a section. draw: home with the stamps tucked aside and the drawing tools out. */
+type State = 'nav' | 'page' | 'draw';
 let state: State = 'nav';
 let active: SectionId | null = null;
 let order: SectionId[] = []; // ids in mini-nav slots, left to right
@@ -37,6 +38,7 @@ function done() {
   if (id !== active) enterInstant(id, slug);
   else if (state === 'nav') layoutNav();
   else if (state === 'page') layoutMini();
+  else if (state === 'draw') layoutDraw();
 }
 
 const byId = (id: SectionId) => SECTIONS.find((s) => s.id === id) as Section;
@@ -309,6 +311,70 @@ function layoutMini() {
   });
 }
 
+/* ---------- draw mode: the stamps step aside so the paper is free to draw on ---------- */
+/** Wide screens: one column down the left edge, on the paper. Narrower: the same top row as on section pages. */
+function layoutDraw() {
+  order = SECTIONS.map((s) => s.id);
+  stampsEl.dataset.mode = 'mini';
+  if (isSplit()) {
+    const H = stage.clientHeight, n = order.length, pad = 24, label = hoverLabels ? 8 : 26, gap = 14;
+    const slotH = (H - pad * 2) / n;
+    const colW = Math.min(150, Math.max(90, stage.clientWidth * 0.1));
+    order.forEach((id, i) => {
+      const r = byId(id).ratio;
+      const h0 = Math.max(24, Math.min(slotH - label - gap, colW / r));
+      const w = h0 * r, h = h0;
+      gsap.set(stampEls.get(id)!, { left: pad + (colW - w) / 2, top: pad + i * slotH + (slotH - label - h) / 2, width: w, rotation: 0, x: 0, y: 0, opacity: 1, scale: 1 });
+    });
+  } else {
+    miniSlots().forEach((sp) => gsap.set(stampEls.get(sp.id)!, { left: sp.left, top: isMobile() ? 14 : 18, width: sp.sw, rotation: 0, x: 0, y: 0, opacity: 1, scale: 1 }));
+  }
+  stampEls.forEach((el) => { el.removeAttribute('aria-current'); el.removeAttribute('tabindex'); gsap.set(el, { pointerEvents: 'auto' }); });
+}
+const drawOpen = document.getElementById('draw-open') as HTMLButtonElement | null;
+const drawClose = document.getElementById('draw-close') as HTMLButtonElement | null;
+const drawSet = document.getElementById('draw-set');
+/** The pencil opens out into the full tool row (and folds back), from its middle. */
+function toolsReveal(open: boolean) {
+  if (!drawSet) return;
+  gsap.killTweensOf(drawSet);
+  if (open) gsap.fromTo(drawSet, { clipPath: 'inset(0% 50% 0% 50%)', opacity: 0.4 }, { clipPath: 'inset(0% 0% 0% 0%)', opacity: 1, duration: T(0.5), ease: 'power3.out', clearProps: 'clipPath,opacity' });
+}
+/** Home -> draw: the stamps fly to the side (the first one leads), the pencil opens out into the tools. */
+async function enterDraw() {
+  if (busy || state !== 'nav') return;
+  busy = true;
+  endIntro();
+  stage.dataset.moving = '';
+  const stamps = [...stampEls.values()];
+  gsap.killTweensOf(stamps);
+  stamps.forEach((el) => { const sid = el.dataset.id as SectionId, o = offsetOf(sid); gsap.set(el, { x: o.x, y: o.y, rotation: tilt[sid], scale: 1 }); });
+  const from = Flip.getState(stamps);
+  state = 'draw';
+  stage.dataset.state = 'draw';
+  drawOpen?.setAttribute('aria-expanded', 'true');
+  layoutDraw();
+  toolsReveal(true);
+  document.getElementById('tool-pencil')?.focus({ preventScroll: true });
+  await Flip.from(from, { duration: T(0.8), ease: 'power3.inOut', stagger: lead(stamps[0]), absolute: false });
+  done();
+}
+/** Draw -> home: the tools fold back into the pencil and the stamps fly home. The drawing stays on the paper. */
+async function leaveDraw() {
+  if (busy || state !== 'draw') return;
+  busy = true;
+  stage.dataset.moving = '';
+  const stamps = [...stampEls.values()];
+  const from = Flip.getState(stamps);
+  state = 'nav';
+  stage.dataset.state = 'nav';
+  drawOpen?.setAttribute('aria-expanded', 'false');
+  layoutNav();
+  drawOpen?.focus({ preventScroll: true });
+  await Flip.from(from, { duration: T(0.8), ease: 'power2.inOut', stagger: lead(stamps[0]), absolute: false });
+  done();
+}
+
 /* ---------- the dark title block during transitions ---------- */
 /** A plain stand-in for the dark title block (the left column on wide screens, the band under the stamp row on
     narrow ones), measured from the page's own heading block. It wipes in or out by itself while the stamps travel,
@@ -433,8 +499,8 @@ function setPath(path: string, mode: 'push' | 'replace' = 'push', state: unknown
 async function select(id: SectionId) {
   if (busy || id === active) return;
   setPath(routePath(id));
-  if (state === 'nav') await navToPage(id);
-  else await pageSwap(id);
+  if (state === 'page') await pageSwap(id);
+  else await navToPage(id);
 }
 
 
@@ -446,7 +512,9 @@ async function navToPage(id: SectionId) {
   stage.dataset.moving = '';
   const stamps = [...stampEls.values()];
   gsap.killTweensOf(stamps);
-  stamps.forEach((el) => { const sid = el.dataset.id as SectionId, o = offsetOf(sid); gsap.set(el, { x: o.x, y: o.y, rotation: tilt[sid], scale: 1 }); });
+  if (state === 'nav') stamps.forEach((el) => { const sid = el.dataset.id as SectionId, o = offsetOf(sid); gsap.set(el, { x: o.x, y: o.y, rotation: tilt[sid], scale: 1 }); });
+  else gsap.set(stamps, { x: 0, y: 0, scale: 1 }); // from draw mode: straight from their spots at the side
+  drawOpen?.setAttribute('aria-expanded', 'false');
   active = id;
   order = SECTIONS.map((s) => s.id); // all five stamps stay, in fixed slots
   const from = Flip.getState(stamps);
@@ -570,6 +638,7 @@ function enterInstant(id: SectionId | null, slug: string | null = null) {
     state = 'nav';
     active = null;
     stage.dataset.state = 'nav';
+    drawOpen?.setAttribute('aria-expanded', 'false');
     layoutNav();
     contentEl.hidden = true;
     stopFilmStrip();
@@ -611,6 +680,7 @@ const onResize = () => {
     if (busy) return; // done() re-syncs when the transition ends
     if (state === 'nav') layoutNav();
     else if (state === 'page') layoutMini();
+    else if (state === 'draw') layoutDraw();
   });
 };
 const openDetail = () => contentEl.querySelector<HTMLElement>('.detail:not([hidden])');
@@ -711,12 +781,20 @@ const onContentClick = (e: MouseEvent) => {
   }
   if (t.closest('[data-close]')) closeDetail();
 };
-const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && state === 'page' && !closeDetail()) goHome(); };
+const onKey = (e: KeyboardEvent) => {
+  if (e.key !== 'Escape') return;
+  if (state === 'page' && !closeDetail()) goHome();
+  else if (state === 'draw') leaveDraw();
+};
+const onDrawOpen = () => enterDraw();
+const onDrawClose = () => leaveDraw();
 const onImgDone = (e: Event) => { if (e.target instanceof HTMLImageElement) e.target.closest('.gimg, .card-img')?.classList.add('ld'); };
 contentEl.addEventListener('load', onImgDone, true);
 contentEl.addEventListener('error', onImgDone, true);
 contentEl.addEventListener('click', onContentClick);
 homeBtn.addEventListener('click', onHome);
+drawOpen?.addEventListener('click', onDrawOpen);
+drawClose?.addEventListener('click', onDrawClose);
 window.addEventListener('hashchange', onHash);
 window.addEventListener('popstate', onPop);
 window.addEventListener('resize', onResize);
@@ -737,6 +815,8 @@ return () => {
   cancelAnimationFrame(resizeRaf);
   clearInterval(clockTimer);
   homeBtn.removeEventListener('click', onHome);
+  drawOpen?.removeEventListener('click', onDrawOpen);
+  drawClose?.removeEventListener('click', onDrawClose);
   window.removeEventListener('hashchange', onHash);
   window.removeEventListener('popstate', onPop);
   window.removeEventListener('resize', onResize);

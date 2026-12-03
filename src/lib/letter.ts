@@ -1,13 +1,12 @@
-/* Contact form on a card that turns over like a postcard when sent, showing the address, stamp and postmark. Wired up each time the About page renders. */
-const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
+/* Contact form on a paper sheet. Sending is plain: the button reads "Sending…", then "Letter sent" once it has gone. Wired up each time the About page renders. */
 export function initLetter(root: HTMLElement): () => void {
   const form = root.querySelector<HTMLFormElement>('.letter-form');
-  const sheet = root.querySelector<HTMLElement>('.sheet');
+  const btn = root.querySelector<HTMLButtonElement>('.letter-send');
   const status = root.querySelector<HTMLElement>('.letter-status');
-  if (!form || !sheet || !status) return () => {};
-  let busy = false, cool = 0;
+  if (!form || !btn || !status) return () => {};
+  let busy = false, cool = 0, sent = false;
   const say = (t: string) => { status.textContent = t; };
+  const label = (t: string) => { btn.textContent = t; };
 
   async function post(fd: FormData): Promise<boolean> {
     try {
@@ -21,31 +20,9 @@ export function initLetter(root: HTMLElement): () => void {
     } catch { if (!status!.textContent) say("Couldn't send. Try again, or email me directly."); return false; }
   }
 
-  const box = form.parentElement as HTMLElement; // .letter
-  const card = box.querySelector<HTMLElement>('.card');
-  const back = box.querySelector<HTMLElement>('.card-back');
-  const mark = box.querySelector<SVGElement>('.pc-mark');
-  const FLIP = { duration: 900, easing: 'cubic-bezier(.5,0,.15,1)' };
-
-  /** Write the sender's name and today's postmark onto the back of the card. */
-  function dress(name: string) {
-    const now = new Date();
-    const set = (sel: string, t: string) => { const el = box.querySelector(sel); if (el) el.textContent = t; };
-    set('.pc-from', name ? `From ${name}` : '');
-    set('.pc-day', now.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase());
-    set('.pc-year', String(now.getFullYear()));
-  }
-
-  /** Turn the card over in one motion, lifting slightly off the page on the way round. */
-  function turn(from: number, to: number): Promise<unknown> {
-    if (!card || reduced()) return Promise.resolve();
-    card.animate({ scale: ['1', '1.035', '1'] }, { ...FLIP, easing: 'ease-in-out' });
-    return card.animate({ rotate: [`y ${from}deg`, `y ${to}deg`] }, FLIP).finished;
-  }
-
   const onSubmit = async (e: Event) => {
     e.preventDefault();
-    if (busy) return;
+    if (busy || sent) return;
     if (Date.now() < cool) { say('Give it a minute before sending another.'); return; }
     if (!form.checkValidity()) {
       const bad = form.querySelector<HTMLInputElement | HTMLTextAreaElement>(':invalid');
@@ -54,46 +31,31 @@ export function initLetter(root: HTMLElement): () => void {
       bad?.focus();
       return;
     }
-    const fd = new FormData(form); // read before the fields are disabled
+    const fd = new FormData(form);
     busy = true; say('');
-    sheet.setAttribute('inert', ''); // no dimmed fields while the card turns
-    dress(String(fd.get('name') || '').trim());
-    // The card starts turning straight away; the postmark and the note only land once the letter has really gone.
-    const sending = post(fd);
-    box.classList.add('sent');
-    await turn(0, 180);
-    const ok = await sending;
+    btn.disabled = true; label('Sending…');
+    const ok = await post(fd);
+    busy = false;
     if (ok) {
       cool = Date.now() + 60000;
+      sent = true;
       form.reset();
-      back?.removeAttribute('inert');
-      box.classList.add('posted');
-      if (!reduced()) {
-        mark?.animate([{ scale: '1.22', opacity: 0 }, { scale: '1', opacity: .72 }], { duration: 150, easing: 'ease-in' });
-        setTimeout(() => card?.animate({ scale: ['1', '.988', '1'] }, { duration: 220, easing: 'ease-out' }), 130); // the press
-      }
-      say('Your letter is on its way.');
-      root.querySelector<HTMLButtonElement>('.letter-again')?.focus({ preventScroll: true });
+      btn.classList.add('done');
+      label('Letter sent');
+      say('Letter sent.');
+      status.classList.add('sr-only'); // the button says it; the status line still tells screen readers
     } else {
-      // back to the written side, with what they wrote still there and the status line saying why
-      box.classList.remove('sent');
-      await turn(180, 0);
-      sheet.removeAttribute('inert');
+      btn.disabled = false; label('Send');
     }
-    busy = false;
   };
-  const onAgain = async () => {
-    if (busy) return;
-    busy = true;
-    back?.setAttribute('inert', ''); sheet.removeAttribute('inert');
-    box.classList.remove('sent');
-    await turn(180, 360);
-    box.classList.remove('posted'); say('');
-    busy = false;
-    form.querySelector<HTMLElement>('input')?.focus({ preventScroll: true });
+  /** Starting a new letter brings the Send button back. */
+  const onInput = () => {
+    if (!sent) return;
+    sent = false;
+    btn.disabled = false; btn.classList.remove('done'); label('Send');
+    say(''); status.classList.remove('sr-only');
   };
   form.addEventListener('submit', onSubmit);
-  const again = root.querySelector('.letter-again');
-  again?.addEventListener('click', onAgain);
-  return () => { form.removeEventListener('submit', onSubmit); again?.removeEventListener('click', onAgain); };
+  form.addEventListener('input', onInput);
+  return () => { form.removeEventListener('submit', onSubmit); form.removeEventListener('input', onInput); };
 }
