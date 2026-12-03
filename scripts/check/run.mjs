@@ -1,0 +1,159 @@
+#!/usr/bin/env node
+/**
+ * Site checks: serves the static build in ./out, opens it in Chromium and WebKit at 1440, 768, 390 and 375 wide,
+ * and fails if a page doesn't load, throws a script error, never finishes its first layout, loads a broken
+ * same-site file, or can be scrolled sideways. Saves a screenshot of every page at every size.
+ *
+ *   npm run build && node scripts/check/run.mjs            (needs `playwright` and its browsers; CI installs them)
+ *   CHECK_OUT=check-results  where screenshots + report.json go (default)
+ *
+ * CI (.github/workflows/checks.yml) runs this on every push and keeps the screenshots where Claude can read them.
+ */
+import { createServer } from 'node:http';
+import { readFile, stat, mkdir, writeFile } from 'node:fs/promises';
+import { join, extname, normalize } from 'node:path';
+import { chromium, webkit } from 'playwright';
+
+const ROOT = new URL('../../out/', import.meta.url).pathname;
+const OUT = process.env.CHECK_OUT || 'check-results';
+const WIDTHS = [1440, 768, 390, 375];
+const HEIGHT = { 1440: 900, 768: 1024, 390: 844, 375: 812 };
+const ENGINES = { chromium, webkit };
+const SECTIONS = ['/', '/work/', '/posters/', '/experience/', '/photography/', '/about/'];
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.mp4': 'video/mp4',
+  '.woff2': 'font/woff2', '.pdf': 'application/pdf', '.txt': 'text/plain', '.xml': 'application/xml', '.ico': 'image/x-icon' };
+
+/** Serves ./out the way Vercel does for this export: /path/ -> /path/index.html, unknown -> 404.html. */
+function serve() {
+  const server = createServer(async (req, res) => {
+    const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
+    for (const f of [path, join(path, 'index.html'), path + '.html']) {
+      const file = join(ROOT, f);
+      try {
+        if ((await stat(file)).isFile()) {
+          res.writeHead(200, { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream' });
+          return res.end(await readFile(file));
+        }
+      } catch {}
+    }
+    res.writeHead(404, { 'Content-Type': TYPES['.html'] });
+    res.end(await readFile(join(ROOT, '404.html')).catch(() => 'not found'));
+  });
+  return new Promise((ok) => server.listen(0, '127.0.0.1', () => ok(server)));
+}
+
+async function routes() {
+  const xml = await readFile(join(ROOT, 'sitemap.xml'), 'utf8');
+  return [...xml.matchAll(/<loc>https?:\/\/[^/<]+([^<]*)<\/loc>/g)].map((m) => m[1] || '/');
+}
+
+const failures = [];
+const shots = [];
+const fail = (where, what) => { failures.push(`${where}: ${what}`); console.log(`  FAIL ${where}: ${what}`); };
+
+/** Opens one page, waits for the stamp engine's first layout, runs the checks; returns the page for a screenshot. */
+async function visit(context, base, path, where) {
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('response', (r) => {
+    const u = new URL(r.url());
+    if (u.origin === base && r.status() >= 400 && !u.pathname.startsWith('/api/') && !u.pathname.startsWith('/_vercel/'))
+      fail(where, `${r.status()} for ${u.pathname}`);
+  });
+  const res = await page.goto(base + path, { waitUntil: 'load', timeout: 45000 }).catch((e) => fail(where, `did not load (${e.message.split('\n')[0]})`));
+  if (res && res.status() !== 200) fail(where, `HTTP ${res.status()}`);
+  const laidOut = await page.waitForFunction(() => !('boot' in document.documentElement.dataset), null, { timeout: 15000 }).then(() => true, () => false);
+  if (!laidOut) fail(where, 'first layout never finished (html[data-boot] still set after 15s)');
+  return { page, errors };
+}
+
+async function main() {
+  const server = await serve();
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const all = await routes();
+  const project = all.find((p) => /^\/work\/[^/]+\/$/.test(p));
+  const pages = project ? [...SECTIONS, project] : SECTIONS;
+  await mkdir(OUT, { recursive: true });
+
+  for (const [name, engine] of Object.entries(ENGINES)) {
+    const browser = await engine.launch();
+    for (const w of WIDTHS) {
+      const phone = w < 500;
+      const context = await browser.newContext({ viewport: { width: w, height: HEIGHT[w] }, deviceScaleFactor: 1,
+        hasTouch: phone, isMobile: phone && name === 'chromium', locale: 'en-US', timezoneId: 'America/Denver' });
+      // Same theme every run (the site picks night after 7pm by the visitor's clock).
+      await context.addInitScript(() => { try { localStorage.setItem('theme.v1', 'day'); } catch {} });
+      for (const path of pages) {
+        const where = `${name} ${w} ${path}`;
+        console.log(where);
+        const { page, errors } = await visit(context, base, path, where);
+        // The page scrolls inside a panel (.content, or .detail on project pages), not the window. Find the biggest
+        // scrolling box, step through it once so lazy images load, then check it and the window for sideways scroll.
+        const box = await page.evaluate(() => {
+          const els = [...document.querySelectorAll('*')].filter((e) => {
+            const cs = getComputedStyle(e);
+            return /(auto|scroll)/.test(cs.overflowY) && e.scrollHeight > e.clientHeight + 2 && e.clientWidth > innerWidth * 0.6 && e.getClientRects().length;
+          });
+          els.sort((a, b) => b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight);
+          const el = els[0];
+          if (el) el.setAttribute('data-check-scroller', '');
+          return el ? { scrollH: el.scrollHeight, clientH: el.clientHeight, name: el.className || el.tagName } : null;
+        }).catch(() => null);
+        const scrollTo = (y) => page.evaluate((y) => {
+          const el = document.querySelector('[data-check-scroller]');
+          if (el) el.scrollTop = y; else window.scrollTo(0, y);
+        }, y).catch(() => {});
+        const scrollH = box ? box.scrollH : await page.evaluate(() => document.documentElement.scrollHeight);
+        const clientH = box ? box.clientH : HEIGHT[w];
+        for (let y = 0; y < scrollH; y += clientH * 0.8) { await scrollTo(y); await page.waitForTimeout(150); }
+        await scrollTo(0);
+        await page.waitForTimeout(1500);
+        const sideways = await page.evaluate(() => {
+          const el = document.querySelector('[data-check-scroller]');
+          const inner = el ? el.scrollWidth - el.clientWidth : 0;
+          window.scrollTo(10000, 0); const x = scrollX; window.scrollTo(0, 0);
+          return Math.max(inner, x);
+        }).catch(() => 0);
+        if (sideways > 1) fail(where, `page scrolls sideways by ${sideways}px`);
+        for (const e of errors) fail(where, `script error: ${e}`);
+        // One shot per screenful (overlapping by 10%), at most 8, so long pages are seen top to bottom.
+        const base_ = `${name}-${w}-${path === '/' ? 'home' : path.replace(/^\/|\/$/g, '').replace(/\//g, '--')}`;
+        const parts = Math.min(8, Math.max(1, Math.ceil((scrollH - clientH) / (clientH * 0.9)) + 1));
+        for (let i = 0; i < parts; i++) {
+          await scrollTo(Math.round(i * clientH * 0.9));
+          await page.waitForTimeout(i ? 500 : 0);
+          const file = parts === 1 ? `${base_}.jpg` : `${base_}-${i + 1}.jpg`;
+          await page.screenshot({ path: join(OUT, file), type: 'jpeg', quality: 70, timeout: 60000 })
+            .then(() => shots.push(file), (e) => fail(where, `screenshot failed (${e.message.split('\n')[0]})`));
+        }
+        await page.close();
+      }
+      await context.close();
+    }
+    // Every other page on the site: loads, lays out, no script errors (one size, no screenshots).
+    if (name === 'chromium') {
+      const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+      for (const path of all.filter((p) => !pages.includes(p))) {
+        const where = `${name} 1440 ${path}`;
+        console.log(where);
+        const { page, errors } = await visit(context, base, path, where);
+        await page.waitForTimeout(500);
+        for (const e of errors) fail(where, `script error: ${e}`);
+        await page.close();
+      }
+      await context.close();
+    }
+    await browser.close();
+  }
+  server.close();
+
+  const report = { sha: process.env.GITHUB_SHA || null, branch: process.env.GITHUB_REF_NAME || null, ok: failures.length === 0,
+    pages, widths: WIDTHS, engines: Object.keys(ENGINES), checkedRoutes: all.length, failures, screenshots: shots };
+  await writeFile(join(OUT, 'report.json'), JSON.stringify(report, null, 2));
+  console.log(`\n${shots.length} screenshots, ${all.length} routes, ${failures.length} failures`);
+  if (failures.length) process.exit(1);
+}
+
+main().catch((e) => { console.error(e); process.exit(1); });

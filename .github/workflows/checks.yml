@@ -1,0 +1,65 @@
+name: Site checks
+# Every push: build the site, open it in Chromium and WebKit at 1440/768/390/375 (scripts/check/run.mjs),
+# fail on broken pages, and keep the screenshots in two places:
+#   - this run's artifact "screenshots" (for people, in the Actions tab)
+#   - git ref refs/ci/screenshots/<branch> (for Claude sessions, whose network can't download artifacts:
+#     git fetch origin refs/ci/screenshots/<branch>). One commit, replaced on every push.
+on:
+  push:
+    branches: ['**']
+  delete:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: checks-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  checks:
+    if: github.event_name != 'delete'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_SANITY_PROJECT_ID: ${{ vars.NEXT_PUBLIC_SANITY_PROJECT_ID }}
+          NEXT_PUBLIC_SANITY_DATASET: ${{ vars.NEXT_PUBLIC_SANITY_DATASET }}
+      # Not in package.json so Vercel builds don't install it.
+      - run: npm install --no-save playwright@1.65.1 && npx playwright install --with-deps chromium webkit
+      - id: run
+        run: node scripts/check/run.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: check-results
+          retention-days: 14
+      - name: Keep screenshots at refs/ci/screenshots/${{ github.ref_name }}
+        if: always() && hashFiles('check-results/report.json') != ''
+        env:
+          REF: refs/ci/screenshots/${{ github.ref_name }}
+        run: |
+          cd check-results
+          git init -q -b shots
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Screenshots for ${GITHUB_REF_NAME} at ${GITHUB_SHA} (checks: ${{ steps.run.outcome }})"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:${REF}"
+          echo "Screenshots: git fetch origin ${REF}" >> "$GITHUB_STEP_SUMMARY"
+  # A deleted branch takes its screenshots with it.
+  forget:
+    if: github.event_name == 'delete' && github.event.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.ref }}
+        run: gh api -X DELETE "repos/${GITHUB_REPOSITORY}/git/refs/ci/screenshots/${BRANCH}" || true
