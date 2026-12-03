@@ -541,7 +541,6 @@ export const SEED_POSTERS: PosterSet[] = [
   { title: 'Personal', items: [
     poster('Variex', '01-type-specimen', 1035, 1600),
     poster('Improve Your Golf', '02-golfer', 1224, 1584),
-    poster('The Frog', '03-frog', 1224, 1584),
     poster('Handbook of Pictorial Symbols', '04-pictorial-symbols', 1236, 1600),
     poster('I’m Going to the Mountains', '05-mountain-helicopter', 1236, 1600),
   ] },

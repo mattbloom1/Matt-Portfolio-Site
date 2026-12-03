@@ -58,7 +58,7 @@ html[data-boot] *, html[data-boot] *::before, html[data-boot] *::after { transit
 /* Section pages dim every stamp but the current one. While the stamps travel between home and a page (data-moving)
    nothing is dimmed and the labels hide, as they would be light on light mid-flight; both fade in once they land. */
 .stamp img { transition: opacity .35s; }
-.stage:not([data-moving]) .stamps[data-mode='mini'] .stamp:not([aria-current]) img { opacity: .6; }
+.stage[data-state='page']:not([data-moving]) .stamps[data-mode='mini'] .stamp:not([aria-current]) img { opacity: .6; }
 .stage[data-moving] .stamp .tag { opacity: 0 !important; }
 /* stand-in for the dark title block while it wipes in or out (engine.ts columnCurtain) */
 .column-curtain { position: absolute; z-index: 2; pointer-events: none; }
@@ -544,7 +544,9 @@ html, body, .panel, .footer { transition: background-color .5s ease, color .5s e
    it edge to edge. The box is cut to the Doc's own page count (US Letter, 11/8.5, ~6px between pages), sized for the
    narrowest page (a 17px scrollbar), so a wider page loses only blank bottom margin, never shows grey. */
 .resume-doc { --pages: 2; max-width: 790px; margin-top: 12px; overflow: hidden; background: #fff; height: calc(var(--pages) * 1.294 * (min(100cqw, 790px) + 9px) + (var(--pages) - 1) * 6px - 6px); }
-.resume-doc iframe { display: block; width: calc(100% + 62px); height: calc(100% + 80px); margin: -18px 0 0 -23px; border: 0; }
+/* The iframe runs well past the box's bottom edge (hidden): Google's own scroller has ~60-70px of grey margin under the last page,
+   and if the iframe were shorter than that, a wheel over the resume first scrolled the Doc inside it before the page moved. */
+.resume-doc iframe { display: block; width: calc(100% + 62px); height: calc(100% + 240px); margin: -18px 0 0 -23px; border: 0; }
 /* Phones: Google's embed scales the whole page to the frame (10pt text ends up about 5px), so show the Doc's text instead. */
 .resume-text { display: none; }
 @media (max-width: 759px) {
@@ -567,7 +569,7 @@ html, body, .panel, .footer { transition: background-color .5s ease, color .5s e
 
 /* Letter contact form (About) */
 .contact { margin-top: 44px; max-width: 560px; }
-.letter { position: relative; perspective: 1400px; }
+.letter { position: relative; }
 .sheet { --ink: #15171c; --paper: #f3f0e9; color: #15171c; background-color: #f3f0e9; border: 1px solid #15171c; padding: 22px 22px 24px; box-shadow: 3px 4px 0 rgba(20,20,20,.12);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.045 .6' numOctaves='3' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .33 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23p)'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .28 0 0 0 0 .25 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f)'/%3E%3C/svg%3E"); }
 .sheet label { color: #15171c; display: block; font: 500 16px var(--mono); letter-spacing: .12em; text-transform: lowercase; margin-bottom: 14px; }
@@ -575,46 +577,16 @@ html, body, .panel, .footer { transition: background-color .5s ease, color .5s e
 .sheet textarea { border: 1px solid rgba(20,20,20,.35); padding: 8px; }
 .sheet input:focus, .sheet textarea:focus, .sheet input:focus-visible, .sheet textarea:focus-visible { outline: none; box-shadow: none; }
 .sheet input:not(.hp):focus, .sheet textarea:focus { border-color: #15171c; background: rgba(20,20,20,.05); }
-.letter-send:focus-visible, .letter-again:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; box-shadow: none; }
+.letter-send:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; box-shadow: none; }
 .sheet .letter-send:focus-visible { outline-color: #15171c; }
 .sheet input:-webkit-autofill, .sheet textarea:-webkit-autofill { -webkit-text-fill-color: #15171c; box-shadow: 0 0 0 40px #f3f0e9 inset; }
-/* honeypot: kept inside the card rather than parked 9999px off to the left, because once the card flips after sending, that offset is mirrored to 9999px on the right and the page could be dragged sideways */
+/* honeypot: kept inside the sheet rather than parked 9999px off to the side, where the page could be dragged sideways */
 .hp { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip-path: inset(50%); pointer-events: none; }
-.letter-send, .letter-again { font: 500 18px var(--mono); letter-spacing: .12em; text-transform: lowercase; background: var(--ink); color: var(--paper); border: 0; padding: 0 22px; min-height: 44px; cursor: pointer; }
+.letter-send { font: 500 18px var(--mono); letter-spacing: .12em; text-transform: lowercase; background: var(--ink); color: var(--paper); border: 0; padding: 0 22px; min-height: 44px; cursor: pointer; }
 .letter-send:disabled { opacity: .5; cursor: default; }
 .letter-status { min-height: 1.5em; margin: 10px 0 0; font-style: italic; }
-/* Sending turns the sheet over like a postcard: same footprint, one motion. The back carries the address, stamp and postmark and stays as the receipt. */
-.letter-form { perspective: 1600px; }
-.card { transform-style: preserve-3d; }
-.card > .sheet, .card-back { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.letter.sent .card { rotate: y 180deg; }
-.card-back { position: absolute; inset: 0; rotate: y 180deg; box-shadow: -3px 4px 0 rgba(20,20,20,.12); container-type: inline-size; display: grid; grid-template-columns: 1fr 1fr; padding: 26px; }
-.pc-left, .pc-right { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-.pc-left { justify-content: space-between; align-items: flex-start; padding-right: 22px; }
-.pc-right { border-left: 1px solid rgba(20,20,20,.35); padding-left: 22px; justify-content: space-between; }
-.pc-from { margin: 0; font: 500 15px var(--mono); letter-spacing: .12em; text-transform: lowercase; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pc-note { margin: 0; font: 500 clamp(22px, 5.4cqw, 30px)/1.15 var(--serif); text-wrap: balance; }
-.pc-post { position: relative; align-self: flex-end; width: min(150px, 62%); }
-.pc-stamp { display: block; width: 100%; height: auto; rotate: 2deg; filter: drop-shadow(0 1px 1px rgba(0,0,0,.3)); }
-.pc-mark { position: absolute; right: 52%; top: -14%; width: 150%; height: auto; overflow: visible; rotate: -7deg; opacity: 0; mix-blend-mode: multiply; }
-.pc-mark * { fill: none; stroke: #15171c; stroke-width: 1.3; }
-.pc-mark text { fill: #15171c; stroke: none; font: 600 11px var(--mono); letter-spacing: .08em; text-anchor: middle; }
-.pc-to { display: grid; margin-bottom: 8%; }
-.pc-to span { border-bottom: 1px solid rgba(20,20,20,.35); min-height: 2.1em; padding: .5em 2px .2em; font: 400 17px/1.3 var(--body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pc-to span:first-child { font: 500 20px/1.2 var(--serif); }
-.pc-note, .card-back .letter-again { opacity: 0; translate: 0 6px; transition: opacity .45s cubic-bezier(.2,.7,.2,1), translate .45s cubic-bezier(.2,.7,.2,1); }
-.letter.posted .pc-note, .letter.posted .letter-again { opacity: 1; translate: none; }
-.letter.posted .letter-again { transition-delay: .12s; }
-.letter.posted .pc-mark { opacity: .72; }
-.letter.sent ~ .letter-status { opacity: 0; } /* still announced to screen readers; the card says it for everyone else */
-@media (max-width: 560px) {
-  .card-back { grid-template-columns: 1fr; grid-template-rows: auto 1fr; padding: 20px; gap: 16px; }
-  .pc-right { order: -1; border-left: 0; padding-left: 0; gap: 12px; }
-  .pc-left { padding-right: 0; justify-content: flex-end; gap: 12px; }
-  .pc-post { width: 112px; } .pc-to { margin-bottom: 0; }
-  .pc-to span:last-child { display: none; }
-}
-@media (prefers-reduced-motion: reduce) { .pc-note, .card-back .letter-again { transition: none; } }
+/* Once sent the button says so; typing a new letter brings Send back (letter.ts). */
+.letter-send.done:disabled { opacity: 1; filter: none; cursor: default; }
 
 .kit-sec { max-width: 1400px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 64px) clamp(24px, 4vw, 56px); }
 .kit-sec .kit-head { padding-left: 0; padding-right: 0; max-width: none; }
@@ -659,6 +631,12 @@ html, body, .panel, .footer { transition: background-color .5s ease, color .5s e
 /* The tagline waits for the stamps to land, so it never shows through them on the way home. */
 .stage:not([data-state='nav']) .tagline, .stage[data-moving] .tagline { opacity: 0; }
 @media (max-width: 640px) { .tagline { top: 16px; font-size: 16px; line-height: 1.4; } }
+/* "things" in the headline: hovering (or tapping) it pops product shots up under it (thingsPop.ts). */
+.tagline .things { pointer-events: auto; text-decoration: underline dotted 1px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: .2em; }
+.stage:not([data-state='nav']) .tagline .things { pointer-events: none; }
+.things-pop { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+.things-pop .tp { position: absolute; left: 0; top: 0; height: auto; background: #fff; padding: 4px; box-shadow: 0 1px 2px rgba(0,0,0,.2), 0 10px 22px rgba(0,0,0,.22); will-change: transform, opacity; }
+@media (max-width: 640px) { .things-pop .tp { padding: 3px; } }
 .cards.filtering .card { animation: none !important; }
 
 /* Section pages bring their own h1, so the site-wide one steps out of the way (display: none also hides it from readers). */
@@ -748,23 +726,33 @@ h1, .series { text-wrap: balance; }
   .stage[data-state='page'] .roll + .roll { margin-top: 16px; }
 }
 
-/* Drawing tools on phones and touch screens: a panel on the right edge, just above the footer, that folds down to a pencil tab (folded until opened). Desktop keeps them in the footer. */
-.tools-toggle { display: none; }
-@media (max-width: 899px), (pointer: coarse) {
-  .foot-tools { position: fixed; left: auto; right: 0; top: auto; bottom: calc(var(--footer-h) + 12px); transform: none; flex-direction: column; align-items: center; gap: 2px; padding: 4px; background: var(--paper); border: 1px solid var(--ink); border-right: 0; box-shadow: -2px 3px 0 rgba(20,20,20,.12); }
-  .foot-tools .tool { width: 44px; height: 44px; opacity: .7; }
-  .foot-tools .tool.on { opacity: 1; }
-  .foot-tools .tool:disabled { opacity: .3; }
-  .foot-tools .tools-toggle { display: grid; opacity: 1; }
-  .foot-tools:not([data-folded]) .tools-toggle { border-bottom-color: color-mix(in srgb, var(--ink) 25%, transparent); }
-  .tools-toggle .tt-show, .foot-tools[data-folded] .tools-toggle .tt-hide { display: none; }
-  .foot-tools[data-folded] .tools-toggle .tt-show { display: block; }
-  .foot-tools[data-folded] > :not(.tools-toggle) { display: none; }
-  /* the send bubble opens to the left of the panel instead of above it */
-  .foot-tools .send-wrap .bubble { bottom: 50%; left: auto; right: calc(100% + 14px); transform: translate(6px, 50%); }
-  .foot-tools .send-wrap .bubble::after { top: 50%; left: 100%; transform: translate(-5px, -50%) rotate(-45deg); }
-  .foot-tools .send-wrap:hover .bubble, .foot-tools .send-wrap:focus-within .bubble, .foot-tools .send-wrap.show .bubble, .foot-tools .send-wrap .bubble.show { transform: translate(0, 50%); }
+/* Drawing: a lone pencil in the footer. Pressing it puts the stage in draw mode (engine.ts): the stamps step aside and the
+   pencil opens out into the tools, ending with "stamps back". */
+.draw-set { display: none; align-items: center; gap: 6px; }
+.draw-open { opacity: .7; }
+body:has(#stage[data-state='draw']) .draw-open { display: none; }
+body:has(#stage[data-state='draw']) .draw-set { display: flex; }
+.draw-close { width: auto; padding: 0 10px 0 6px; gap: 6px; grid-auto-flow: column; margin-left: 8px; border-color: color-mix(in srgb, var(--ink) 35%, transparent); opacity: .8; }
+.dc-label { font: 500 12px var(--mono); letter-spacing: .1em; text-transform: lowercase; white-space: nowrap; }
+#stage[data-state='draw'] { touch-action: none; cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke-linejoin='round'%3E%3Cpath d='M4 20l1-4L16.5 4.5a1.5 1.5 0 012 0l1 1a1.5 1.5 0 010 2L8 19z' stroke='%23fff' stroke-width='3.4'/%3E%3Cpath d='M4 20l1-4L16.5 4.5a1.5 1.5 0 012 0l1 1a1.5 1.5 0 010 2L8 19z' stroke='%2315171c' stroke-width='1.4'/%3E%3C/g%3E%3C/svg%3E") 3 21, crosshair; }
+#stage[data-state='draw'][data-tool='eraser'] { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34'%3E%3Ccircle cx='17' cy='17' r='15.5' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3Ccircle cx='17' cy='17' r='15.5' fill='none' stroke='%2315171c' stroke-width='1'/%3E%3C/svg%3E") 17 17, cell; }
+/* Wide screens: the footer's name and clock make way for the open tools when the row gets tight. */
+@media (max-width: 1100px) {
+  body:has(#stage[data-state='draw']) .foot-left, body:has(#stage[data-state='draw']) .foot-right { opacity: 0; pointer-events: none; }
 }
+/* Phones: the name and email take the footer's middle, so the pencil floats just above the footer at the right edge.
+   In draw mode the tools take over the footer row instead (44px targets), and the name and clock step out. */
+@media (max-width: 640px) {
+  .foot-tools { left: auto; right: 12px; bottom: calc(100% + 10px); transform: none; }
+  .draw-open { width: 44px; height: 44px; opacity: 1; background: var(--paper); border: 1px solid var(--ink); border-radius: 50%; box-shadow: 1px 2px 0 rgba(20,20,20,.12); }
+  body:has(#stage[data-state='draw']) .foot-tools { left: 0; right: 0; bottom: 0; height: var(--footer-h); justify-content: center; display: flex; align-items: center; }
+  .draw-set { gap: 2px; }
+  .draw-set .tool { width: 44px; height: 44px; }
+  .draw-close { width: 44px; padding: 0; margin-left: 4px; }
+  .dc-label { display: none; }
+  .send-wrap .bubble { font-size: 12px; }
+}
+@media (pointer: coarse) and (min-width: 641px) { .draw-set .tool, .draw-open { min-width: 44px; min-height: 44px; } .draw-close { padding: 0 12px 0 8px; } }
 
 /* Phone type scale (<=640px), set against Apple's Dynamic Type (Large) and Material 3:
    36 display, 28 headline, 22 title, 18 lead, 16 body, 13 label, 11-12 caption.
@@ -778,7 +766,7 @@ h1, .series { text-wrap: balance; }
   .detail-sum { font-size: 18px; line-height: 1.5; }
   .kit-head p:not(.meta), .xnote p { font-size: 16px; }
   .meta, .more summary, .detail-close, .step-dir, .chip, .group, .filter, .sheet label, .series-year { font-size: 13px; }
-  .letter-send, .letter-again { font-size: 16px; }
+  .letter-send { font-size: 16px; }
   .sheet input:not(.hp), .sheet textarea { font-size: 16px; }
   .stamps[data-mode='mini'] .stamp .tag { font-size: 12px; }
   .card-sub { font-size: 12px; }
