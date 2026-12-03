@@ -110,6 +110,22 @@ async function main() {
         for (let y = 0; y < scrollH; y += clientH * 0.8) { await scrollTo(y); await page.waitForTimeout(150); }
         await scrollTo(0);
         await page.waitForTimeout(1500);
+        // The home page's stamps fly in when it opens, and a slow machine can still be mid-flight here.
+        // Wait until no stamp has moved for 250ms, so the shot shows where they land.
+        const settled = await page.evaluate(async () => {
+          const at = () => [...document.querySelectorAll('.stamp')]
+            .map((s) => { const r = s.getBoundingClientRect(); return `${r.x.toFixed(1)},${r.y.toFixed(1)},${r.width.toFixed(1)},${r.height.toFixed(1)}`; }).join('|');
+          const end = Date.now() + 10000;
+          let last = at();
+          while (Date.now() < end) {
+            await new Promise((r) => setTimeout(r, 250));
+            const now = at();
+            if (now === last) return true;
+            last = now;
+          }
+          return false;
+        }).catch(() => true);
+        if (!settled) fail(where, 'stamps still moving 10s after the page opened');
         const sideways = await page.evaluate(() => {
           const el = document.querySelector('[data-check-scroller]');
           const inner = el ? el.scrollWidth - el.clientWidth : 0;

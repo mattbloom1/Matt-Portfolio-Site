@@ -38,7 +38,7 @@ npm run build      # static site in out/ (prebuild makes image variants and sync
 `.github/workflows/checks.yml` runs `npm run lint`, `npm run build`, then `scripts/check/run.mjs`:
 - Chromium and WebKit at 1440, 768, 390 and 375 wide, on `/`, `/work/`, `/posters/`, `/experience/`, `/photography/`,
   `/about/` and the first project page; every other sitemap route once in Chromium at 1440.
-- Fails on: a page that isn't HTTP 200, a script error, a first layout that never finishes (`html[data-boot]` still set),
+- Fails on: a page that isn't HTTP 200, a script error, a first layout that never finishes (`html[data-boot]` still set), stamps still moving 10s after the page opened,
   a broken same-site file (4xx/5xx), or a page that scrolls sideways.
 - Fails too if the page's scrolling panel (`.content`, or `.detail` on project pages; the window itself doesn't scroll) is wider than the screen.
 - Screenshots (JPEG, day theme) of each page at each size, one per screenful top to bottom (`-1.jpg`, `-2.jpg`, ... up to 8),
@@ -57,6 +57,8 @@ Screenshots are kept in two places:
 
 To run the checks yourself: `npm run build && npm i --no-save playwright@1.65.1 && npx playwright install chromium webkit && node scripts/check/run.mjs`
 (results in `check-results/`).
+In GitHub Actions the job runs inside `mcr.microsoft.com/playwright:v1.65.1-noble`, which already has the browsers.
+To move Playwright to a new version, change both that image tag in `checks.yml` and `playwright@` in both places.
 
 ## Change -> live, start to finish
 1. Branch from `main`, commit, push.
