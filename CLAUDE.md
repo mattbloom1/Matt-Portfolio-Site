@@ -1,0 +1,69 @@
+# Matt's portfolio: how to run, test and deploy
+
+Stamp-themed portfolio of Matthew Bloomfield. Next.js 14 static export (`out/`), GSAP, two Vercel serverless
+functions in `api/` (letter form and doodles, mailed through Resend). Content comes from Sanity at build time and
+falls back to `src/lib/seed.ts`; the resume text is copied from a Google Doc on every build (`scripts/resume/sync.mjs`).
+
+## Where it lives
+- Code: github.com/mattbloom1/Matt-Portfolio-Site, branch `main`.
+- Live: **https://www.matthewsbloomfield.com** = Vercel project `matt-portfolio-site` (team `matt-bloomfields-projects-6ac18058`),
+  production deployment of `main`. The apex domain 308-redirects to www.
+- `.github/workflows/deploy.yml` also publishes `main` to GitHub Pages (mattbloom1.github.io/Matt-Portfolio-Site, built
+  with `NEXT_PUBLIC_BASE_PATH=/Matt-Portfolio-Site`). That copy is a spare, not the live site.
+
+## Run locally
+```
+npm ci
+npm run dev        # http://localhost:3000
+npm run lint       # TypeScript check
+npm run build      # static site in out/ (prebuild makes image variants and syncs the resume)
+```
+
+## Deploy
+- Push any branch: Vercel builds a preview at
+  `https://matt-portfolio-site-git-<branch>-matt-bloomfields-projects-6ac18058.vercel.app` (slashes in the branch become dashes)
+  and a per-commit URL listed under the project's deployments.
+- Merge to `main`: Vercel deploys production to www.matthewsbloomfield.com. Nobody has to press anything.
+- Keys stay in Vercel, never in the repo: `RESEND_API_KEY` (production, sensitive). The rate limiter in `api/_ratelimit.js`
+  uses Upstash/KV if `UPSTASH_REDIS_REST_*` or `KV_REST_API_*` are set, otherwise per-instance memory.
+  Sanity's project id and dataset are public and live as repo variables (`vars.NEXT_PUBLIC_SANITY_*`).
+- Previews are behind Vercel Authentication (project setting "all except custom domains"). Claude opens them with the
+  Vercel connector: `web_fetch_vercel_url` for a page's content, `get_access_to_vercel_url` for a 23-hour share link to open in a
+  browser. Don't change the protection setting without asking Matt.
+- Confirm a deploy: the Vercel connector's `list_deployments` (target `production`) shows the commit sha and READY state;
+  then fetch the live page itself.
+
+## Checks (every push, no one needed)
+`.github/workflows/checks.yml` runs `npm run lint`, `npm run build`, then `scripts/check/run.mjs`:
+- Chromium and WebKit at 1440, 768, 390 and 375 wide, on `/`, `/work/`, `/posters/`, `/experience/`, `/photography/`,
+  `/about/` and the first project page; every other sitemap route once in Chromium at 1440.
+- Fails on: a page that isn't HTTP 200, a script error, a first layout that never finishes (`html[data-boot]` still set),
+  a broken same-site file (4xx/5xx), or a page that scrolls sideways.
+- Full-page screenshots (JPEG) of each page at each size, in day theme, plus `report.json` (sha, failures, file list).
+
+Screenshots are kept in two places:
+- The run's `screenshots` artifact (Actions tab), for people.
+- Git ref `refs/ci/screenshots/<branch>`, replaced on every push, for Claude. Claude cloud sessions can't download Actions
+  artifacts (their network proxy doesn't allow GitHub's artifact storage host), but they can fetch git refs:
+  ```
+  git fetch --depth 1 origin refs/ci/screenshots/<branch>
+  mkdir -p /tmp/shots && git --work-tree=/tmp/shots checkout FETCH_HEAD -- . && cat /tmp/shots/report.json
+  ```
+  Check `report.json`'s `sha` matches the commit you pushed, then open the `.jpg` files with the Read tool and look at each one.
+  The ref is deleted when its branch is.
+
+To run the checks yourself: `npm run build && npm i --no-save playwright@1.65.1 && npx playwright install chromium webkit && node scripts/check/run.mjs`
+(results in `check-results/`).
+
+## Change -> live, start to finish
+1. Branch from `main`, commit, push.
+2. Wait for the Vercel preview (READY) and the "Site checks" run (green). Read the screenshots.
+3. Open the preview through the Vercel connector and look at what changed.
+4. Merge to `main` (squash). Wait for the production deployment of the merge commit to be READY, then check the live page.
+
+## Content
+- Sanity project `6zrc4vv3`, dataset `production` (public read, no token). Studio: `cd studio && npm install && npm run dev`.
+- Resume: one Google Doc, shared view-only by link; `scripts/resume/sync.mjs` copies its text into `src/lib/resume.generated.ts`
+  on every build and keeps the committed copy if Google can't be reached.
+- Seeding the CMS: `npx tsx studio/seed/make-seed.ts`, then `cd studio && npx sanity dataset import seed/content.ndjson production`.
+- Fonts: `src/app/fonts.ts`. Branding, positioning and wireframes: `docs/`.
