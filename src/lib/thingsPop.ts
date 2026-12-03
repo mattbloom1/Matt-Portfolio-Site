@@ -58,7 +58,9 @@ export function initThingsPop(): () => void {
     const reach = phone ? W * 0.34 : Math.min(320, W * 0.22);
     const cx = r.left + r.width / 2 + side * rand(0.1, 1) * reach;
     const x = Math.max(8, Math.min(W - w - 8, cx - w / 2));
-    const y = r.bottom + (phone ? rand(6, 60) : rand(14, 110));
+    // Below the whole tagline, so the photos never cover its second line.
+    const line = word!.closest('.tagline')?.getBoundingClientRect().bottom ?? r.bottom;
+    const y = line + (phone ? rand(8, 56) : rand(12, 90));
     const el = document.createElement('img');
     el.className = 'tp';
     el.alt = '';
