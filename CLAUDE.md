@@ -57,6 +57,8 @@ Screenshots are kept in two places:
 
 To run the checks yourself: `npm run build && npm i --no-save playwright@1.65.1 && npx playwright install chromium webkit && node scripts/check/run.mjs`
 (results in `check-results/`).
+In GitHub Actions the job runs inside `mcr.microsoft.com/playwright:v1.65.1-noble`, which already has the browsers.
+To move Playwright to a new version, change both that image tag in `checks.yml` and `playwright@` in both places.
 
 ## Change -> live, start to finish
 1. Branch from `main`, commit, push.

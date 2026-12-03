@@ -18,6 +18,12 @@ jobs:
   checks:
     if: github.event_name != 'delete'
     runs-on: ubuntu-latest
+    # Playwright's own image already holds Chromium, WebKit and their system packages. Installing those on a bare
+    # runner (playwright install --with-deps) pulls ~150 MB from Ubuntu's mirror, which once took 22 minutes.
+    # Keep the image version the same as the playwright package below.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      options: --ipc=host
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -31,8 +37,8 @@ jobs:
         env:
           NEXT_PUBLIC_SANITY_PROJECT_ID: ${{ vars.NEXT_PUBLIC_SANITY_PROJECT_ID }}
           NEXT_PUBLIC_SANITY_DATASET: ${{ vars.NEXT_PUBLIC_SANITY_DATASET }}
-      # Not in package.json so Vercel builds don't install it.
-      - run: npm install --no-save playwright@1.65.1 && npx playwright install --with-deps chromium webkit
+      # Not in package.json so Vercel builds don't install it. The browsers come with the image.
+      - run: npm install --no-save playwright@1.65.1
       - id: run
         run: node scripts/check/run.mjs
       - if: always()
