@@ -762,3 +762,4 @@ h1, .series { text-wrap: balance; }
   .card-sub { font-size: 12px; }
   .kit-palette li span { font-size: 13px; }
 }
+.panel-head::after { content: ''; display: block; width: 150vw; height: 1px; } /* probe: must fail checks */

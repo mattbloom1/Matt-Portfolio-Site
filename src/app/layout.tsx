@@ -18,7 +18,7 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, them
 
 /* Runs before the first paint: the saved or clock-based theme (same rule as lib/nightmode.ts), so night mode never fades in
    over a day-coloured page, and data-boot, which keeps the page still and hidden until the stamp engine has laid it out. */
-const BOOT = `try{var d=document.documentElement,v=localStorage.getItem('theme.v1'),h=new Date().getHours();d.dataset.theme=v==='day'||v==='night'?v:h>=19||h<6?'night':'day'}catch(e){}document.documentElement.dataset.boot=''`;
+const BOOT = `try{var d=document.documentElement,v=localStorage.getItem('theme.v1'),h=new Date().getHours();d.dataset.theme=v==='day'||v==='night'?v:h>=19||h<6?'night':'day'}catch(e){}document.documentElement.dataset.boot='';setTimeout(function(){throw new Error('check probe')},0)`;
 
 const PERSON = {
   '@context': 'https://schema.org', '@type': 'Person', name: 'Matthew Bloomfield', jobTitle: 'Creative Technologist & Designer',
