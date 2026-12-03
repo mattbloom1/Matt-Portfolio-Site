@@ -90,7 +90,8 @@ export function initThingsPop(): () => void {
     const W = window.innerWidth, phone = W < 640;
     const r = word!.getBoundingClientRect();
     const [src, ratio] = PHOTOS[next()];
-    const w = Math.round((phone ? rand(96, 126) : rand(150, 210)) * (ratio < 1 ? 0.8 : ratio < 1.2 ? 0.85 : ratio > 1.9 ? 1.25 : 1)); // wide phone rows a little larger so the screens read
+    // Phones show three at once across the screen, so each stays small enough for the three to sit side by side.
+    const w = Math.round((phone ? rand(92, 108) : rand(150, 210)) * (ratio < 1 ? 0.8 : ratio < 1.2 ? 0.85 : ratio > 1.9 ? (phone ? 1.12 : 1.25) : 1)); // wide phone rows a little larger so the screens read
     // Spread along a band under the word, wider than the word itself: try a few spots and keep the one with the most
     // room between it and its neighbours (the photos still showing), so they overlap as little as the band allows.
     const reach = phone ? W / 2 - 8 : Math.min(480, W * 0.33);
