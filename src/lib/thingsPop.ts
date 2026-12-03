@@ -91,15 +91,15 @@ export function initThingsPop(): () => void {
     const r = word!.getBoundingClientRect();
     const [src, ratio] = PHOTOS[next()];
     // Phones show three at once across the screen, so each stays small enough for the three to sit side by side.
-    const w = Math.round((phone ? rand(92, 108) : rand(150, 210)) * (ratio < 1 ? 0.8 : ratio < 1.2 ? 0.85 : ratio > 1.9 ? (phone ? 1.12 : 1.25) : 1)); // wide phone rows a little larger so the screens read
+    const w = Math.round((phone ? rand(86, 100) : rand(150, 210)) * (ratio < 1 ? 0.8 : ratio < 1.2 ? 0.85 : ratio > 1.9 ? (phone ? 1.1 : 1.15) : 1)); // wide phone rows a little larger so the screens read
     // Spread along a band under the word, wider than the word itself: try a few spots and keep the one with the most
     // room between it and its neighbours (the photos still showing), so they overlap as little as the band allows.
-    const reach = phone ? W / 2 - 8 : Math.min(480, W * 0.33);
+    const reach = phone ? W / 2 - 8 : Math.min(560, W * 0.4);
     const wx = r.left + r.width / 2;
     const cap = phone ? 3 : 4;
     const others = live.slice(live.length >= cap ? 1 : 0); // the oldest is about to leave
     let cx = wx, best = -Infinity;
-    for (let k = 0; k < 12; k++) {
+    for (let k = 0; k < 32; k++) {
       side = -side; // alternate sides as a tiebreak
       const c = Math.max(8 + w / 2, Math.min(W - 8 - w / 2, wx + side * rand(0, 1) * (reach - w / 2)));
       const room = others.length ? Math.min(...others.map((o) => Math.abs(Number(o.dataset.cx) - c) - (w + Number(o.dataset.w)) / 2)) : rand(0, 50);
