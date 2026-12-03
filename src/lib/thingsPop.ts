@@ -91,30 +91,30 @@ export function initThingsPop(): () => void {
     const r = word!.getBoundingClientRect();
     const [src, ratio] = PHOTOS[next()];
     const w = Math.round((phone ? rand(96, 126) : rand(150, 210)) * (ratio < 1 ? 0.8 : ratio < 1.2 ? 0.85 : ratio > 1.9 ? 1.25 : 1)); // wide phone rows a little larger so the screens read
-    // Spread along a band under the word, wider than the word itself: try a few spots and keep the one whose
-    // neighbours (the photos still showing) are furthest away, so they overlap as little as the band allows.
-    const reach = phone ? W / 2 - 8 : Math.min(400, W * 0.28);
+    // Spread along a band under the word, wider than the word itself: try a few spots and keep the one with the most
+    // room between it and its neighbours (the photos still showing), so they overlap as little as the band allows.
+    const reach = phone ? W / 2 - 8 : Math.min(480, W * 0.33);
     const wx = r.left + r.width / 2;
     const cap = phone ? 3 : 4;
-    const others = live.slice(live.length >= cap ? 1 : 0).map((o) => Number(o.dataset.cx)); // the oldest is about to leave
-    let cx = wx, best = -1;
-    for (let k = 0; k < 10; k++) {
+    const others = live.slice(live.length >= cap ? 1 : 0); // the oldest is about to leave
+    let cx = wx, best = -Infinity;
+    for (let k = 0; k < 12; k++) {
       side = -side; // alternate sides as a tiebreak
       const c = Math.max(8 + w / 2, Math.min(W - 8 - w / 2, wx + side * rand(0, 1) * (reach - w / 2)));
-      const gap = others.length ? Math.min(...others.map((o) => Math.abs(o - c))) : rand(0, 50);
-      if (gap > best) { best = gap; cx = c; }
+      const room = others.length ? Math.min(...others.map((o) => Math.abs(Number(o.dataset.cx) - c) - (w + Number(o.dataset.w)) / 2)) : rand(0, 50);
+      if (room > best) { best = room; cx = c; }
     }
     const x = cx - w / 2;
     const line = word!.closest('.tagline')?.getBoundingClientRect().bottom ?? r.bottom;
-    const y = line + (phone ? rand(2, 18) : rand(2, 26));
+    const rot = rand(-10, 10);
+    const y = line + (w / 2) * Math.abs(Math.sin((rot * Math.PI) / 180)) + (phone ? rand(2, 14) : rand(2, 22)); // a tilted corner stays under the tagline
     const el = document.createElement('img');
     el.className = 'tp';
     el.alt = '';
     el.decoding = 'async';
-    el.dataset.cx = String(cx);
+    el.dataset.cx = String(cx); el.dataset.w = String(w);
     el.width = w; el.height = Math.round(w / ratio);
     el.src = BASE + src;
-    const rot = rand(-10, 10);
     gsap.set(el, { x, y, rotation: rot, opacity: 0, scale: 0.7 });
     layer.appendChild(el);
     live.push(el);
