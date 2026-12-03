@@ -1,7 +1,7 @@
 import { gsap } from 'gsap';
 
 /**
- * Hovering "things" in the home headline pops a few product shots up under it: each lands at its own spot, tilt and
+ * Hovering "things" in the home headline pops a few product shots and mockups up under it: each lands at its own spot, tilt and
  * moment, and a new one keeps arriving (the oldest leaving) while the pointer stays. Touch screens get a short burst on
  * a tap instead. Images are the existing small copies (or the originals where there are none), never resized here.
  */
@@ -18,7 +18,7 @@ const PHOTOS: [string, number][] = [
   ['/projects/topomaps/05-400.webp', 1],
   ['/projects/topomaps/07-400.webp', 1],
   ['/projects/topomaps/01-400.webp', 1],
-  // print and merch mockups (full-size files: these carry fine type, so the site keeps no smaller copies)
+  // print and merch mockups (full-size files: mockups carry fine type, so the site keeps no smaller copies)
   ['/projects/gearbook/kit/business-cards.webp', 1734 / 975],
   ['/projects/gearbook/kit/mugs-2.webp', 1800 / 1350],
   ['/projects/le-reve/kit/brochure-mockup.webp', 1800 / 1410],
@@ -28,6 +28,25 @@ const PHOTOS: [string, number][] = [
   ['/projects/the-edge-delray/kit/floorplan-book-mockup.webp', 1800 / 1410],
   ['/projects/619-bradley/kit/trifold-mockup.webp', 1445 / 1800],
   ['/projects/the-gvc-team/kit/haven-ad-mockup.webp', 1800 / 903],
+  // website and app mockups (laptop and phone shots from the Work pages)
+  ['/websites/gearbook/macbook-1.webp', 1800 / 1200],
+  ['/websites/gearbook/macbook-2.webp', 1800 / 1200],
+  ['/websites/gearbook/phones-gray.webp', 2000 / 891],
+  ['/websites/le-reve-macbook-1.webp', 2400 / 1600],
+  ['/websites/le-reve-phones.webp', 2400 / 1069],
+  ['/websites/casa-avenida-macbook-1.webp', 2400 / 1600],
+  ['/websites/casa-avenida-phones.webp', 2400 / 1069],
+  ['/websites/gvc-team/macbook-1.webp', 1800 / 1200],
+  ['/websites/gvc-team/phones-navy.webp', 2000 / 1333],
+  ['/websites/gvc-workspace/laptop-phone-1.webp', 1600 / 1067],
+  ['/websites/gvc-workspace/macbook-1.webp', 1600 / 1066],
+  ['/websites/gvc-workspace/phones-gray.webp', 1600 / 712],
+  ['/websites/pictorial-symbols/macbook-1.webp', 1600 / 1067],
+  ['/websites/pictorial-symbols/phones-gray.webp', 1600 / 713],
+  ['/websites/reseller-ledger/macbook-1.webp', 1600 / 1067],
+  ['/websites/reseller-ledger/phones-gray.webp', 1600 / 713],
+  ['/websites/liv-portfolio/macbook-1.webp', 1600 / 1067],
+  ['/websites/liv-portfolio/phones-gray.webp', 1600 / 713],
 ];
 
 export function initThingsPop(): () => void {
@@ -71,22 +90,32 @@ export function initThingsPop(): () => void {
     const W = window.innerWidth, phone = W < 640;
     const r = word!.getBoundingClientRect();
     const [src, ratio] = PHOTOS[next()];
-    const w = Math.round((phone ? rand(96, 126) : rand(150, 210)) * (ratio < 1 ? 0.8 : ratio < 1.2 ? 0.85 : 1));
-    side = -side; // alternate sides so they spread out, by a random amount
-    // Clustered round the word: centred within a short reach of it, landing just under the tagline (never over its second line).
-    const reach = phone ? W * 0.2 : Math.min(190, W * 0.13);
+    // Phones show three at once across the screen, so each stays small enough for the three to sit side by side.
+    const w = Math.round((phone ? rand(92, 108) : rand(150, 210)) * (ratio < 1 ? 0.8 : ratio < 1.2 ? 0.85 : ratio > 1.9 ? (phone ? 1.12 : 1.25) : 1)); // wide phone rows a little larger so the screens read
+    // Spread along a band under the word, wider than the word itself: try a few spots and keep the one with the most
+    // room between it and its neighbours (the photos still showing), so they overlap as little as the band allows.
+    const reach = phone ? W / 2 - 8 : Math.min(480, W * 0.33);
     const wx = r.left + r.width / 2;
-    const cx = wx + side * rand(0.05, 0.75) * reach;
-    const x = Math.max(8, Math.min(W - w - 8, cx - w / 2));
+    const cap = phone ? 3 : 4;
+    const others = live.slice(live.length >= cap ? 1 : 0); // the oldest is about to leave
+    let cx = wx, best = -Infinity;
+    for (let k = 0; k < 12; k++) {
+      side = -side; // alternate sides as a tiebreak
+      const c = Math.max(8 + w / 2, Math.min(W - 8 - w / 2, wx + side * rand(0, 1) * (reach - w / 2)));
+      const room = others.length ? Math.min(...others.map((o) => Math.abs(Number(o.dataset.cx) - c) - (w + Number(o.dataset.w)) / 2)) : rand(0, 50);
+      if (room > best) { best = room; cx = c; }
+    }
+    const x = cx - w / 2;
     const line = word!.closest('.tagline')?.getBoundingClientRect().bottom ?? r.bottom;
-    const y = line + (phone ? rand(2, 18) : rand(2, 26));
+    const rot = rand(-10, 10);
+    const y = line + (w / 2) * Math.abs(Math.sin((rot * Math.PI) / 180)) + (phone ? rand(2, 14) : rand(2, 22)); // a tilted corner stays under the tagline
     const el = document.createElement('img');
     el.className = 'tp';
     el.alt = '';
     el.decoding = 'async';
+    el.dataset.cx = String(cx); el.dataset.w = String(w);
     el.width = w; el.height = Math.round(w / ratio);
     el.src = BASE + src;
-    const rot = rand(-10, 10);
     gsap.set(el, { x, y, rotation: rot, opacity: 0, scale: 0.7 });
     layer.appendChild(el);
     live.push(el);
@@ -98,20 +127,20 @@ export function initThingsPop(): () => void {
         { x, y, rotation: rot, opacity: 1, scale: 1, duration: rand(0.5, 0.7), ease: 'back.out(1.5)' });
     };
     el.decode().then(show, show);
-    const cap = phone ? 3 : 4;
     while (live.length > cap) out(live[0]);
   }
 
   let timer = 0, burst: number[] = [];
   const clearTimers = () => { window.clearTimeout(timer); timer = 0; burst.forEach(clearTimeout); burst = []; };
-  const loop = () => { pop(); timer = window.setTimeout(loop, rand(650, 1150)); };
+  // The first three come out quickly, then each new one takes its time.
+  const loop = () => { pop(); timer = window.setTimeout(loop, rand(1500, 2100)); };
   const allOut = () => { clearTimers(); [...live].forEach((el, i) => out(el, i * 0.05)); };
   const start = () => {
     if (!home()) return;
     warm();
     clearTimers();
     [0, 120, 260].forEach((ms) => burst.push(window.setTimeout(pop, ms + rand(0, 60))));
-    timer = window.setTimeout(loop, 900);
+    timer = window.setTimeout(loop, 1500);
   };
   const onEnter = (e: PointerEvent) => { if (e.pointerType === 'mouse' || e.pointerType === 'pen') start(); };
   const onLeave = (e: PointerEvent) => { if (e.pointerType === 'mouse' || e.pointerType === 'pen') allOut(); };
@@ -121,8 +150,8 @@ export function initThingsPop(): () => void {
     if (!home()) return;
     warm();
     clearTimers();
-    [0, 140, 300, 480].forEach((ms) => burst.push(window.setTimeout(pop, ms)));
-    burst.push(window.setTimeout(allOut, 3200));
+    [0, 140, 300, 1500].forEach((ms) => burst.push(window.setTimeout(pop, ms)));
+    burst.push(window.setTimeout(allOut, 4200));
   };
   word.addEventListener('pointerenter', onEnter);
   word.addEventListener('pointerleave', onLeave);
