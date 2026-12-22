@@ -4,9 +4,10 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { serve, HEIGHT, slug, sheet } from './lib.mjs';
 const OUT = 'audit-out'; await mkdir(OUT, { recursive: true });
 const server = await serve(); const base = `http://127.0.0.1:${server.address().port}`; const log = {};
-for (const [name, eng] of [['chromium', chromium], ['webkit', webkit]]) {
+const E = process.env.E, W = +process.env.W, PART = process.env.PART;
+for (const [name, eng] of [['chromium', chromium], ['webkit', webkit]].filter(([n]) => n === E)) {
   const browser = await eng.launch();
-  for (const w of [1440, 390]) for (const path of ['/', '/work/', '/work/le-reve/', '/about/', '/photography/', '/experience/']) {
+  if (PART === 'cold') for (const w of [W]) for (const path of ['/', '/work/', '/work/le-reve/', '/about/', '/photography/', '/experience/']) {
     const ctx = await browser.newContext({ viewport: { width: w, height: HEIGHT[w] }, hasTouch: w < 500, isMobile: w < 500 && name === 'chromium' });
     await ctx.addInitScript(() => { try { localStorage.setItem('theme.v1', 'day'); } catch {} });
     const page = await ctx.newPage();
@@ -27,15 +28,15 @@ for (const [name, eng] of [['chromium', chromium], ['webkit', webkit]]) {
     const step = Math.max(1, uniq.length / 24); const pick = []; for (let i = 0; i < uniq.length; i += step) pick.push(uniq[Math.floor(i)]); pick.push(uniq[uniq.length - 1]);
     log[`${name} ${w} ${path}`] = { frames: uniq.length, last: uniq.at(-1)?.[1] };
     await sheet(browser, pick.map((x) => x[0]), `${OUT}/cold-${name}-${w}_${slug(path)}.jpg`, w === 1440 ? 5 : 9, w === 1440 ? 360 : 200, 72, pick.map((x) => x[1]));
-    await ctx.close();
+    console.log(name, w, path, uniq.length); await ctx.close();
   }
   // interactions
-  for (const w of [1440, 390]) {
+  if (PART === 'walk') for (const w of [W]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: HEIGHT[w] }, hasTouch: w < 500, isMobile: w < 500 && name === 'chromium' });
     await ctx.addInitScript(() => { try { localStorage.setItem('theme.v1', 'day'); } catch {} });
-    const page = await ctx.newPage(); const errs = []; page.on('pageerror', (e) => errs.push(e.message));
+    const page = await ctx.newPage(); page.setDefaultTimeout(8000); const errs = []; page.on('pageerror', (e) => errs.push(e.message));
     const S = [], L = []; const snap = async (l) => { try { S.push(await page.screenshot({ type: 'jpeg', quality: 72 })); L.push(l); } catch (e) { errs.push(l + ' ' + e.message.slice(0, 80)); } };
-    const step = async (l, f, wait = 900) => { try { await f(); await page.waitForTimeout(wait); } catch (e) { errs.push(`${l}: ${e.message.split('\n')[0]}`); } await snap(l + ' ' + new URL(page.url()).pathname); };
+    const step = async (l, f, wait = 900) => { try { await f(); await page.waitForTimeout(wait); } catch (e) { errs.push(`${l}: ${e.message.split('\n')[0]}`); } await snap(l + ' ' + new URL(page.url()).pathname); console.log(l); };
     await page.goto(base + '/'); await page.waitForTimeout(3000); await snap('home');
     const focus = []; for (let i = 0; i < 18; i++) { await page.keyboard.press('Tab'); focus.push(await page.evaluate(() => { const a = document.activeElement; return `${a.nodeName} ${a.id || a.className} ${a.getAttribute('aria-label') || a.textContent.trim().slice(0, 20)}`; })); if (i === 1) await snap('focus 2'); }
     log[`${name} ${w} focus home`] = focus;
@@ -69,4 +70,5 @@ for (const [name, eng] of [['chromium', chromium], ['webkit', webkit]]) {
   }
   await browser.close();
 }
-await writeFile(`${OUT}/cold.json`, JSON.stringify(log, null, 1)); server.close();
+await writeFile(`${OUT}/cold-${E}-${W}-${PART}.json`, JSON.stringify(log, null, 1)); server.close();
+process.exit(0);
