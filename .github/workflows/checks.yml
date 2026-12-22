@@ -1,40 +1,75 @@
 name: Site audit
 on: { push: { branches: ['claude/site-audit'] } }
 permissions: { contents: write, actions: read }
-concurrency: { group: 'audit2-${{ github.ref }}', cancel-in-progress: true }
-env: { PREV: '51182806394' }
+concurrency: { group: 'audit-${{ github.ref }}', cancel-in-progress: true }
 jobs:
-  cold:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm run build
+        env:
+          NEXT_PUBLIC_SANITY_PROJECT_ID: ${{ vars.NEXT_PUBLIC_SANITY_PROJECT_ID }}
+          NEXT_PUBLIC_SANITY_DATASET: ${{ vars.NEXT_PUBLIC_SANITY_DATASET }}
+      - uses: actions/upload-artifact@v4
+        with: { name: out, path: out, retention-days: 3 }
+  pages:
+    needs: build
     runs-on: ubuntu-latest
     container: { image: 'mcr.microsoft.com/playwright:v1.65.1-noble', options: --ipc=host }
-    timeout-minutes: 6
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { e: chromium, w: 1440 }
+          - { e: chromium, w: 768 }
+          - { e: chromium, w: 390 }
+          - { e: chromium, w: 375 }
+          - { e: webkit, w: 1440 }
+          - { e: webkit, w: 768 }
+          - { e: webkit, w: 390 }
+          - { e: webkit, w: 375 }
+          - { e: chromium, w: 1440, t: night }
+          - { e: webkit, w: 390, t: night }
+          - { e: chromium, w: 1440, r: '1' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: out, path: out }
+      - run: mv package.json /tmp/ && rm -f package-lock.json && npm init -y >/dev/null && npm install playwright@1.65.1 axe-core
+      - run: node scripts/audit/pages.mjs
+        env: { ENGINE: '${{ matrix.e }}', W: '${{ matrix.w }}', THEME: "${{ matrix.t || 'day' }}", REDUCE: '${{ matrix.r }}' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'a-${{ matrix.e }}-${{ matrix.w }}-${{ matrix.t }}${{ matrix.r }}', path: audit-out, retention-days: 3 }
+  cold:
+    needs: build
+    runs-on: ubuntu-latest
+    container: { image: 'mcr.microsoft.com/playwright:v1.65.1-noble', options: --ipc=host }
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix: { e: [chromium, webkit], w: [1440, 390], part: [cold, walk] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: out, path: out, run-id: '${{ env.PREV }}', github-token: '${{ github.token }}' }
+        with: { name: out, path: out }
       - run: mv package.json /tmp/ && rm -f package-lock.json && npm init -y >/dev/null && npm install playwright@1.65.1
       - run: node scripts/audit/cold.mjs
         env: { E: '${{ matrix.e }}', W: '${{ matrix.w }}', PART: '${{ matrix.part }}' }
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'b-${{ matrix.e }}-${{ matrix.w }}-${{ matrix.part }}', path: audit-out, retention-days: 3 }
-  pages:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with: { pattern: 'a-*', path: all, merge-multiple: true, run-id: '${{ env.PREV }}', github-token: '${{ github.token }}' }
-      - &push
-        run: |
-          cd all && ls | wc -l && git init -q -b shots && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A && git commit -qm "Audit of ${GITHUB_SHA}" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/ci/screenshots/${GITHUB_REF_NAME}${{ github.job == 'walks' && '-walks' || '' }}"
-  walks:
-    needs: cold
+        with: { name: 'a-cold-${{ matrix.e }}-${{ matrix.w }}-${{ matrix.part }}', path: audit-out, retention-days: 3 }
+  gather:
+    needs: [pages, cold]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
-        with: { pattern: 'b-*', path: all, merge-multiple: true }
-      - *push
+        with: { pattern: 'a-*', path: all, merge-multiple: true }
+      - run: |
+          cd all && ls | wc -l && git init -q -b shots && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Audit of ${GITHUB_SHA}" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/ci/screenshots/${GITHUB_REF_NAME}"

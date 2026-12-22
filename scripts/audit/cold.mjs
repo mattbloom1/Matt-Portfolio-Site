@@ -62,6 +62,7 @@ for (const [name, eng] of [['chromium', chromium], ['webkit', webkit]].filter(([
     await step('film 5', () => page.locator('.fs-frame').nth(4).click(), 1800);
     await step('about', () => page.goto(base + '/about/'), 2500);
     await step('empty send', async () => { await page.locator('.letter-send').scrollIntoViewIfNeeded(); await page.locator('.letter-send').click(); }, 900);
+    await step('home again', () => page.goto(base + '/'), 3000);
     if (w < 500) await step('tools panel', () => page.locator('#tools-toggle').click(), 700);
     await step('night', () => page.locator('.theme-toggle').click(), 1000);
     log[`${name} ${w} interaction errors`] = errs;
