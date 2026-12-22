@@ -4,7 +4,7 @@ import Portfolio from '@/components/Portfolio';
 import { getContent } from '@/lib/getContent';
 import { allRoutes } from '@/lib/routes';
 import { heroImages, outlineHtml } from '@/lib/content';
-import { OG_IMAGE } from '@/lib/og';
+import { ogImage } from '@/lib/og';
 
 export const dynamicParams = false;
 
@@ -17,12 +17,13 @@ export async function generateMetadata({ params }: { params: { route?: string[] 
   const r = allRoutes(await getContent()).find((x) => x.path.join('/') === path.join('/'));
   if (!r) return {};
   const url = `/${path.length ? path.join('/') + '/' : ''}`;
+  const image = ogImage(path, r.title);
   return {
     title: r.title,
     description: r.description,
     alternates: { canonical: url },
-    openGraph: { title: r.title, description: r.description, url, type: 'website', images: [OG_IMAGE] },
-    twitter: { card: 'summary_large_image', title: r.title, description: r.description, images: [OG_IMAGE] },
+    openGraph: { title: r.title, description: r.description, url, type: 'website', images: [image] },
+    twitter: { card: 'summary_large_image', title: r.title, description: r.description, images: [image] },
   };
 }
 
