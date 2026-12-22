@@ -30,7 +30,7 @@ export const SITE = {
   links: [
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/mattsbloomfield/' },
     { label: 'GitHub', href: 'https://github.com/mattbloom1/' },
-    { label: 'Gearbook', href: 'https://www.gearbook.shop/catalog/matt-bloomfield' },
+    { label: 'GearBook', href: 'https://www.gearbook.shop/catalog/matt-bloomfield' },
   ],
 };
 
@@ -42,6 +42,8 @@ export interface Project {
   title: string; slug: string; summary?: string; featured?: boolean; year?: number;
   disciplines?: string[]; /** Extra filter chips this project also appears under (the first discipline or `tag` stays its main one). */ alsoTags?: string[]; role?: string; heroImage?: string; /** Card cover; falls back to heroImage */ cover?: string; images?: string[]; imageAlts?: string[]; accent?: string;
   videoUrl?: string; href?: string; linkLabel?: string;
+  /** Which part of a tall cover the 4:5 crop keeps; the middle by default. */
+  focus?: 'top';
   /** Kept in the data but not shown anywhere until it has content. */
   hidden?: boolean;
   /** Sorts to the very end of the Work grid, whatever its tag. */
@@ -129,14 +131,15 @@ const priority = (first: boolean) => (first ? 'fetchpriority="high"' : 'loading=
  * than its slot came out softer than the full-size file. */
 const SIZES = {
   stamp: '(max-width: 640px) 45vw, 24vw',
-  card: '(max-width: 640px) 50vw, (max-width: 899px) 33vw, 26vw',
+  mini: '(max-width: 899px) 70px, 230px',
+  card: '(max-width: 899px) 50vw, 26vw',
 };
 /** A gallery's 2 / 2 / 1 rhythm: every third image, and a lone last one, runs full width. */
 const isSingle = (idx: number, count: number) => idx % 3 === 2 || (idx === count - 1 && idx % 3 === 0);
 
 const stampSrc = (id: SectionId, w?: number) => `${base}/stamps/${id}${w ? `-${w}` : ''}.webp`;
 /** Home stamp artwork: src, srcset and sizes, shared by the stamp buttons and the home page preload. */
-export const stampImage = (id: SectionId) => ({ src: stampSrc(id), srcSet: `${stampSrc(id, 300)} 300w, ${stampSrc(id, 600)} 600w, ${stampSrc(id)} 1000w`, sizes: SIZES.stamp });
+export const stampImage = (id: SectionId) => ({ src: stampSrc(id), srcSet: `${stampSrc(id, 300)} 300w, ${stampSrc(id, 600)} 600w, ${stampSrc(id)} 1000w`, sizes: SIZES.stamp, miniSizes: SIZES.mini });
 const accents = ['#c4b268', '#c9a0a0', '#8fb3c9', '#7fbf7a', '#a9c0bf'];
 
 /** Matt's supplied content (src/lib/seed.ts); used until Sanity has entries. */
@@ -149,6 +152,8 @@ export const PLACEHOLDER: SiteContent = {
   photography: SEED_PHOTOGRAPHY.length ? SEED_PHOTOGRAPHY : [{ title: 'Placeholder series', slug: 'placeholder-series', summary: 'Photography content has not been supplied.' }],
 };
 
+/** Small X beside the word "close". Drawn, because the label font's × is tiny. */
+export const X_ICON = '<svg class="x-mini" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M2 2l8 8M10 2l-8 8"/></svg>';
 const esc = (s = '') => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
 /** Allow only http(s)/relative URLs and plain CSS colours from CMS-sourced values. */
 const safeUrl = (u = '') => (/^(https?:\/\/|\/|\.\/)/.test(u) ? u : '');
@@ -168,15 +173,15 @@ function motionHtml(p: Project) {
   const u = (v: string) => esc(encodeURI(safeUrl(v)));
   const n = (i: number) => String(i + 1).padStart(2, '0');
   const first = clips[0];
-  const bank = clips.map((c, i) => `<li><button type="button" class="tv-tile" data-i="${i}" data-src="${u(c.src)}" data-poster="${u(c.poster)}" data-title="${esc(c.title)}" aria-label="Tune to channel ${n(i)}, ${esc(c.title)}"${i === 0 ? ' aria-pressed="true"' : ' aria-pressed="false"'}><video src="${u(c.src)}" poster="${u(c.poster)}" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video><span class="tv-no">${n(i)}</span></button></li>`).join('');
-  return `<section class="kit-sec motion" data-motion><div class="kit-head"><p class="meta">Channel surfing</p><p>${esc(p.motion?.note || 'Pick a channel. It flips through the loops on its own until you do.')}</p></div><div class="tv"><video class="tv-main" src="${u(first.src)}" poster="${u(first.poster)}" muted loop playsinline preload="none" aria-label="Now playing"></video><span class="tv-hud"><span class="tv-ch">CH ${n(0)}</span><span class="tv-name">${esc(first.title)}</span></span><span class="tv-snow" aria-hidden="true"></span></div><ul class="tv-bank" aria-label="Channels">${bank}</ul></section>`;
+  const bank = clips.map((c, i) => `<li><button type="button" class="tv-tile" data-i="${i}" data-src="${u(c.src)}" data-poster="${u(c.poster)}" data-title="${esc(c.title)}" aria-label="Tune to channel ${n(i)}, ${esc(c.title)}"${i === 0 ? ' aria-pressed="true"' : ' aria-pressed="false"'}><video src="${u(c.src)}" data-poster="${u(c.poster)}" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video><span class="tv-no">${n(i)}</span></button></li>`).join('');
+  return `<section class="kit-sec motion" data-motion><div class="kit-head"><p class="meta">Channel surfing</p><p>${esc(p.motion?.note || 'Pick a channel. It flips through the loops on its own until you do.')}</p></div><div class="tv"><video class="tv-main" src="${u(first.src)}" data-poster="${u(first.poster)}" muted loop playsinline preload="none" aria-label="Now playing"></video><span class="tv-hud"><span class="tv-ch">CH ${n(0)}</span><span class="tv-name">${esc(first.title)}</span></span><span class="tv-snow" aria-hidden="true"></span></div><ul class="tv-bank" aria-label="Channels">${bank}</ul></section>`;
 }
 function kitHtml(p: Project) {
   const b = p.kit?.brand;
   const brand = b ? (() => {
     const logos = b.logos.filter((l) => safeUrl(l.src)).map((l) => `<figure class="kit-logo" style="background:${safeColor(l.bg) || '#fff'}"><img src="${esc(encodeURI(safeUrl(l.src)))}" alt="${esc(l.alt)}" style="max-width:${l.w || 60}%" loading="lazy" decoding="async"></figure>`).join('');
     const sw = (b.palette || []).map((c) => c.split('|')).filter(([c]) => safeColor(c)).map(([c, n]) => `<li style="--sw:${c};--sw-ink:${inkOn(c)}"><span>${n ? `${esc(n)}<br>` : ''}${esc(c.toUpperCase())}</span></li>`).join('');
-    return `<section class="kit-brand"><div class="kit-head"><p class="meta">Brand identity</p>${b.note ? `<p>${esc(b.note)}</p>` : ''}</div><div class="kit-logos">${logos}</div>${sw ? `<ul class="kit-palette" aria-label="Colour palette">${sw}</ul>` : ''}${(b.fonts || []).length ? `<p class="meta kit-fonts">Type: ${(b.fonts || []).map(esc).join(' · ')}</p>` : ''}</section>`;
+    return `<section class="kit-brand"><div class="kit-head"><p class="meta">Brand identity</p>${b.note ? `<p>${esc(b.note)}</p>` : ''}</div><div class="kit-logos">${logos}</div>${sw ? `<ul class="kit-palette" aria-label="Color palette">${sw}</ul>` : ''}${(b.fonts || []).length ? `<p class="meta kit-fonts">Type: ${(b.fonts || []).map(esc).join(' · ')}</p>` : ''}</section>`;
   })() : '';
   const secs = (p.kit?.sections || []).map((sec) => {
     const figs = sec.images.filter((i) => safeUrl(i.src)).map((i) => `<figure class="kit-fig"><img src="${esc(encodeURI(safeUrl(i.src)))}"${dimsFor(i.src)} alt="${esc(i.alt)}" loading="lazy" decoding="async"></figure>`).join('');
@@ -195,9 +200,11 @@ function extrasHtml(p: Project) {
   const notes = (x.notes || []).map((n) => `<div class="xnote"><h2>${esc(n.heading)}</h2><div class="xnote-body">${n.body.split('\n\n').map((t) => `<p>${esc(t)}</p>`).join('')}</div></div>`).join('');
   return `<div class="detail-extra">${figs ? `<div class="xfigs">${figs}</div>` : ''}${stats ? `<dl class="xstats">${stats}</dl>` : ''}${notes ? `<div class="xnotes">${notes}</div>` : ''}</div>`;
 }
+/** "Role · Year", with the year held to the last word so a line never ends or starts on a stray dot. */
+const roleYear = (p: Project) => [p.role, p.year].filter(Boolean).join('\u00a0·\u00a0');
 /** Cards plus full-screen detail pages, shared by Projects and Crafts. */
 function workViews(items: Project[], noun: string, defaultMeta: string) {
-  const bg = (p: Project, i: number) => `--c:${safeColor(p.accent) || accents[i % accents.length]};${safeUrl(p.heroImage) ? `background-image:url('${encodeURI(safeUrl(p.heroImage))}'),var(--sk-grad);background-size:cover,200% 100%;background-position:center,0 0` : ''}`;
+  const bg = (p: Project, i: number) => `--c:${safeColor(p.accent) || accents[i % accents.length]};${safeUrl(p.heroImage) ? `background-image:url('${encodeURI(safeUrl(p.heroImage))}'),var(--sk-grad);background-size:cover,200% 100%;background-position:center ${p.focus || 'center'},0 0` : ''}`;
   const links = (p: Project) => [
     safeUrl(p.videoUrl) ? `<a href="${esc(safeUrl(p.videoUrl))}" target="_blank" rel="noopener">Watch</a>` : '',
     safeUrl(p.href) ? `<a href="${esc(safeUrl(p.href))}" target="_blank" rel="noopener">${esc(p.linkLabel || 'Visit')}</a>` : '',
@@ -206,13 +213,13 @@ function workViews(items: Project[], noun: string, defaultMeta: string) {
   // Everything runs three across; the three developments come first, so they fill the first row.
   const photo = (p: Project, i: number) => {
     const src = cardCover(p);
-    return src ? `<img class="card-photo" src="${esc(encodeURI(src))}"${srcsetFor(src, SIZES.card)} alt="" ${priority(i < 3)} decoding="async">` : '';
+    return src ? `<img class="card-photo" src="${esc(encodeURI(src))}"${srcsetFor(src, SIZES.card)} alt="" ${priority(i < 3)} decoding="async"${p.focus ? ` style="object-position:center ${p.focus}"` : ''}>` : '';
   };
   const card = (p: Project, i: number) => `
-    <button type="button" class="card${cardCover(p) ? '' : ' no-img'}" data-detail="d-${esc(p.slug)}" data-tag="${esc(tagOf(p))}" data-tags="${esc(allTags(p).join("|"))}">
+    <a href="${base}/work/${esc(p.slug)}/" class="card${cardCover(p) ? '' : ' no-img'}" data-detail="d-${esc(p.slug)}" data-tag="${esc(tagOf(p))}" data-tags="${esc(allTags(p).join("|"))}">
       <span class="card-img${cardCover(p) ? ' has-img' : ''}" style="--c:${safeColor(p.accent) || accents[i % accents.length]}">${photo(p, i)}</span>
-      <span class="card-cap"><span class="card-name">${esc(p.title)}</span><span class="card-sub">${esc([p.role, p.year].filter(Boolean).join(' · '))}</span></span>
-    </button>`;
+      <span class="card-cap"><span class="card-name">${esc(p.title)}</span><span class="card-sub">${esc(roleYear(p))}</span></span>
+    </a>`;
   const stepper = (p: Project) => {
     const sib = items;
     if (sib.length < 2) return '';
@@ -227,14 +234,14 @@ function workViews(items: Project[], noun: string, defaultMeta: string) {
   };
   const detail = (p: Project, i: number) => `
     <div class="detail" id="d-${esc(p.slug)}"${(p.extras?.cursorIcons || []).length ? ` data-icon-cursor="${esc(JSON.stringify(p.extras!.cursorIcons!.filter((u) => safeUrl(u)).map((u) => encodeURI(safeUrl(u)))))}"` : ''} role="dialog" aria-modal="true" aria-label="${esc(p.title)}" hidden>
-      <button type="button" class="detail-close" data-close aria-label="Close details">Close ×</button>
+      <button type="button" class="detail-close" data-close aria-label="Close details">Close ${X_ICON}</button>
       ${stepper(p)}
       <div class="detail-inner">
         <div class="detail-img${safeUrl(p.heroImage) ? ' has-img' : ''}" style="${bg(p, i)}"></div>
         <div class="detail-text">
           <p class="meta">${esc((p.disciplines || [])[0] || defaultMeta)}</p>
           <h1 tabindex="-1">${esc(p.title)}</h1>
-          <p class="meta">${esc([p.role, p.year].filter(Boolean).join(' · '))}</p>
+          <p class="meta">${esc(roleYear(p))}</p>
           ${p.summary ? `<p class="detail-sum">${esc(p.summary)}</p>` : ''}
           ${p.kit?.credits?.length ? `<dl class="kit-credits">${p.kit.credits.map((c) => `<div><dt>${esc(c.label)}</dt><dd>${esc(c.value)}</dd></div>`).join('')}</dl>` : ''}
           ${stackHtml(p)}
@@ -290,7 +297,7 @@ function photographyHtml(c: SiteContent) {
       const set = frameSrcset(f);
       const srcset = set ? ` srcset="${esc(set)}" sizes="${isSingle(idx, frames.length) ? FRAME_SIZES.single : FRAME_SIZES.pair}"` : '';
       const dims = f.w && f.h ? ` width="${f.w}" height="${f.h}"` : '';
-      return `<figure class="gimg"${f.w && f.h ? ` style="--ar:${f.w}/${f.h}"` : ''}><img src="${esc(full)}"${srcset} alt="${esc(f.alt || `${s.title} film roll`)}" tabindex="0" role="button"${dims} ${priority(first && idx < 2)} decoding="async"></figure>`;
+      return `<figure class="gimg"${f.w && f.h ? ` style="--ar:${f.w}/${f.h}"` : ''}><img src="${esc(full)}"${srcset} alt="${esc(f.alt || `${s.title} film roll`)}" tabindex="0" role="button"${dims} ${priority(first && idx < 3)} decoding="async"></figure>`;
     }).join('');
     return `<section class="roll" id="roll-${esc(s.slug)}"><h2 class="series">${esc(s.title)}${s.year ? ` <span class="series-year">${s.year}</span>` : ''}</h2>${s.summary ? `<p>${esc(s.summary)}</p>` : ''}<div class="detail-gallery roll-gallery">${imgs}</div></section>`;
   }).join('');
@@ -340,16 +347,18 @@ export function heroImages(all: SiteContent, path: string[]): HeroImage[] {
   if (section === 'work') {
     const items = workItems(c);
     if (slug) { const hero = safeUrl(items.find((p) => p.slug === slug)?.heroImage); return hero ? [{ href: encodeURI(hero) }] : []; }
-    const first = items.map((p) => safeUrl(p.cover || p.heroImage)).find(Boolean);
-    return first ? [withSet(first, SIZES.card)] : [];
+    // two covers: a phone's first row
+    return items.map((p) => safeUrl(p.cover || p.heroImage)).filter(Boolean).slice(0, 2).map((src) => withSet(src, SIZES.card));
   }
   if (section === 'posters') { const first = c.posters[0]?.items.find((i) => safeUrl(i.src)); return first ? [{ href: encodeURI(first.src) }] : []; }
   if (section === 'photography') {
     const roll = c.photography.find((s) => (s.frames || []).some((f) => safeUrl(f.image)));
     const frames = (roll?.frames || []).filter((f) => safeUrl(f.image));
-    if (!frames.length) return [];
-    const set = frameSrcset(frames[0]);
-    return [set ? { href: encodeURI(safeUrl(frames[0].image)), srcSet: set, sizes: isSingle(0, frames.length) ? FRAME_SIZES.single : FRAME_SIZES.pair } : { href: encodeURI(safeUrl(frames[0].image)) }];
+    // the first pair and the full-width frame under it: what a phone shows on arrival
+    return frames.slice(0, 3).map((f, i) => {
+      const href = encodeURI(safeUrl(f.image)), set = frameSrcset(f);
+      return set ? { href, srcSet: set, sizes: isSingle(i, frames.length) ? FRAME_SIZES.single : FRAME_SIZES.pair } : { href };
+    });
   }
   if (section === 'about') return [{ href: PROFILE_PHOTO.src, srcSet: PORTRAIT_SRCSET, sizes: PORTRAIT_SIZES }];
   return [];
@@ -358,10 +367,10 @@ export function heroImages(all: SiteContent, path: string[]): HeroImage[] {
 /** Plain, text-only outline of the whole site, rendered into the static HTML (inside <noscript>) for crawlers, link readers and no-JS visitors. */
 export function outlineHtml(all: SiteContent): string {
   const c = visible(all);
-  const li = (t: string, d?: string) => `<li><strong>${esc(t)}</strong>${d ? ` ${esc(d)}` : ''}</li>`;
+  const li = (t: string, d?: string, href?: string) => `<li><strong>${href ? `<a href="${esc(href)}">${esc(t)}</a>` : esc(t)}</strong>${d ? ` ${esc(d)}` : ''}</li>`;
   return `<h1>${esc(SITE.name)}, ${esc(SITE.role)}</h1>
 <h2>About</h2>${BIO_SHORT.map((t) => `<p>${esc(t)}</p>`).join('')}
-<h2>Work</h2><ul>${workItems(c).map((p) => li(p.title, [tagOf(p), p.role, p.year].filter(Boolean).join(', '))).join('')}</ul>
+<h2>Work</h2><ul>${workItems(c).map((p) => li(p.title, [tagOf(p), p.role, p.year].filter(Boolean).join(', '), `${base}/work/${p.slug}/`)).join('')}</ul>
 <h2>Experience</h2><ul>${[...c.experience].sort(byEnd).map((e) => li(`${e.role}, ${e.organization}`, dates(e))).join('')}</ul>
 <h2>Elsewhere</h2><ul>${SITE.links.map((l) => `<li><a href="${esc(l.href)}">${esc(l.label)}</a></li>`).join('')}<li><a href="mailto:${SITE.email}">${SITE.email}</a></li></ul>`;
 }

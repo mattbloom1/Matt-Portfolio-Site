@@ -38,7 +38,7 @@ export const PROFILE_PHOTO = { src: asset('/about/profile.webp'), alt: 'Portrait
 
 const p = (title: string, group: string, extra: Partial<Project> = {}): Project => ({ title, slug: title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), disciplines: [group], ...extra });
 
-const MOTION_CLIPS = [['Facade', 'facade'], ['Monogram Lattice', 'monogram-lattice'], ['Team Colours', 'team-colours'], ['Light Sweep', 'light-sweep'], ['Light Trails', 'light-trails'], ['Places and Capabilities', 'places-and-capabilities'], ['States Line', 'states-line'], ['Panels', 'panels'], ['Quarter Turns', 'quarter-turns'], ['Reeded Glass', 'reeded-glass'], ['Halftone', 'halftone'], ['Tide', 'tide']].map(([title, k]) => ({ title, src: asset(`/projects/gvc-brand-motion/clips/${k}.mp4`), poster: asset(`/projects/gvc-brand-motion/kit/${k}.webp`) }));
+const MOTION_CLIPS = [['Facade', 'facade'], ['Monogram Lattice', 'monogram-lattice'], ['Team Colors', 'team-colours'], ['Light Sweep', 'light-sweep'], ['Light Trails', 'light-trails'], ['Places and Capabilities', 'places-and-capabilities'], ['States Line', 'states-line'], ['Panels', 'panels'], ['Quarter Turns', 'quarter-turns'], ['Reeded Glass', 'reeded-glass'], ['Halftone', 'halftone'], ['Tide', 'tide']].map(([title, k]) => ({ title, src: asset(`/projects/gvc-brand-motion/clips/${k}.mp4`), poster: asset(`/projects/gvc-brand-motion/kit/${k}.webp`) }));
 
 export const SEED_PROJECTS: Project[] = [
   p('GearBook', 'Websites', {
@@ -70,7 +70,7 @@ export const SEED_PROJECTS: Project[] = [
         { title: 'Brand guidelines', cols: 2, images: [
           { src: asset('/projects/gearbook/kit/logo.webp'), alt: 'GearBook brand package: logo' },
           { src: asset('/projects/gearbook/kit/variations.webp'), alt: 'GearBook logo variations' },
-          { src: asset('/projects/gearbook/kit/colour.webp'), alt: 'GearBook brand package: colour' },
+          { src: asset('/projects/gearbook/kit/colour.webp'), alt: 'GearBook brand package: color' },
           { src: asset('/projects/gearbook/kit/type.webp'), alt: 'GearBook brand package: type' },
         ] },
         { title: 'Business cards', cols: 1, images: [
@@ -129,7 +129,7 @@ export const SEED_PROJECTS: Project[] = [
           { src: asset('/projects/le-reve/kit/sign-living.webp'), alt: 'Le Rêve living lifestyle sign' },
         ] },
         { title: 'Brand guidelines', cols: 1, images: [
-          { src: asset('/projects/le-reve/kit/brand-guide.webp'), alt: 'Le Rêve branding guide: colours, typography and logo' },
+          { src: asset('/projects/le-reve/kit/brand-guide.webp'), alt: 'Le Rêve branding guide: colors, typography and logo' },
         ] },
         { title: 'Stationery', cols: 2, images: [
           { src: asset('/projects/le-reve/kit/stationery-1.webp'), alt: 'Le Rêve stationery mockup: folder, letterhead, envelope and business cards' },
@@ -180,7 +180,7 @@ export const SEED_PROJECTS: Project[] = [
         ],
         palette: ['#4f2c1d|Saddle', '#373a36|Lunar', '#006a8e|Bahama Blue', '#dfd1a7|Sapling', '#ffffff|Pure White'],
         fonts: ['Quake (display)', 'Nunito Sans Light (heading)', 'Helvetica Bold (subheading)', 'Afacad Flux Light (text)'],
-        note: 'The identity predates my work. A high-contrast serif wordmark with a spaced CASA above it, a bold A monogram, and a palette of saddle brown, lunar charcoal, Bahama blue and sapling gold, used as flat colour and as gradients; I extended it across the materials below.',
+        note: 'The identity predates my work. A high-contrast serif wordmark with a spaced CASA above it, a bold A monogram, and a palette of saddle brown, lunar charcoal, Bahama blue and sapling gold, used as flat color and as gradients; I extended it across the materials below.',
       },
       sections: [
         { title: 'Sales brochure', cols: 1, images: [
@@ -218,7 +218,7 @@ export const SEED_PROJECTS: Project[] = [
           { src: asset('/projects/casa-avenida/kit/fence-wrap.webp'), alt: 'Casa Avenida fence wrap panel' },
         ] },
         { title: 'Brand guidelines', cols: 1, images: [
-          { src: asset('/projects/casa-avenida/kit/brand-guide.webp'), alt: 'Casa Avenida final brand guidelines: logo, colours, typography and design elements' },
+          { src: asset('/projects/casa-avenida/kit/brand-guide.webp'), alt: 'Casa Avenida final brand guidelines: logo, colors, typography and design elements' },
         ] },
         { title: 'Stationery', mix: true, images: [
           { src: asset('/projects/casa-avenida/kit/stationery-1.webp'), alt: 'Casa Avenida letterhead, envelope and business card mockup' },
@@ -246,7 +246,7 @@ export const SEED_PROJECTS: Project[] = [
     linkLabel: 'Visit site',
   }),
   p('The Edge Delray', 'Developments', {
-    role: 'Floor plans & 3D modelling',
+    role: 'Floor plans & 3D modeling',
     year: 2026,
     summary: 'The Edge at Pineapple Grove is a seven-townhome project in two four-story buildings in Delray Beach, designed by Netta Architects and sold by the Gasdaska Verdiglione Conlon Team at Douglas Elliman. Its branding, brochures, stationery, website and social have not been produced yet. So far my work is the branded unit and floor plans, from January 2026, and a 3D model of the site that I rebuilt in Cinema 4D from the architect’s model.',
     heroImage: asset('/projects/the-edge-delray/kit/floorplan-book-mockup.webp'),
@@ -371,7 +371,7 @@ export const SEED_PROJECTS: Project[] = [
   p('NYC Real Talk Podcast', 'Branding', { slug: 'nyc-real-talk', last: true,
     role: 'Logo revamp',
     year: 2026,
-    summary: 'A new logo for The Real Talk, the NYC real estate podcast with John and Jonathan, made for the Gasdaska Verdiglione Conlon Team at Douglas Elliman. The earlier mark was a one-colour line logo of a house outline with a microphone. The revamp is a full-colour illustrated badge: a skyline and bridge under sunburst rays, with a banner and for-sale and sold signs across the bottom. I also made the supporting logo assets, a version for motion graphics and a vertical video outro.',
+    summary: 'A new logo for The Real Talk, the NYC real estate podcast with John and Jonathan, made for the Gasdaska Verdiglione Conlon Team at Douglas Elliman. The earlier mark was a one-color line logo of a house outline with a microphone. The revamp is a full-color illustrated badge: a skyline and bridge under sunburst rays, with a banner and for-sale and sold signs across the bottom. I also made the supporting logo assets, a version for motion graphics and a vertical video outro.',
     heroImage: asset('/projects/nyc-real-talk/kit/logo-new.webp'),
     cover: asset('/websites/covers/nyc-real-talk.webp'),
     kit: {
@@ -381,9 +381,9 @@ export const SEED_PROJECTS: Project[] = [
         { label: 'Year', value: '2026' },
       ],
       sections: [
-        { title: 'Before and after', note: 'The previous logo on the left, the revamp on the right.', cols: 2, images: [
-          { src: asset('/projects/nyc-real-talk/kit/logo-before.webp'), alt: 'The previous Real Talk logo: a one-colour house outline with a microphone' },
-          { src: asset('/projects/nyc-real-talk/kit/logo-new.webp'), alt: 'The revamped Real Talk logo: a full-colour illustrated skyline badge' },
+        { title: 'Before and after', note: 'The previous logo, then the revamp.', cols: 2, images: [
+          { src: asset('/projects/nyc-real-talk/kit/logo-before.webp'), alt: 'The previous Real Talk logo: a one-color house outline with a microphone' },
+          { src: asset('/projects/nyc-real-talk/kit/logo-new.webp'), alt: 'The revamped Real Talk logo: a full-color illustrated skyline badge' },
         ] },
       ],
     },
@@ -391,7 +391,7 @@ export const SEED_PROJECTS: Project[] = [
   p('GVC Brand Motion', 'Branding', { slug: 'gvc-brand-motion', last: true,
     role: 'Motion design',
     year: 2026,
-    summary: 'A set of twelve looping brand animations for the Gasdaska Verdiglione Conlon Team at Douglas Elliman, made in October 2026 and delivered in both landscape and portrait. They run from simple pattern loops (Panels, Quarter Turns, Tide, Reeded Glass) to animated logo and monogram pieces and illustrated scenes (Facade, Places and Capabilities, Light Trails), all in the team’s navy and sky-blue palette. The stills here are single frames from the landscape versions.',
+    summary: 'A set of twelve looping brand animations for the Gasdaska Verdiglione Conlon Team at Douglas Elliman, made in October 2026 and delivered in both landscape and portrait. They run from simple pattern loops (Panels, Quarter Turns, Tide, Reeded Glass) to animated logo and monogram pieces and illustrated scenes (Facade, Places and Capabilities, Light Trails), all in the team’s navy and sky-blue palette.',
     // The 4:5 cover rather than a 16:9 still: the hero is 4:5 too, so a landscape frame would crop the team name.
     heroImage: asset('/websites/covers/gvc-brand-motion.webp'),
     cover: asset('/websites/covers/gvc-brand-motion.webp'),
@@ -433,7 +433,7 @@ export const SEED_PROJECTS: Project[] = [
   }),
   p('Topomaps', 'Projects', {
     tag: 'Hardware',
-    role: 'Computational fabrication: Rhino, Grasshopper & fabrication',
+    role: 'Computational fabrication: Rhino & Grasshopper',
     year: 2023,
     summary: 'Topographical maps translated to 3D structures using Grasshopper and Rhino. For my project I’m creating 3D structures based on topographical maps, taking the geographic variability and turning that into a 3D model. This project includes two deliverables: the first being the 3D model with topo variability, and the second being a laser-cut template for the model to be contained within.',
     heroImage: asset('/projects/topomaps/08.webp'),
@@ -446,7 +446,7 @@ export const SEED_PROJECTS: Project[] = [
           images: [
             { src: asset('/projects/topomaps/03.webp'), alt: 'A color-coded elevation map of Boulder, CO turned into a red 3D terrain model' },
             { src: asset('/projects/topomaps/02.webp'), alt: 'Nine steps showing a flat red surface becoming a Boulder terrain mesh in Grasshopper' },
-            { src: asset('/projects/topomaps/04.webp'), alt: 'A grey Rhino render of the Boulder terrain model' },
+            { src: asset('/projects/topomaps/04.webp'), alt: 'A gray Rhino render of the Boulder terrain model' },
             { src: asset('/projects/topomaps/09.webp'), alt: 'A second Rhino render of the terrain from another angle' },
           ],
         },
@@ -467,7 +467,7 @@ export const SEED_PROJECTS: Project[] = [
   p('ClimbSmart Hangboard', 'Projects', {
     tag: 'Hardware',
     year: 2024,
-    summary: 'The ClimbSmart Hangboard is an interactive, rock climbing training tool with capacitive sensing, featuring a “Simon” game that enhances climbers’ grip training through illuminated holds.',
+    summary: 'The ClimbSmart Hangboard is an interactive rock climbing training tool with capacitive sensing, featuring a “Simon” game that enhances climbers’ grip training through illuminated holds.',
     heroImage: asset('/projects/climbsmart-hangboard/01.webp'),
     images: ['02', '03', '04'].map((n) => asset(`/projects/climbsmart-hangboard/${n}.webp`)),
     imageAlts: ['An Arduino and hand-soldered wiring inside the routed-out back of the wooden hangboard', 'The wooden hangboard from the front, with copper-lined holds', 'A close-up of the board’s corner with a clear acrylic cover held by a screw'],
@@ -476,7 +476,7 @@ export const SEED_PROJECTS: Project[] = [
     tag: 'Apps',
     year: 2024,
     summary: 'DocuEase introduces an innovative approach to project documentation for small to medium-scale projects. Harnessing the Experience Sampling Method (ESM), DocuEase prompts users at set intervals to provide quick updates. These updates can include taking a photo and narrating or typing a brief description of their current task. Using AI, DocuEase organizes and condenses user inputs into concise bullet points, compiling them alongside collected images into a comprehensive “Working Process Document.” As of December 1st, 2024, DocuEase was pending approval for the iOS App Store.',
-    heroImage: asset('/projects/docuease/01.webp'),
+    heroImage: asset('/projects/docuease/01.webp'), focus: 'top',
     images: ['02', '03', '04'].map((n) => asset(`/projects/docuease/${n}.webp`)),
     imageAlts: ['The DocuEase home screen with a project entry', 'Choosing a reminder interval for a project update', 'A running update timer with a project note', 'A saved timestamped update for a project'],
   }),
@@ -508,7 +508,7 @@ export const SEED_CRAFTS: Craft[] = [
     images: ['05', '02', '03', '04'].map((n) => craftImg('warped-cube', n)),
     imageAlts: ['The weaving pattern for the cube’s six squares, with the pulled warps marked in magenta', 'A flat cross of six squares, the cube unfolded', 'The cross folding up into a cube', 'The folded cube with an arrow showing the final warp tuck'],
     extras: { notes: [
-      { heading: 'Recreation instructions', body: 'To recreate this swatch, begin by selecting two thin weft yarns of varying color, make sure they are decently strong, and cannot be broken with a tug.\n\nStart by picking the size of the box, I chose to use 1/3 of my available warp minus 4 warps for pulling, or 12 warps per square. I then used a marker to indicate the ends of each of the sides of my first square on the warp, this helped to figure out which warp to go around especially when doing three side by side.\n\nTake your center group of warps, for me 12, and take one more from the furthest side of the other two squares. For instance, the 1st and 38th warp on my cricket loom, and do two passes of the weft. After this remove those two furthest warps and glue them taught directly onto the header left from previously. Continue to weave the rest of the square, measuring the width by the length to determine when it is even, for me it took ~50 picks for each square.\n\nWhen you finish this, take the first color, pass it to the left third of your selected size, take a new color, pass it through the 2/3 or middle of the size, and the same color as the first but on a different shuttle, pass it through the last third. Make sure those glued down warps from earlier are the two furthest warps on the left and right. Weave until you have three more squares, continue the same process for the fifth, and on the last 2 picks, pass the furthest side warps from earlier back through to be used as warps in the sixth and final square.\n\nGlue or serge all of the edges before removing from the loom, but ensure the warps that are being pulled are left unstuck. Follow the diagrams from above for pulling your cube. To finish it off, tuck the top warps into the bottom squares wefts, pulling it all together and forming a clean cube.' },
+      { heading: 'Recreation instructions', body: 'To recreate this swatch, begin by selecting two thin weft yarns of varying color, make sure they are decently strong, and cannot be broken with a tug.\n\nStart by picking the size of the box, I chose to use 1/3 of my available warp minus 4 warps for pulling, or 12 warps per square. I then used a marker to indicate the ends of each of the sides of my first square on the warp. This helped to figure out which warp to go around especially when doing three side by side.\n\nTake your center group of warps, for me 12, and take one more from the furthest side of the other two squares. For instance, the 1st and 38th warp on my cricket loom, and do two passes of the weft. After this remove those two furthest warps and glue them taut directly onto the header left from previously. Continue to weave the rest of the square, measuring the width by the length to determine when it is even, for me it took ~50 picks for each square.\n\nWhen you finish this, take the first color, pass it to the left third of your selected size, take a new color, pass it through the 2/3 or middle of the size, and the same color as the first but on a different shuttle, pass it through the last third. Make sure those glued down warps from earlier are the two furthest warps on the left and right. Weave until you have three more squares, continue the same process for the fifth, and on the last 2 picks, pass the furthest side warps from earlier back through to be used as warps in the sixth and final square.\n\nGlue or serge all of the edges before removing from the loom, but ensure the warps that are being pulled are left unstuck. Follow the diagrams from above for pulling your cube. To finish it off, tuck the top warps into the bottom squares’ wefts, pulling it all together and forming a clean cube.' },
       { heading: 'Tips', body: 'Tuck some paper or yarn inside the cube to keep a firm shape.\n\nAdd drops of glue or balls of tape to the end of the warps to be pulled, they can slip out and be lost!' },
     ] },
   },

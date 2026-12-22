@@ -1,3 +1,5 @@
+import { X_ICON } from './content';
+
 /**
  * Plain lightbox for film photos and posters: click an image to view it full screen.
  * Arrow keys, side buttons and swipe move through that roll or set; Esc, the close button or a tap outside closes.
@@ -10,7 +12,7 @@ export function initLightbox(): () => void {
   root.setAttribute('aria-modal', 'true');
   root.setAttribute('aria-label', 'Image viewer');
   root.innerHTML = `
-    <div class="lb-top"><span class="lb-cap" aria-live="polite"></span><button type="button" class="lb-close" aria-label="Close viewer">close ×</button></div>
+    <div class="lb-top"><span class="lb-cap" aria-live="polite"></span><button type="button" class="lb-close" aria-label="Close viewer">close ${X_ICON}</button></div>
     <button type="button" class="lb-nav lb-prev" aria-label="Previous image">‹</button>
     <figure class="lb-fig"></figure>
     <button type="button" class="lb-nav lb-next" aria-label="Next image">›</button>`;
@@ -72,7 +74,12 @@ export function initLightbox(): () => void {
     if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); show(i + 1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); show(i - 1); }
-    else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    else if (e.key === 'Tab') { // stay inside the viewer: close, previous, next
+      e.preventDefault();
+      const stops = [...root.querySelectorAll<HTMLButtonElement>('button')];
+      const at = stops.indexOf(document.activeElement as HTMLButtonElement);
+      stops[(at + (e.shiftKey ? -1 : 1) + stops.length) % stops.length].focus();
+    }
   };
   document.addEventListener('click', onClick);
   document.addEventListener('keydown', onKey, true); // capture: beat the page-level Escape handler

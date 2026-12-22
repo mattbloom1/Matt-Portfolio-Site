@@ -2,7 +2,8 @@
 /**
  * Site checks: serves the static build in ./out, opens it in Chromium and WebKit at 1440, 768, 390 and 375 wide,
  * and fails if a page doesn't load, throws a script error, never finishes its first layout, loads a broken
- * same-site file, or can be scrolled sideways. Saves a screenshot of every page at every size.
+ * same-site file, or can be scrolled sideways, and if the browser's Back and Forward buttons leave the wrong page
+ * on screen. Saves a screenshot of every page at every size.
  *
  *   npm run build && node scripts/check/run.mjs            (needs `playwright` and its browsers; CI installs them)
  *   CHECK_OUT=check-results  where screenshots + report.json go (default)
@@ -69,6 +70,47 @@ async function visit(context, base, path, where) {
   return { page, errors };
 }
 
+/** How far the page (or the box it scrolls in) can be pushed sideways, in px. */
+const sidewaysBy = (page) => page.evaluate(() => {
+  const inner = [...document.querySelectorAll('.content, .detail:not([hidden]), [data-check-scroller]')].map((el) => el.scrollWidth - el.clientWidth);
+  window.scrollTo(10000, 0); const x = scrollX; window.scrollTo(0, 0);
+  return Math.max(0, x, ...inner);
+}).catch(() => 0);
+
+/** What a visitor sees: 'home', a section's heading, or an open project's title. */
+const onScreen = () => {
+  const open = document.querySelector('.detail:not([hidden]) h1');
+  if (open) return open.textContent.trim();
+  return document.querySelector('.stage')?.dataset.state === 'page' ? document.querySelector('.panel-head h1')?.textContent.trim() : 'home';
+};
+
+/** Home -> Work -> a project -> About, then Back three times and Forward once: the page must follow the address bar. */
+async function checkHistory(context, base, where) {
+  const { page } = await visit(context, base, '/', where);
+  const seen = [];
+  const settle = async () => {
+    await page.waitForTimeout(1800); // longest transition is about a second
+    return `${new URL(page.url()).pathname} shows ${await page.evaluate(onScreen)}`;
+  };
+  try {
+    await page.waitForTimeout(3000);
+    seen.push(await settle());
+    await page.locator('.stamp[data-id="work"]').click(); seen.push(await settle());
+    await page.locator('.card').first().click(); seen.push(await settle());
+    await page.goBack(); const list = await settle();
+    if (list !== seen[1]) fail(where, `Back from a project: ${list}, expected ${seen[1]}`);
+    await page.locator('.stamp[data-id="about"]').click(); seen.push(await settle());
+    if (new Set(seen).size !== 4 || !/^\/ shows home$/.test(seen[0])) fail(where, `clicking through did not change the page (${seen.join('; ')})`);
+    await page.goBack(); const work = await settle();
+    if (work !== seen[1]) fail(where, `Back to Work: ${work}, expected ${seen[1]}`);
+    await page.goBack(); const home = await settle();
+    if (home !== seen[0]) fail(where, `Back to home: ${home}, expected ${seen[0]}`);
+    await page.goForward(); const again = await settle();
+    if (again !== seen[1]) fail(where, `Forward to Work: ${again}, expected ${seen[1]}`);
+  } catch (e) { fail(where, `history check stopped (${e.message.split('\n')[0]})`); }
+  await page.close();
+}
+
 async function main() {
   const server = await serve();
   const base = `http://127.0.0.1:${server.address().port}`;
@@ -126,12 +168,7 @@ async function main() {
           return false;
         }).catch(() => true);
         if (!settled) fail(where, 'stamps still moving 10s after the page opened');
-        const sideways = await page.evaluate(() => {
-          const el = document.querySelector('[data-check-scroller]');
-          const inner = el ? el.scrollWidth - el.clientWidth : 0;
-          window.scrollTo(10000, 0); const x = scrollX; window.scrollTo(0, 0);
-          return Math.max(inner, x);
-        }).catch(() => 0);
+        const sideways = await sidewaysBy(page);
         if (sideways > 1) fail(where, `page scrolls sideways by ${sideways}px`);
         for (const e of errors) fail(where, `script error: ${e}`);
         // One shot per screenful (overlapping by 10%), at most 8, so long pages are seen top to bottom.
@@ -146,20 +183,25 @@ async function main() {
         }
         await page.close();
       }
+      if (w === 1440 || w === 390) { console.log(`${name} ${w} back and forward`); await checkHistory(context, base, `${name} ${w} back and forward`); }
       await context.close();
     }
-    // Every other page on the site: loads, lays out, no script errors (one size, no screenshots).
+    // Every other page on the site: loads, lays out, no script errors, no sideways scroll (widest and narrowest, no screenshots).
     if (name === 'chromium') {
-      const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-      for (const path of all.filter((p) => !pages.includes(p))) {
-        const where = `${name} 1440 ${path}`;
-        console.log(where);
-        const { page, errors } = await visit(context, base, path, where);
-        await page.waitForTimeout(500);
-        for (const e of errors) fail(where, `script error: ${e}`);
-        await page.close();
+      for (const w of [1440, 375]) {
+        const context = await browser.newContext({ viewport: { width: w, height: HEIGHT[w] }, hasTouch: w < 500, isMobile: w < 500 });
+        for (const path of all.filter((p) => !pages.includes(p))) {
+          const where = `${name} ${w} ${path}`;
+          console.log(where);
+          const { page, errors } = await visit(context, base, path, where);
+          await page.waitForTimeout(500);
+          const sideways = await sidewaysBy(page);
+          if (sideways > 1) fail(where, `page scrolls sideways by ${sideways}px`);
+          for (const e of errors) fail(where, `script error: ${e}`);
+          await page.close();
+        }
+        await context.close();
       }
-      await context.close();
     }
     await browser.close();
   }

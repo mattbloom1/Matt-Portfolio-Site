@@ -495,6 +495,7 @@ html, body, .panel, .footer { transition: background-color .5s ease, color .5s e
 .detail .detail-gallery:not(:last-child) { padding-bottom: clamp(40px, 6vw, 80px); }
 .detail-extra { padding-bottom: 72px; }
 .detail-close { min-height: 44px; }
+.x-mini { display: inline-block; vertical-align: -.06em; margin-left: .15em; }
 .detail-sum { font-size: 20px; line-height: 1.5; max-width: 62ch; }
 /* Card titles stay readable on busy photos. */
 /* Card covers are real lazy images now: shimmer sits behind, the photo fades in over it. */
@@ -512,7 +513,7 @@ html, body, .panel, .footer { transition: background-color .5s ease, color .5s e
 /* Project kit (Le Rêve, Casa Avenida): credits, brand identity, then website mockups */
 .kit-credits { margin: 20px 0 0; display: grid; gap: 0; border-top: 1px solid var(--ink); }
 .kit-credits > div { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: 12px; padding: 9px 0; border-bottom: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); }
-.kit-credits dt { font: 500 11px/1.6 var(--mono); letter-spacing: .14em; text-transform: lowercase; opacity: .65; }
+.kit-credits dt { font: 500 12px/1.6 var(--mono); letter-spacing: .12em; text-transform: lowercase; opacity: .8; }
 .kit-credits dd { margin: 0; font: 400 16px/1.45 var(--serif); }
 .kit-brand, .kit-head { max-width: 1400px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 64px); }
 .kit-brand { padding-bottom: clamp(32px, 5vw, 64px); }
@@ -584,7 +585,7 @@ html, body, .panel, .footer { transition: background-color .5s ease, color .5s e
 .hp { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip-path: inset(50%); pointer-events: none; }
 .letter-send { font: 500 18px var(--mono); letter-spacing: .12em; text-transform: lowercase; background: var(--ink); color: var(--paper); border: 0; padding: 0 22px; min-height: 44px; cursor: pointer; }
 .letter-send:disabled { opacity: .5; cursor: default; }
-.letter-status { min-height: 1.5em; margin: 10px 0 0; font-style: italic; }
+.letter-status { min-height: 1.5em; margin: 10px 0 18px; font-style: italic; }
 /* Once sent the button says so; typing a new letter brings Send back (letter.ts). */
 .letter-send.done:disabled { opacity: 1; filter: none; cursor: default; }
 
@@ -653,7 +654,7 @@ html, body, .panel, .footer { transition: background-color .5s ease, color .5s e
 .nf a { color: inherit; text-underline-offset: 4px; display: inline-flex; align-items: center; min-height: 44px; }
 
 /* ---------- Work grid: captions under the image ---------- */
-.card { display: flex; flex-direction: column; gap: 12px; position: relative; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; min-width: 0; }
+.card { display: flex; flex-direction: column; gap: 12px; position: relative; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; min-width: 0; }
 .card .card-img { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 2px; }
 .card:hover .card-photo, .card:focus-visible .card-photo { transform: scale(1.035); }
 .card-cap { display: flex; flex-direction: column; gap: 3px; padding: 0 2px; }
@@ -711,7 +712,7 @@ h1, .series { text-wrap: balance; }
 .motion .tv.cut .tv-snow { animation: tv-cut .32s steps(4) 1; }
 @keyframes tv-cut { 0% { opacity: .95; } 100% { opacity: 0; } }
 .motion .tv::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,.07) 0 1px, transparent 1px 3px); }
-.tv-bank { list-style: none; margin: 0; padding: 0 10px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+.tv-bank { list-style: none; margin: 0; padding: 0 10px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
 .tv-tile { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 0; border-radius: 3px; overflow: hidden; background: #07131d; cursor: pointer; opacity: .62; transition: opacity .2s ease, transform .2s ease; box-shadow: 0 0 0 3px #151515; }
 .tv-tile video { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
 .tv-tile:hover { opacity: 1; transform: translateY(-3px); }
@@ -761,4 +762,8 @@ h1, .series { text-wrap: balance; }
   .stamps[data-mode='mini'] .stamp .tag { font-size: 12px; }
   .card-sub { font-size: 12px; }
   .kit-palette li span { font-size: 13px; }
+  /* phones: up to three swatches a row, so the names and codes fit */
+  .kit-palette { grid-auto-flow: row; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .kit-palette li { grid-column: span 2; padding: 10px; }
+  .kit-palette li:nth-child(4):nth-last-child(2), .kit-palette li:nth-child(5):last-child { grid-column: span 3; }
 }
