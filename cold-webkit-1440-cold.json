@@ -1,0 +1,26 @@
+{
+ "webkit 1440 /": {
+  "frames": 15,
+  "last": "3616ms"
+ },
+ "webkit 1440 /work/": {
+  "frames": 13,
+  "last": "1937ms"
+ },
+ "webkit 1440 /work/le-reve/": {
+  "frames": 4,
+  "last": "429ms"
+ },
+ "webkit 1440 /about/": {
+  "frames": 5,
+  "last": "1865ms"
+ },
+ "webkit 1440 /photography/": {
+  "frames": 6,
+  "last": "1971ms"
+ },
+ "webkit 1440 /experience/": {
+  "frames": 6,
+  "last": "2672ms"
+ }
+}

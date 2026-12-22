@@ -1,0 +1,1781 @@
+{
+ "/": {
+  "console": [],
+  "errors": [],
+  "http": [],
+  "failed": [],
+  "initialKB": 176,
+  "cls": [
+   0,
+   []
+  ],
+  "lcp": [
+   320,
+   "IMG",
+   "http://127.0.0.1:34649/stamps/experience-600.webp"
+  ],
+  "screens": 1,
+  "finalCls": 0,
+  "brokenImgs": [],
+  "noAlt": [],
+  "upscaled": [
+   "127.0.0.1:34649/stamps/work-600.webp 345->391",
+   "127.0.0.1:34649/stamps/posters-600.webp 345->383",
+   "127.0.0.1:34649/stamps/experience-600.webp 345->387",
+   "127.0.0.1:34649/stamps/photography-600.webp 345->387",
+   "127.0.0.1:34649/stamps/about-600.webp 345->383"
+  ],
+  "links": [
+   "mailto:matthewb3333@gmail.com"
+  ],
+  "headings": [
+   "H1 Matthew Bloomfield, Creative Technologist & Design"
+  ],
+  "sideways": 0,
+  "offscreen": [],
+  "small": {},
+  "taps": [],
+  "meta": {
+   "title": "Matthew Bloomfield · Creative Technologist & Designer",
+   "desc": "Portfolio of Matthew Bloomfield, Creative Technologist & Designer: projects, experience, crafts and photography.",
+   "canon": "https://www.matthewsbloomfield.com/",
+   "og": "https://www.matthewsbloomfield.com/opengraph-image.png"
+  },
+  "axe": []
+ },
+ "/work/": {
+  "console": [],
+  "errors": [],
+  "http": [],
+  "failed": [],
+  "initialKB": 317,
+  "cls": [
+   0,
+   []
+  ],
+  "lcp": [
+   912,
+   "card-photo",
+   "p://127.0.0.1:34649/websites/covers/the-edge-delray-400.webp"
+  ],
+  "screens": 5,
+  "height": 3571,
+  "finalCls": 0,
+  "brokenImgs": [],
+  "noAlt": [],
+  "upscaled": [
+   "projects/climbsmart-hangboard/01.webp 282->305"
+  ],
+  "links": [
+   "http://127.0.0.1:34649/work/le-reve/",
+   "http://127.0.0.1:34649/work/casa-avenida/",
+   "http://127.0.0.1:34649/work/the-edge-delray/",
+   "http://127.0.0.1:34649/work/gearbook/",
+   "http://127.0.0.1:34649/work/pictorial-symbols/",
+   "http://127.0.0.1:34649/work/reseller-ledger/",
+   "http://127.0.0.1:34649/work/gvc-team/",
+   "http://127.0.0.1:34649/work/gvc-workspace/",
+   "http://127.0.0.1:34649/work/client-portfolio/",
+   "http://127.0.0.1:34649/work/trimble/",
+   "http://127.0.0.1:34649/work/bloc-cnc/",
+   "http://127.0.0.1:34649/work/topomaps/",
+   "http://127.0.0.1:34649/work/climbsmart-hangboard/",
+   "http://127.0.0.1:34649/work/docuease/",
+   "http://127.0.0.1:34649/work/cu-skate-forge/",
+   "http://127.0.0.1:34649/work/bloom-coffee-table/",
+   "http://127.0.0.1:34649/work/skate-rings/",
+   "http://127.0.0.1:34649/work/warped-cube/",
+   "http://127.0.0.1:34649/work/619-bradley/",
+   "http://127.0.0.1:34649/work/nyc-real-talk/",
+   "http://127.0.0.1:34649/work/gvc-brand-motion/",
+   "https://www.lerevebocaraton.com/",
+   "https://casaavenidadelray.com/",
+   "https://www.gearbook.shop/",
+   "https://mattbloom1.github.io/pictorial-symbols-icons/",
+   "https://gvcrealestateteam.com/",
+   "https://livpolani.com/",
+   "https://www.instagram.com/cuskateforge",
+   "mailto:matthewb3333@gmail.com"
+  ],
+  "headings": [
+   "H1 Work"
+  ],
+  "sideways": 0,
+  "offscreen": [],
+  "small": {},
+  "taps": [],
+  "meta": {
+   "title": "Work · Matthew Bloomfield",
+   "desc": "Websites, developments, branding, hardware, crafts and community projects by Matthew Bloomfield.",
+   "canon": "https://www.matthewsbloomfield.com/work/",
+   "og": "https://www.matthewsbloomfield.com/opengraph-image.png"
+  },
+  "axe": []
+ },
+ "/work/le-reve/": {
+  "console": [],
+  "errors": [],
+  "http": [],
+  "failed": [],
+  "initialKB": 525,
+  "cls": [
+   0,
+   []
+  ],
+  "lcp": [
+   192,
+   "detail-img has-img",
+   "http://127.0.0.1:34649/websites/le-reve-website.webp"
+  ],
+  "screens": 17,
+  "height": 10823,
+  "finalCls": 0,
+  "brokenImgs": [],
+  "noAlt": [],
+  "upscaled": [],
+  "links": [
+   "http://127.0.0.1:34649/work/le-reve/",
+   "http://127.0.0.1:34649/work/casa-avenida/",
+   "http://127.0.0.1:34649/work/the-edge-delray/",
+   "http://127.0.0.1:34649/work/gearbook/",
+   "http://127.0.0.1:34649/work/pictorial-symbols/",
+   "http://127.0.0.1:34649/work/reseller-ledger/",
+   "http://127.0.0.1:34649/work/gvc-team/",
+   "http://127.0.0.1:34649/work/gvc-workspace/",
+   "http://127.0.0.1:34649/work/client-portfolio/",
+   "http://127.0.0.1:34649/work/trimble/",
+   "http://127.0.0.1:34649/work/bloc-cnc/",
+   "http://127.0.0.1:34649/work/topomaps/",
+   "http://127.0.0.1:34649/work/climbsmart-hangboard/",
+   "http://127.0.0.1:34649/work/docuease/",
+   "http://127.0.0.1:34649/work/cu-skate-forge/",
+   "http://127.0.0.1:34649/work/bloom-coffee-table/",
+   "http://127.0.0.1:34649/work/skate-rings/",
+   "http://127.0.0.1:34649/work/warped-cube/",
+   "http://127.0.0.1:34649/work/619-bradley/",
+   "http://127.0.0.1:34649/work/nyc-real-talk/",
+   "http://127.0.0.1:34649/work/gvc-brand-motion/",
+   "https://www.lerevebocaraton.com/",
+   "https://casaavenidadelray.com/",
+   "https://www.gearbook.shop/",
+   "https://mattbloom1.github.io/pictorial-symbols-icons/",
+   "https://gvcrealestateteam.com/",
+   "https://livpolani.com/",
+   "https://www.instagram.com/cuskateforge",
+   "mailto:matthewb3333@gmail.com"
+  ],
+  "headings": [
+   "H1 Le Rêve"
+  ],
+  "sideways": 0,
+  "offscreen": [],
+  "small": {},
+  "taps": [],
+  "meta": {
+   "title": "Le Rêve · Work · Matthew Bloomfield",
+   "desc": "Le Rêve is the marketing site for five luxury townhomes in downtown Boca Raton, built for the Gasdaska Verdiglione Conlon Team at Douglas Elliman. It needed to capture leads and inquiries while showing off the finishes, the available residences, and the teams behind the development: Advanced Develop",
+   "canon": "https://www.matthewsbloomfield.com/work/le-reve/",
+   "og": "https://www.matthewsbloomfield.com/og/le-reve.jpg"
+  },
+  "axe": []
+ },
+ "/work/casa-avenida/": {
+  "console": [],
+  "errors": [],
+  "http": [],
+  "failed": [],
+  "initialKB": 1208,
+  "cls": [
+   0,
+   []
+  ],
+  "lcp": [
+   232,
+   "detail-img has-img",
+   "tp://127.0.0.1:34649/websites/casa-avenida-website-tour.webp"
+  ],
+  "screens": 29,
+  "height": 19575,
+  "finalCls": 0,
+  "brokenImgs": [],
+  "noAlt": [],
+  "upscaled": [
+   "casa-avenida/kit/groundbreaking-site.webp 1050->1285"
+  ],
+  "links": [
+   "http://127.0.0.1:34649/work/le-reve/",
+   "http://127.0.0.1:34649/work/casa-avenida/",
+   "http://127.0.0.1:34649/work/the-edge-delray/",
+   "http://127.0.0.1:34649/work/gearbook/",
+   "http://127.0.0.1:34649/work/pictorial-symbols/",
+   "http://127.0.0.1:34649/work/reseller-ledger/",
+   "http://127.0.0.1:34649/work/gvc-team/",
+   "http://127.0.0.1:34649/work/gvc-workspace/",
+   "http://127.0.0.1:34649/work/client-portfolio/",
+   "http://127.0.0.1:34649/work/trimble/",
+   "http://127.0.0.1:34649/work/bloc-cnc/",
+   "http://127.0.0.1:34649/work/topomaps/",
+   "http://127.0.0.1:34649/work/climbsmart-hangboard/",
+   "http://127.0.0.1:34649/work/docuease/",
+   "http://127.0.0.1:34649/work/cu-skate-forge/",
+   "http://127.0.0.1:34649/work/bloom-coffee-table/",
+   "http://127.0.0.1:34649/work/skate-rings/",
+   "http://127.0.0.1:34649/work/warped-cube/",
+   "http://127.0.0.1:34649/work/619-bradley/",
+   "http://127.0.0.1:34649/work/nyc-real-talk/",
+   "http://127.0.0.1:34649/work/gvc-brand-motion/",
+   "https://www.lerevebocaraton.com/",
+   "https://casaavenidadelray.com/",
+   "https://www.gearbook.shop/",
+   "https://mattbloom1.github.io/pictorial-symbols-icons/",
+   "https://gvcrealestateteam.com/",
+   "https://livpolani.com/",
+   "https://www.instagram.com/cuskateforge",
+   "mailto:matthewb3333@gmail.com"
+  ],
+  "headings": [
+   "H1 Casa Avenida"
+  ],
+  "sideways": 0,
+  "offscreen": [],
+  "small": {},
+  "taps": [],
+  "meta": {
+   "title": "Casa Avenida · Work · Matthew Bloomfield",
+   "desc": "Casa Avenida is the marketing site for eight luxury townhome-style condominiums one block from Atlantic Avenue in downtown Delray Beach. The brand identity and the first website assets were in place before I joined the team in August 2025. From then on I updated the Framer site and extended the iden",
+   "canon": "https://www.matthewsbloomfield.com/work/casa-avenida/",
+   "og": "https://www.matthewsbloomfield.com/og/casa-avenida.jpg"
+  },
+  "axe": []
+ },
+ "/work/the-edge-delray/": {
+  "console": [],
+  "errors": [],
+  "http": [],
+  "failed": [],
+  "initialKB": 832,
+  "cls": [
+   0,
+   []
+  ],
+  "lcp": [
+   232,
+   "detail-img has-img",
+   "4649/projects/the-edge-delray/kit/floorplan-book-mockup.webp"
+  ],
+  "screens": 6,
+  "height": 4620,
+  "finalCls": 0,
+  "brokenImgs": [],
+  "noAlt": [],
+  "upscaled": [],
+  "links": [
+   "http://127.0.0.1:34649/work/le-reve/",
+   "http://127.0.0.1:34649/work/casa-avenida/",
+   "http://127.0.0.1:34649/work/the-edge-delray/",
+   "http://127.0.0.1:34649/work/gearbook/",
+   "http://127.0.0.1:34649/work/pictorial-symbols/",
+   "http://127.0.0.1:34649/work/reseller-ledger/",
+   "http://127.0.0.1:34649/work/gvc-team/",
+   "http://127.0.0.1:34649/work/gvc-workspace/",
+   "http://127.0.0.1:34649/work/client-portfolio/",
+   "http://127.0.0.1:34649/work/trimble/",
+   "http://127.0.0.1:34649/work/bloc-cnc/",
+   "http://127.0.0.1:34649/work/topomaps/",
+   "http://127.0.0.1:34649/work/climbsmart-hangboard/",
+   "http://127.0.0.1:34649/work/docuease/",
+   "http://127.0.0.1:34649/work/cu-skate-forge/",
+   "http://127.0.0.1:34649/work/bloom-coffee-table/",
+   "http://127.0.0.1:34649/work/skate-rings/",
+   "http://127.0.0.1:34649/work/warped-cube/",
+   "http://127.0.0.1:34649/work/619-bradley/",
+   "http://127.0.0.1:34649/work/nyc-real-talk/",
+   "http://127.0.0.1:34649/work/gvc-brand-motion/",
+   "https://www.lerevebocaraton.com/",
+   "https://casaavenidadelray.com/",
+   "https://www.gearbook.shop/",
+   "https://mattbloom1.github.io/pictorial-symbols-icons/",
+   "https://gvcrealestateteam.com/",
+   "https://livpolani.com/",
+   "https://www.instagram.com/cuskateforge",
+   "mailto:matthewb3333@gmail.com"
+  ],
+  "headings": [
+   "H1 The Edge Delray"
+  ],
+  "sideways": 0,
+  "offscreen": [],
+  "small": {},
+  "taps": [],
+  "meta": {
+   "title": "The Edge Delray · Work · Matthew Bloomfield",
+   "desc": "The Edge at Pineapple Grove is a seven-townhome project in two four-story buildings in Delray Beach, designed by Netta Architects and sold by the Gasdaska Verdiglione Conlon Team at Douglas Elliman. Its branding, brochures, stationery, website and social have not been produced yet. So far my work is",
+   "canon": "https://www.matthewsbloomfield.com/work/the-edge-delray/",
+   "og": "https://www.matthewsbloomfield.com/og/the-edge-delray.jpg"
+  },
+  "axe": []
+ },
+ "/work/gearbook/": {
+  "console": [],
+  "errors": [],
+  "http": [],
+  "failed": [],
+  "initialKB": 1055,
+  "cls": [
+   0,
+   []
+  ],
+  "lcp": [
+   212,
+   "detail-img has-img",
+   "http://127.0.0.1:34649/websites/gearbook/macbook-1.webp"
+  ],
+  "screens": 10,
+  "height": 7198,
+  "finalCls": 0,
+  "brokenImgs": [],
+  "noAlt": [],
+  "upscaled": [],
+  "links": [
+   "http://127.0.0.1:34649/work/le-reve/",
+   "http://127.0.0.1:34649/work/casa-avenida/",
+   "http://127.0.0.1:34649/work/the-edge-delray/",
+   "http://127.0.0.1:34649/work/gearbook/",
+   "http://127.0.0.1:34649/work/pictorial-symbols/",
+   "http://127.0.0.1:34649/work/reseller-ledger/",
+   "http://127.0.0.1:34649/work/gvc-team/",
+   "http://127.0.0.1:34649/work/gvc-workspace/",
+   "http://127.0.0.1:34649/work/client-portfolio/",
+   "http://127.0.0.1:34649/work/trimble/",
+   "http://127.0.0.1:34649/work/bloc-cnc/",
+   "http://127.0.0.1:34649/work/topomaps/",
+   "http://127.0.0.1:34649/work/climbsmart-hangboard/",
+   "http://127.0.0.1:34649/work/docuease/",
+   "http://127.0.0.1:34649/work/cu-skate-forge/",
+   "http://127.0.0.1:34649/work/bloom-coffee-table/",
+   "http://127.0.0.1:34649/work/skate-rings/",
+   "http://127.0.0.1:34649/work/warped-cube/",
+   "http://127.0.0.1:34649/work/619-bradley/",
+   "http://127.0.0.1:34649/work/nyc-real-talk/",
+   "http://127.0.0.1:34649/work/gvc-brand-motion/",
+   "https://www.lerevebocaraton.com/",
+   "https://casaavenidadelray.com/",
+   "https://www.gearbook.shop/",
+   "https://mattbloom1.github.io/pictorial-symbols-icons/",
+   "https://gvcrealestateteam.com/",
+   "https://livpolani.com/",
+   "https://www.instagram.com/cuskateforge",
+   "mailto:matthewb3333@gmail.com"
+  ],
+  "headings": [
+   "H1 GearBook"
+  ],
+  "sideways": 0,
+  "offscreen": [],
+  "small": {},
+  "taps": [],
+  "meta": {
+   "title": "GearBook · Work · Matthew Bloomfield",
+   "desc": "GearBook is an affiliate gear catalog for outdoor professionals. Members pick the gear they actually use, GearBook builds the tracked affiliate link behind each product, hosts their catalog page, lists their picks on a public marketplace, and pays their share of every sale each month. It is built fo",
+   "canon": "https://www.matthewsbloomfield.com/work/gearbook/",
+   "og": "https://www.matthewsbloomfield.com/og/gearbook.jpg"
+  },
+  "axe": []
+ },
+ "/work/pictorial-symbols/": {
+  "console": [],
+  "errors": [],
+  "http": [],
+  "failed": [],
+  "initialKB": 828,
+  "cls": [
+   0,
+   []
+  ],
+  "lcp": [
+   188,
+   "detail-img has-img",
+   "://127.0.0.1:34649/websites/pictorial-symbols/macbook-1.webp"
+  ],
+  "screens": 6,
+  "height": 4190,
+  "finalCls": 0,
+  "brokenImgs": [],
+  "noAlt": [],
+  "upscaled": [],
+  "links": [
+   "http://127.0.0.1:34649/work/le-reve/",
+   "http://127.0.0.1:34649/work/casa-avenida/",
+   "http://127.0.0.1:34649/work/the-edge-delray/",
+   "http://127.0.0.1:34649/work/gearbook/",
+   "http://127.0.0.1:34649/work/pictorial-symbols/",
+   "http://127.0.0.1:34649/work/reseller-ledger/",
+   "http://127.0.0.1:34649/work/gvc-team/",
+   "http://127.0.0.1:34649/work/gvc-workspace/",
+   "http://127.0.0.1:34649/work/client-portfolio/",
+   "http://127.0.0.1:34649/work/trimble/",
+   "http://127.0.0.1:34649/work/bloc-cnc/",
+   "http://127.0.0.1:34649/work/topomaps/",
+   "http://127.0.0.1:34649/work/climbsmart-hangboard/",
+   "http://127.0.0.1:34649/work/docuease/",
+   "http://127.0.0.1:34649/work/cu-skate-forge/",
+   "http://127.0.0.1:34649/work/bloom-coffee-table/",
+   "http://127.0.0.1:34649/work/skate-rings/",
+   "http://127.0.0.1:34649/work/warped-cube/",
+   "http://127.0.0.1:34649/work/619-bradley/",
+   "http://127.0.0.1:34649/work/nyc-real-talk/",
+   "http://127.0.0.1:34649/work/gvc-brand-motion/",
+   "https://www.lerevebocaraton.com/",
+   "https://casaavenidadelray.com/",
+   "https://www.gearbook.shop/",
+   "https://mattbloom1.github.io/pictorial-symbols-icons/",
+   "https://gvcrealestateteam.com/",
+   "https://livpolani.com/",
+   "https://www.instagram.com/cuskateforge",
+   "mailto:matthewb3333@gmail.com"
+  ],
+  "headings": [
+   "H1 Pictorial Symbols Library"
+  ],
+  "sideways": 0,
+  "offscreen": [],
+  "small": {},
+  "taps": [],
+  "meta": {
+   "title": "Pictorial Symbols Library · Work · Matthew Bloomfield",
+   "desc": "A searchable library of 3,133 pictogram icons that I digitized from the 1976 Dover book Handbook of Pictorial Symbols. Each icon went through the same pipeline: scan, crop, vector trace, then name. The site lets you search by name, filter by category, sort, jump to a random icon, star favorites and ",
+   "canon": "https://www.matthewsbloomfield.com/work/pictorial-symbols/",
+   "og": "https://www.matthewsbloomfield.com/og/pictorial-symbols.jpg"
+  },
+  "axe": []
+ },
+ "/work/reseller-ledger/": {
+  "console": [],
+  "errors": [],
+  "http": [],
+  "failed": [],
+  "initialKB": 316,
+  "cls": [
+   0,
+   []
+  ],
+  "lcp": [
+   192,
+   "detail-img has-img",
+   "tp://127.0.0.1:34649/websites/reseller-ledger/macbook-1.webp"
+  ],
+  "screens": 4,
+  "height": 2980,
+  "finalCls": 0,
+  "brokenImgs": [],
+  "noAlt": [],
+  "upscaled": [],
+  "links": [
+   "http://127.0.0.1:34649/work/le-reve/",
+   "http://127.0.0.1:34649/work/casa-avenida/",
+   "http://127.0.0.1:34649/work/the-edge-delray/",
+   "http://127.0.0.1:34649/work/gearbook/",
+   "http://127.0.0.1:34649/work/pictorial-symbols/",
+   "http://127.0.0.1:34649/work/reseller-ledger/",
+   "http://127.0.0.1:34649/work/gvc-team/",
+   "http://127.0.0.1:34649/work/gvc-workspace/",
+   "http://127.0.0.1:34649/work/client-portfolio/",
+   "http://127.0.0.1:34649/work/trimble/",
+   "http://127.0.0.1:34649/work/bloc-cnc/",
+   "http://127.0.0.1:34649/work/topomaps/",
+   "http://127.0.0.1:34649/work/climbsmart-hangboard/",
+   "http://127.0.0.1:34649/work/docuease/",
+   "http://127.0.0.1:34649/work/cu-skate-forge/",
+   "http://127.0.0.1:34649/work/bloom-coffee-table/",
+   "http://127.0.0.1:34649/work/skate-rings/",
+   "http://127.0.0.1:34649/work/warped-cube/",
+   "http://127.0.0.1:34649/work/619-bradley/",
+   "http://127.0.0.1:34649/work/nyc-real-talk/",
+   "http://127.0.0.1:34649/work/gvc-brand-motion/",
+   "https://www.lerevebocaraton.com/",
+   "https://casaavenidadelray.com/",
+   "https://www.gearbook.shop/",
+   "https://mattbloom1.github.io/pictorial-symbols-icons/",
+   "https://gvcrealestateteam.com/",
+   "https://livpolani.com/",
+   "https://www.instagram.com/cuskateforge",
+   "mailto:matthewb3333@gmail.com"
+  ],
+  "headings": [
+   "H1 Reseller Ledger"
+  ],
+  "sideways": 0,
+  "offscreen": [],
+  "small": {},
+  "taps": [],
+  "meta": {
+   "title": "Reseller Ledger · Work · Matthew Bloomfield",
+   "desc": "A private, single-user tracker for reselling that follows each item from purchase to listing to sale. Buying ten of something creates ten individually traceable items, each with its own cost, and shared charges like tax and shipping are split across them to the penny. A four-column board (Arriving, ",
+   "canon": "https://www.matthewsbloomfield.com/work/reseller-ledger/",
+   "og": "https://www.matthewsbloomfield.com/og/reseller-ledger.jpg"
+  },
+  "axe": []
+ },
+ "/work/gvc-team/": {
+  "console": [],
+  "errors": [],
+  "http": [],
+  "failed": [],
+  "initialKB": 370,
+  "cls": [
+   0,
+   []
+  ],
+  "lcp": [
+   192,
+   "detail-img has-img",
+   "http://127.0.0.1:34649/websites/gvc-team-mockup.webp"
+  ],
+  "screens": 5,
+  "height": 3647,
+  "finalCls": 0,
+  "brokenImgs": [],
+  "noAlt": [],
+  "upscaled": [],
+  "links": [
+   "http://127.0.0.1:34649/work/le-reve/",
+   "http://127.0.0.1:34649/work/casa-avenida/",
+   "http://127.0.0.1:34649/work/the-edge-delray/",
+   "http://127.0.0.1:34649/work/gearbook/",
+   "http://127.0.0.1:34649/work/pictorial-symbols/",
+   "http://127.0.0.1:34649/work/reseller-ledger/",
+   "http://127.0.0.1:34649/work/gvc-team/",
+   "http://127.0.0.1:34649/work/gvc-workspace/",
+   "http://127.0.0.1:34649/work/client-portfolio/",
+   "http://127.0.0.1:34649/work/trimble/",
+   "http://127.0.0.1:34649/work/bloc-cnc/",
+   "http://127.0.0.1:34649/work/topomaps/",
+   "http://127.0.0.1:34649/work/climbsmart-hangboard/",
+   "http://127.0.0.1:34649/work/docuease/",
+   "http://127.0.0.1:34649/work/cu-skate-forge/",
+   "http://127.0.0.1:34649/work/bloom-coffee-table/",
+   "http://127.0.0.1:34649/work/skate-rings/",
+   "http://127.0.0.1:34649/work/warped-cube/",
+   "http://127.0.0.1:34649/work/619-bradley/",
+   "http://127.0.0.1:34649/work/nyc-real-talk/",
+   "http://127.0.0.1:34649/work/gvc-brand-motion/",
+   "https://www.lerevebocaraton.com/",
+   "https://casaavenidadelray.com/",
+   "https://www.gearbook.shop/",
+   "https://mattbloom1.github.io/pictorial-symbols-icons/",
+   "https://gvcrealestateteam.com/",
+   "https://livpolani.com/",
+   "https://www.instagram.com/cuskateforge",
+   "mailto:matthewb3333@gmail.com"
+  ],
+  "headings": [
+   "H1 The GVC Team"
+  ],
+  "sideways": 0,
+  "offscreen": [],
+  "small": {},
+  "taps": [],
+  "meta": {
+   "title": "The GVC Team · Work · Matthew Bloomfield",
+   "desc": "The home of the Gasdaska Verdiglione Conlon Real Estate Team, one of the top real estate teams working across three state markets (NY, NJ & FL). I rebuilt the site in 2025 as a single place where visitors can see what the team can do, learn who they are, and get in touch. I handled the design, devel",
+   "canon": "https://www.matthewsbloomfield.com/work/gvc-team/",
+   "og": "https://www.matthewsbloomfield.com/og/gvc-team.jpg"
+  },
+  "axe": []
+ },
+ "/work/gvc-workspace/": {
+  "console": [],
+  "errors": [],
+  "http": [],
+  "failed": [],
+  "initialKB": 1090,
+  "cls": [
+   0,
+   []
+  ],
+  "lcp": [
+   188,
+   "detail-img has-img",
+   "http://127.0.0.1:34649/websites/gvc-workspace/macbook-1.webp"
+  ],
+  "screens": 8,
+  "height": 5654,
+  "finalCls": 0,
+  "brokenImgs": [],
+  "noAlt": [],
+  "upscaled": [],
+  "links": [
+   "http://127.0.0.1:34649/work/le-reve/",
+   "http://127.0.0.1:34649/work/casa-avenida/",
+   "http://127.0.0.1:34649/work/the-edge-delray/",
+   "http://127.0.0.1:34649/work/gearbook/",
+   "http://127.0.0.1:34649/work/pictorial-symbols/",
+   "http://127.0.0.1:34649/work/reseller-ledger/",
+   "http://127.0.0.1:34649/work/gvc-team/",
+   "http://127.0.0.1:34649/work/gvc-workspace/",
+   "http://127.0.0.1:34649/work/client-portfolio/",
+   "http://127.0.0.1:34649/work/trimble/",
+   "http://127.0.0.1:34649/work/bloc-cnc/",
+   "http://127.0.0.1:34649/work/topomaps/",
+   "http://127.0.0.1:34649/work/climbsmart-hangboard/",
+   "http://127.0.0.1:34649/work/docuease/",
+   "http://127.0.0.1:34649/work/cu-skate-forge/",
+   "http://127.0.0.1:34649/work/bloom-coffee-table/",
+   "http://127.0.0.1:34649/work/skate-rings/",
+   "http://127.0.0.1:34649/work/warped-cube/",
+   "http://127.0.0.1:34649/work/619-bradley/",
+   "http://127.0.0.1:34649/work/nyc-real-talk/",
+   "http://127.0.0.1:34649/work/gvc-brand-motion/",
+   "https://www.lerevebocaraton.com/",
+   "https://casaavenidadelray.com/",
+   "https://www.gearbook.shop/",
+   "https://mattbloom1.github.io/pictorial-symbols-icons/",
+   "https://gvcrealestateteam.com/",
+   "https://livpolani.com/",
+   "https://www.instagram.com/cuskateforge",
+   "mailto:matthewb3333@gmail.com"
+  ],
+  "headings": [
+   "H1 GVC Workspace"
+  ],
+  "sideways": 0,
+  "offscreen": [],
+  "small": {},
+  "taps": [],
+  "meta": {
+   "title": "GVC Workspace · Work · Matthew Bloomfield",
+   "desc": "The internal workspace for the GVC Team, built so every listing, rental, pitch and new development lives in one place instead of across Drive, Asana and Douglas Elliman. Each job has its own page with its facts, stages, agents, marketing pieces, social posts and change log, and the sale or rental da",
+   "canon": "https://www.matthewsbloomfield.com/work/gvc-workspace/",
+   "og": "https://www.matthewsbloomfield.com/og/gvc-workspace.jpg"
+  },
+  "axe": []
+ },
+ "/work/client-portfolio/": {
+  "console": [],
+  "errors": [],
+  "http": [],
+  "failed": [],
+  "initialKB": 440,
+  "cls": [
+   0,
+   []
+  ],
+  "lcp": [
+   188,
+   "detail-img has-img",
+   "http://127.0.0.1:34649/websites/liv-portfolio/macbook-1.webp"
+  ],
+  "screens": 4,
+  "height": 2980,
+  "finalCls": 0,
+  "brokenImgs": [],
+  "noAlt": [],
+  "upscaled": [],
+  "links": [
+   "http://127.0.0.1:34649/work/le-reve/",
+   "http://127.0.0.1:34649/work/casa-avenida/",
+   "http://127.0.0.1:34649/work/the-edge-delray/",
+   "http://127.0.0.1:34649/work/gearbook/",
+   "http://127.0.0.1:34649/work/pictorial-symbols/",
+   "http://127.0.0.1:34649/work/reseller-ledger/",
+   "http://127.0.0.1:34649/work/gvc-team/",
+   "http://127.0.0.1:34649/work/gvc-workspace/",
+   "http://127.0.0.1:34649/work/client-portfolio/",
+   "http://127.0.0.1:34649/work/trimble/",
+   "http://127.0.0.1:34649/work/bloc-cnc/",
+   "http://127.0.0.1:34649/work/topomaps/",
+   "http://127.0.0.1:34649/work/climbsmart-hangboard/",
+   "http://127.0.0.1:34649/work/docuease/",
+   "http://127.0.0.1:34649/work/cu-skate-forge/",
+   "http://127.0.0.1:34649/work/bloom-coffee-table/",
+   "http://127.0.0.1:34649/work/skate-rings/",
+   "http://127.0.0.1:34649/work/warped-cube/",
+   "http://127.0.0.1:34649/work/619-bradley/",
+   "http://127.0.0.1:34649/work/nyc-real-talk/",
+   "http://127.0.0.1:34649/work/gvc-brand-motion/",
+   "https://www.lerevebocaraton.com/",
+   "https://casaavenidadelray.com/",
+   "https://www.gearbook.shop/",
+   "https://mattbloom1.github.io/pictorial-symbols-icons/",
+   "https://gvcrealestateteam.com/",
+   "https://livpolani.com/",
+   "https://www.instagram.com/cuskateforge",
+   "mailto:matthewb3333@gmail.com"
+  ],
+  "headings": [
+   "H1 Client Portfolio Site"
+  ],
+  "sideways": 0,
+  "offscreen": [],
+  "small": {},
+  "taps": [],
+  "meta": {
+   "title": "Client Portfolio Site · Work · Matthew Bloomfield",
+   "desc": "A fashion portfolio for Liv Polani, built to feel like a designer’s desk rather than a template. The home page is a paper collage of scanned scraps, lace and tape, with an ink-bleed hover effect, and the work lives in a ledger-style project register. Each project page carries a full case study (Endu",
+   "canon": "https://www.matthewsbloomfield.com/work/client-portfolio/",
+   "og": "https://www.matthewsbloomfield.com/og/client-portfolio.jpg"
+  },
+  "axe": []
+ },
+ "/work/trimble/": {
+  "console": [],
+  "errors": [],
+  "http": [],
+  "failed": [],
+  "initialKB": 325,
+  "cls": [
+   0,
+   []
+  ],
+  "lcp": [
+   172,
+   "detail-img has-img",
+   "://127.0.0.1:34649/projects/trimble-business-systems/01.webp"
+  ],
+  "screens": 3,
+  "height": 1635,
+  "finalCls": 0,
+  "brokenImgs": [],
+  "noAlt": [],
+  "upscaled": [],
+  "links": [
+   "http://127.0.0.1:34649/work/le-reve/",
+   "http://127.0.0.1:34649/work/casa-avenida/",
+   "http://127.0.0.1:34649/work/the-edge-delray/",
+   "http://127.0.0.1:34649/work/gearbook/",
+   "http://127.0.0.1:34649/work/pictorial-symbols/",
+   "http://127.0.0.1:34649/work/reseller-ledger/",
+   "http://127.0.0.1:34649/work/gvc-team/",
+   "http://127.0.0.1:34649/work/gvc-workspace/",
+   "http://127.0.0.1:34649/work/client-portfolio/",
+   "http://127.0.0.1:34649/work/trimble/",
+   "http://127.0.0.1:34649/work/bloc-cnc/",
+   "http://127.0.0.1:34649/work/topomaps/",
+   "http://127.0.0.1:34649/work/climbsmart-hangboard/",
+   "http://127.0.0.1:34649/work/docuease/",
+   "http://127.0.0.1:34649/work/cu-skate-forge/",
+   "http://127.0.0.1:34649/work/bloom-coffee-table/",
+   "http://127.0.0.1:34649/work/skate-rings/",
+   "http://127.0.0.1:34649/work/warped-cube/",
+   "http://127.0.0.1:34649/work/619-bradley/",
+   "http://127.0.0.1:34649/work/nyc-real-talk/",
+   "http://127.0.0.1:34649/work/gvc-brand-motion/",
+   "https://www.lerevebocaraton.com/",
+   "https://casaavenidadelray.com/",
+   "https://www.gearbook.shop/",
+   "https://mattbloom1.github.io/pictorial-symbols-icons/",
+   "https://gvcrealestateteam.com/",
+   "https://livpolani.com/",
+   "https://www.instagram.com/cuskateforge",
+   "mailto:matthewb3333@gmail.com"
+  ],
+  "headings": [
+   "H1 Trimble Business Systems"
+  ],
+  "sideways": 0,
+  "offscreen": [],
+  "small": {},
+  "taps": [],
+  "meta": {
+   "title": "Trimble Business Systems · Work · Matthew Bloomfield",
+   "desc": "The Business Systems team within Trimble’s Digital Transformation group took me on as an intern to rebrand their systems and clean up their intranet pages. The result was a full rebrand for the Business Systems team of 400+ Trimble employees, built in Adobe Illustrator in line with the Trimble brand",
+   "canon": "https://www.matthewsbloomfield.com/work/trimble/",
+   "og": "https://www.matthewsbloomfield.com/og/trimble.jpg"
+  },
+  "axe": []
+ },
+ "/work/bloc-cnc/": {
+  "console": [],
+  "errors": [],
+  "http": [],
+  "failed": [],
+  "initialKB": 967,
+  "cls": [
+   0,
+   []
+  ],
+  "lcp": [
+   200,
+   "detail-img has-img",
+   "http://127.0.0.1:34649/projects/bloc-cnc/01.webp"
+  ],
+  "screens": 3,
+  "height": 2380,
+  "finalCls": 0,
+  "brokenImgs": [],
+  "noAlt": [],
+  "upscaled": [],
+  "links": [
+   "http://127.0.0.1:34649/work/le-reve/",
+   "http://127.0.0.1:34649/work/casa-avenida/",
+   "http://127.0.0.1:34649/work/the-edge-delray/",
+   "http://127.0.0.1:34649/work/gearbook/",
+   "http://127.0.0.1:34649/work/pictorial-symbols/",
+   "http://127.0.0.1:34649/work/reseller-ledger/",
+   "http://127.0.0.1:34649/work/gvc-team/",
+   "http://127.0.0.1:34649/work/gvc-workspace/",
+   "http://127.0.0.1:34649/work/client-portfolio/",
+   "http://127.0.0.1:34649/work/trimble/",
+   "http://127.0.0.1:34649/work/bloc-cnc/",
+   "http://127.0.0.1:34649/work/topomaps/",
+   "http://127.0.0.1:34649/work/climbsmart-hangboard/",
+   "http://127.0.0.1:34649/work/docuease/",
+   "http://127.0.0.1:34649/work/cu-skate-forge/",
+   "http://127.0.0.1:34649/work/bloom-coffee-table/",
+   "http://127.0.0.1:34649/work/skate-rings/",
+   "http://127.0.0.1:34649/work/warped-cube/",
+   "http://127.0.0.1:34649/work/619-bradley/",
+   "http://127.0.0.1:34649/work/nyc-real-talk/",
+   "http://127.0.0.1:34649/work/gvc-brand-motion/",
+   "https://www.lerevebocaraton.com/",
+   "https://casaavenidadelray.com/",
+   "https://www.gearbook.shop/",
+   "https://mattbloom1.github.io/pictorial-symbols-icons/",
+   "https://gvcrealestateteam.com/",
+   "https://livpolani.com/",
+   "https://www.instagram.com/cuskateforge",
+   "mailto:matthewb3333@gmail.com"
+  ],
+  "headings": [
+   "H1 Bloc CNC"
+  ],
+  "sideways": 0,
+  "offscreen": [],
+  "small": {},
+  "taps": [],
+  "meta": {
+   "title": "Bloc CNC · Work · Matthew Bloomfield",
+   "desc": "A compact CNC machine for DIYers and makers, designed with a multidisciplinary team. It pairs gamified joystick controls with a sustainable enclosure. I led the CAD modeling, software integration and UX design, and wrote a user-friendly instructional workbook, the Bloc Innovation Guide.",
+   "canon": "https://www.matthewsbloomfield.com/work/bloc-cnc/",
+   "og": "https://www.matthewsbloomfield.com/og/bloc-cnc.jpg"
+  },
+  "axe": []
+ },
+ "/work/topomaps/": {
+  "console": [],
+  "errors": [],
+  "http": [],
+  "failed": [],
+  "initialKB": 390,
+  "cls": [
+   0,
+   []
+  ],
+  "lcp": [
+   192,
+   "detail-img has-img",
+   "http://127.0.0.1:34649/projects/topomaps/08.webp"
+  ],
+  "screens": 6,
+  "height": 4113,
+  "finalCls": 0,
+  "brokenImgs": [],
+  "noAlt": [],
+  "upscaled": [],
+  "links": [
+   "http://127.0.0.1:34649/work/le-reve/",
+   "http://127.0.0.1:34649/work/casa-avenida/",
+   "http://127.0.0.1:34649/work/the-edge-delray/",
+   "http://127.0.0.1:34649/work/gearbook/",
+   "http://127.0.0.1:34649/work/pictorial-symbols/",
+   "http://127.0.0.1:34649/work/reseller-ledger/",
+   "http://127.0.0.1:34649/work/gvc-team/",
+   "http://127.0.0.1:34649/work/gvc-workspace/",
+   "http://127.0.0.1:34649/work/client-portfolio/",
+   "http://127.0.0.1:34649/work/trimble/",
+   "http://127.0.0.1:34649/work/bloc-cnc/",
+   "http://127.0.0.1:34649/work/topomaps/",
+   "http://127.0.0.1:34649/work/climbsmart-hangboard/",
+   "http://127.0.0.1:34649/work/docuease/",
+   "http://127.0.0.1:34649/work/cu-skate-forge/",
+   "http://127.0.0.1:34649/work/bloom-coffee-table/",
+   "http://127.0.0.1:34649/work/skate-rings/",
+   "http://127.0.0.1:34649/work/warped-cube/",
+   "http://127.0.0.1:34649/work/619-bradley/",
+   "http://127.0.0.1:34649/work/nyc-real-talk/",
+   "http://127.0.0.1:34649/work/gvc-brand-motion/",
+   "https://www.lerevebocaraton.com/",
+   "https://casaavenidadelray.com/",
+   "https://www.gearbook.shop/",
+   "https://mattbloom1.github.io/pictorial-symbols-icons/",
+   "https://gvcrealestateteam.com/",
+   "https://livpolani.com/",
+   "https://www.instagram.com/cuskateforge",
+   "mailto:matthewb3333@gmail.com"
+  ],
+  "headings": [
+   "H1 Topomaps"
+  ],
+  "sideways": 0,
+  "offscreen": [],
+  "small": {},
+  "taps": [],
+  "meta": {
+   "title": "Topomaps · Work · Matthew Bloomfield",
+   "desc": "Topographical maps translated to 3D structures using Grasshopper and Rhino. For my project I’m creating 3D structures based on topographical maps, taking the geographic variability and turning that into a 3D model. This project includes two deliverables: the first being the 3D model with topo variab",
+   "canon": "https://www.matthewsbloomfield.com/work/topomaps/",
+   "og": "https://www.matthewsbloomfield.com/og/topomaps.jpg"
+  },
+  "axe": []
+ },
+ "/work/climbsmart-hangboard/": {
+  "console": [],
+  "errors": [],
+  "http": [],
+  "failed": [],
+  "initialKB": 648,
+  "cls": [
+   0,
+   []
+  ],
+  "lcp": [
+   196,
+   "detail-img has-img",
+   "http://127.0.0.1:34649/projects/climbsmart-hangboard/01.webp"
+  ],
+  "screens": 4,
+  "height": 2410,
+  "finalCls": 0,
+  "brokenImgs": [],
+  "noAlt": [],
+  "upscaled": [],
+  "links": [
+   "http://127.0.0.1:34649/work/le-reve/",
+   "http://127.0.0.1:34649/work/casa-avenida/",
+   "http://127.0.0.1:34649/work/the-edge-delray/",
+   "http://127.0.0.1:34649/work/gearbook/",
+   "http://127.0.0.1:34649/work/pictorial-symbols/",
+   "http://127.0.0.1:34649/work/reseller-ledger/",
+   "http://127.0.0.1:34649/work/gvc-team/",
+   "http://127.0.0.1:34649/work/gvc-workspace/",
+   "http://127.0.0.1:34649/work/client-portfolio/",
+   "http://127.0.0.1:34649/work/trimble/",
+   "http://127.0.0.1:34649/work/bloc-cnc/",
+   "http://127.0.0.1:34649/work/topomaps/",
+   "http://127.0.0.1:34649/work/climbsmart-hangboard/",
+   "http://127.0.0.1:34649/work/docuease/",
+   "http://127.0.0.1:34649/work/cu-skate-forge/",
+   "http://127.0.0.1:34649/work/bloom-coffee-table/",
+   "http://127.0.0.1:34649/work/skate-rings/",
+   "http://127.0.0.1:34649/work/warped-cube/",
+   "http://127.0.0.1:34649/work/619-bradley/",
+   "http://127.0.0.1:34649/work/nyc-real-talk/",
+   "http://127.0.0.1:34649/work/gvc-brand-motion/",
+   "https://www.lerevebocaraton.com/",
+   "https://casaavenidadelray.com/",
+   "https://www.gearbook.shop/",
+   "https://mattbloom1.github.io/pictorial-symbols-icons/",
+   "https://gvcrealestateteam.com/",
+   "https://livpolani.com/",
+   "https://www.instagram.com/cuskateforge",
+   "mailto:matthewb3333@gmail.com"
+  ],
+  "headings": [
+   "H1 ClimbSmart Hangboard"
+  ],
+  "sideways": 0,
+  "offscreen": [],
+  "small": {},
+  "taps": [],
+  "meta": {
+   "title": "ClimbSmart Hangboard · Work · Matthew Bloomfield",
+   "desc": "The ClimbSmart Hangboard is an interactive rock climbing training tool with capacitive sensing, featuring a “Simon” game that enhances climbers’ grip training through illuminated holds.",
+   "canon": "https://www.matthewsbloomfield.com/work/climbsmart-hangboard/",
+   "og": "https://www.matthewsbloomfield.com/og/climbsmart-hangboard.jpg"
+  },
+  "axe": []
+ },
+ "/work/docuease/": {
+  "console": [],
+  "errors": [],
+  "http": [],
+  "failed": [],
+  "initialKB": 396,
+  "cls": [
+   0,
+   []
+  ],
+  "lcp": [
+   188,
+   "detail-img has-img",
+   "http://127.0.0.1:34649/projects/docuease/01.webp"
+  ],
+  "screens": 5,
+  "height": 3322,
+  "finalCls": 0,
+  "brokenImgs": [],
+  "noAlt": [],
+  "upscaled": [],
+  "links": [
+   "http://127.0.0.1:34649/work/le-reve/",
+   "http://127.0.0.1:34649/work/casa-avenida/",
+   "http://127.0.0.1:34649/work/the-edge-delray/",
+   "http://127.0.0.1:34649/work/gearbook/",
+   "http://127.0.0.1:34649/work/pictorial-symbols/",
+   "http://127.0.0.1:34649/work/reseller-ledger/",
+   "http://127.0.0.1:34649/work/gvc-team/",
+   "http://127.0.0.1:34649/work/gvc-workspace/",
+   "http://127.0.0.1:34649/work/client-portfolio/",
+   "http://127.0.0.1:34649/work/trimble/",
+   "http://127.0.0.1:34649/work/bloc-cnc/",
+   "http://127.0.0.1:34649/work/topomaps/",
+   "http://127.0.0.1:34649/work/climbsmart-hangboard/",
+   "http://127.0.0.1:34649/work/docuease/",
+   "http://127.0.0.1:34649/work/cu-skate-forge/",
+   "http://127.0.0.1:34649/work/bloom-coffee-table/",
+   "http://127.0.0.1:34649/work/skate-rings/",
+   "http://127.0.0.1:34649/work/warped-cube/",
+   "http://127.0.0.1:34649/work/619-bradley/",
+   "http://127.0.0.1:34649/work/nyc-real-talk/",
+   "http://127.0.0.1:34649/work/gvc-brand-motion/",
+   "https://www.lerevebocaraton.com/",
+   "https://casaavenidadelray.com/",
+   "https://www.gearbook.shop/",
+   "https://mattbloom1.github.io/pictorial-symbols-icons/",
+   "https://gvcrealestateteam.com/",
+   "https://livpolani.com/",
+   "https://www.instagram.com/cuskateforge",
+   "mailto:matthewb3333@gmail.com"
+  ],
+  "headings": [
+   "H1 DocuEase"
+  ],
+  "sideways": 0,
+  "offscreen": [],
+  "small": {},
+  "taps": [],
+  "meta": {
+   "title": "DocuEase · Work · Matthew Bloomfield",
+   "desc": "DocuEase introduces an innovative approach to project documentation for small to medium-scale projects. Harnessing the Experience Sampling Method (ESM), DocuEase prompts users at set intervals to provide quick updates. These updates can include taking a photo and narrating or typing a brief descript",
+   "canon": "https://www.matthewsbloomfield.com/work/docuease/",
+   "og": "https://www.matthewsbloomfield.com/og/docuease.jpg"
+  },
+  "axe": []
+ },
+ "/work/cu-skate-forge/": {
+  "console": [],
+  "errors": [],
+  "http": [],
+  "failed": [],
+  "initialKB": 535,
+  "cls": [
+   0,
+   []
+  ],
+  "lcp": [
+   192,
+   "detail-img has-img",
+   "http://127.0.0.1:34649/projects/cu-skate-forge/01.webp"
+  ],
+  "screens": 5,
+  "height": 3857,
+  "finalCls": 0,
+  "brokenImgs": [],
+  "noAlt": [],
+  "upscaled": [],
+  "links": [
+   "http://127.0.0.1:34649/work/le-reve/",
+   "http://127.0.0.1:34649/work/casa-avenida/",
+   "http://127.0.0.1:34649/work/the-edge-delray/",
+   "http://127.0.0.1:34649/work/gearbook/",
+   "http://127.0.0.1:34649/work/pictorial-symbols/",
+   "http://127.0.0.1:34649/work/reseller-ledger/",
+   "http://127.0.0.1:34649/work/gvc-team/",
+   "http://127.0.0.1:34649/work/gvc-workspace/",
+   "http://127.0.0.1:34649/work/client-portfolio/",
+   "http://127.0.0.1:34649/work/trimble/",
+   "http://127.0.0.1:34649/work/bloc-cnc/",
+   "http://127.0.0.1:34649/work/topomaps/",
+   "http://127.0.0.1:34649/work/climbsmart-hangboard/",
+   "http://127.0.0.1:34649/work/docuease/",
+   "http://127.0.0.1:34649/work/cu-skate-forge/",
+   "http://127.0.0.1:34649/work/bloom-coffee-table/",
+   "http://127.0.0.1:34649/work/skate-rings/",
+   "http://127.0.0.1:34649/work/warped-cube/",
+   "http://127.0.0.1:34649/work/619-bradley/",
+   "http://127.0.0.1:34649/work/nyc-real-talk/",
+   "http://127.0.0.1:34649/work/gvc-brand-motion/",
+   "https://www.lerevebocaraton.com/",
+   "https://casaavenidadelray.com/",
+   "https://www.gearbook.shop/",
+   "https://mattbloom1.github.io/pictorial-symbols-icons/",
+   "https://gvcrealestateteam.com/",
+   "https://livpolani.com/",
+   "https://www.instagram.com/cuskateforge",
+   "mailto:matthewb3333@gmail.com"
+  ],
+  "headings": [
+   "H1 CU Skate Forge"
+  ],
+  "sideways": 0,
+  "offscreen": [],
+  "small": {},
+  "taps": [],
+  "meta": {
+   "title": "CU Skate Forge · Work · Matthew Bloomfield",
+   "desc": "A makers and skaters club at CU Boulder whose mission is to build skateboarding obstacles from sustainable materials and make skateboarding more accessible to students on campus. As founder and president I managed the budget, navigated university approvals and training, pitched the idea to administr",
+   "canon": "https://www.matthewsbloomfield.com/work/cu-skate-forge/",
+   "og": "https://www.matthewsbloomfield.com/og/cu-skate-forge.jpg"
+  },
+  "axe": []
+ },
+ "/work/bloom-coffee-table/": {
+  "console": [],
+  "errors": [],
+  "http": [],
+  "failed": [],
+  "initialKB": 403,
+  "cls": [
+   0,
+   []
+  ],
+  "lcp": [
+   196,
+   "detail-img has-img",
+   "http://127.0.0.1:34649/crafts/bloom-coffee-table/01.webp"
+  ],
+  "screens": 3,
+  "height": 2315,
+  "finalCls": 0,
+  "brokenImgs": [],
+  "noAlt": [],
+  "upscaled": [
+   "crafts/bloom-coffee-table/03.webp 500->628",
+   "crafts/bloom-coffee-table/04.webp 500->628"
+  ],
+  "links": [
+   "http://127.0.0.1:34649/work/le-reve/",
+   "http://127.0.0.1:34649/work/casa-avenida/",
+   "http://127.0.0.1:34649/work/the-edge-delray/",
+   "http://127.0.0.1:34649/work/gearbook/",
+   "http://127.0.0.1:34649/work/pictorial-symbols/",
+   "http://127.0.0.1:34649/work/reseller-ledger/",
+   "http://127.0.0.1:34649/work/gvc-team/",
+   "http://127.0.0.1:34649/work/gvc-workspace/",
+   "http://127.0.0.1:34649/work/client-portfolio/",
+   "http://127.0.0.1:34649/work/trimble/",
+   "http://127.0.0.1:34649/work/bloc-cnc/",
+   "http://127.0.0.1:34649/work/topomaps/",
+   "http://127.0.0.1:34649/work/climbsmart-hangboard/",
+   "http://127.0.0.1:34649/work/docuease/",
+   "http://127.0.0.1:34649/work/cu-skate-forge/",
+   "http://127.0.0.1:34649/work/bloom-coffee-table/",
+   "http://127.0.0.1:34649/work/skate-rings/",
+   "http://127.0.0.1:34649/work/warped-cube/",
+   "http://127.0.0.1:34649/work/619-bradley/",
+   "http://127.0.0.1:34649/work/nyc-real-talk/",
+   "http://127.0.0.1:34649/work/gvc-brand-motion/",
+   "https://www.lerevebocaraton.com/",
+   "https://casaavenidadelray.com/",
+   "https://www.gearbook.shop/",
+   "https://mattbloom1.github.io/pictorial-symbols-icons/",
+   "https://gvcrealestateteam.com/",
+   "https://livpolani.com/",
+   "https://www.instagram.com/cuskateforge",
+   "mailto:matthewb3333@gmail.com"
+  ],
+  "headings": [
+   "H1 Bloom Coffee Table"
+  ],
+  "sideways": 0,
+  "offscreen": [],
+  "small": {},
+  "taps": [],
+  "meta": {
+   "title": "Bloom Coffee Table · Work · Matthew Bloomfield",
+   "desc": "A modular folding table with a built-in lazy susan, made for everyday use and compact storage. The flower shape was inspired by Tyler, The Creator’s GOLF WANG flower. The tabletop was laser cut and jigsawed, the parts were 3D printed and prototyped, and the main challenge was engineering a stable fo",
+   "canon": "https://www.matthewsbloomfield.com/work/bloom-coffee-table/",
+   "og": "https://www.matthewsbloomfield.com/og/bloom-coffee-table.jpg"
+  },
+  "axe": []
+ },
+ "/work/skate-rings/": {
+  "console": [],
+  "errors": [],
+  "http": [],
+  "failed": [],
+  "initialKB": 397,
+  "cls": [
+   0,
+   []
+  ],
+  "lcp": [
+   172,
+   "detail-img has-img",
+   "http://127.0.0.1:34649/crafts/skate-rings/04.webp"
+  ],
+  "screens": 5,
+  "height": 3350,
+  "finalCls": 0,
+  "brokenImgs": [],
+  "noAlt": [],
+  "upscaled": [],
+  "links": [
+   "http://127.0.0.1:34649/work/le-reve/",
+   "http://127.0.0.1:34649/work/casa-avenida/",
+   "http://127.0.0.1:34649/work/the-edge-delray/",
+   "http://127.0.0.1:34649/work/gearbook/",
+   "http://127.0.0.1:34649/work/pictorial-symbols/",
+   "http://127.0.0.1:34649/work/reseller-ledger/",
+   "http://127.0.0.1:34649/work/gvc-team/",
+   "http://127.0.0.1:34649/work/gvc-workspace/",
+   "http://127.0.0.1:34649/work/client-portfolio/",
+   "http://127.0.0.1:34649/work/trimble/",
+   "http://127.0.0.1:34649/work/bloc-cnc/",
+   "http://127.0.0.1:34649/work/topomaps/",
+   "http://127.0.0.1:34649/work/climbsmart-hangboard/",
+   "http://127.0.0.1:34649/work/docuease/",
+   "http://127.0.0.1:34649/work/cu-skate-forge/",
+   "http://127.0.0.1:34649/work/bloom-coffee-table/",
+   "http://127.0.0.1:34649/work/skate-rings/",
+   "http://127.0.0.1:34649/work/warped-cube/",
+   "http://127.0.0.1:34649/work/619-bradley/",
+   "http://127.0.0.1:34649/work/nyc-real-talk/",
+   "http://127.0.0.1:34649/work/gvc-brand-motion/",
+   "https://www.lerevebocaraton.com/",
+   "https://casaavenidadelray.com/",
+   "https://www.gearbook.shop/",
+   "https://mattbloom1.github.io/pictorial-symbols-icons/",
+   "https://gvcrealestateteam.com/",
+   "https://livpolani.com/",
+   "https://www.instagram.com/cuskateforge",
+   "mailto:matthewb3333@gmail.com"
+  ],
+  "headings": [
+   "H1 Skate Rings"
+  ],
+  "sideways": 0,
+  "offscreen": [],
+  "small": {},
+  "taps": [],
+  "meta": {
+   "title": "Skate Rings · Work · Matthew Bloomfield",
+   "desc": "Old skateboard decks turned into rings, inspired by Bauhaus and De Stijl: geometric shapes, sharp lines and bold color contrast. Each deck was stripped of grip tape, paint and stickers, then sanded to 300 grit to reveal its layers of colored veneer. Made for Aesthetics in Design, in the BTU lab at A",
+   "canon": "https://www.matthewsbloomfield.com/work/skate-rings/",
+   "og": "https://www.matthewsbloomfield.com/og/skate-rings.jpg"
+  },
+  "axe": []
+ },
+ "/work/warped-cube/": {
+  "console": [],
+  "errors": [],
+  "http": [],
+  "failed": [],
+  "initialKB": 357,
+  "cls": [
+   0,
+   []
+  ],
+  "lcp": [
+   196,
+   "detail-img has-img",
+   "http://127.0.0.1:34649/crafts/warped-cube/01.webp"
+  ],
+  "screens": 6,
+  "height": 4402,
+  "finalCls": 0,
+  "brokenImgs": [],
+  "noAlt": [],
+  "upscaled": [],
+  "links": [
+   "http://127.0.0.1:34649/work/le-reve/",
+   "http://127.0.0.1:34649/work/casa-avenida/",
+   "http://127.0.0.1:34649/work/the-edge-delray/",
+   "http://127.0.0.1:34649/work/gearbook/",
+   "http://127.0.0.1:34649/work/pictorial-symbols/",
+   "http://127.0.0.1:34649/work/reseller-ledger/",
+   "http://127.0.0.1:34649/work/gvc-team/",
+   "http://127.0.0.1:34649/work/gvc-workspace/",
+   "http://127.0.0.1:34649/work/client-portfolio/",
+   "http://127.0.0.1:34649/work/trimble/",
+   "http://127.0.0.1:34649/work/bloc-cnc/",
+   "http://127.0.0.1:34649/work/topomaps/",
+   "http://127.0.0.1:34649/work/climbsmart-hangboard/",
+   "http://127.0.0.1:34649/work/docuease/",
+   "http://127.0.0.1:34649/work/cu-skate-forge/",
+   "http://127.0.0.1:34649/work/bloom-coffee-table/",
+   "http://127.0.0.1:34649/work/skate-rings/",
+   "http://127.0.0.1:34649/work/warped-cube/",
+   "http://127.0.0.1:34649/work/619-bradley/",
+   "http://127.0.0.1:34649/work/nyc-real-talk/",
+   "http://127.0.0.1:34649/work/gvc-brand-motion/",
+   "https://www.lerevebocaraton.com/",
+   "https://casaavenidadelray.com/",
+   "https://www.gearbook.shop/",
+   "https://mattbloom1.github.io/pictorial-symbols-icons/",
+   "https://gvcrealestateteam.com/",
+   "https://livpolani.com/",
+   "https://www.instagram.com/cuskateforge",
+   "mailto:matthewb3333@gmail.com"
+  ],
+  "headings": [
+   "H1 Warped Cube",
+   "H2 Recreation instructions",
+   "H2 Tips"
+  ],
+  "sideways": 0,
+  "offscreen": [],
+  "small": {},
+  "taps": [],
+  "meta": {
+   "title": "Warped Cube · Work · Matthew Bloomfield",
+   "desc": "The Warped Cube project explores 3D textile structures using the warp-pulling method on a cricket loom. Through a series of swatches, different warp-pulling techniques were tested to create features such as ridges, loops, and foldable forms. The project utilized multicolored blue warp yarn and thin,",
+   "canon": "https://www.matthewsbloomfield.com/work/warped-cube/",
+   "og": "https://www.matthewsbloomfield.com/og/warped-cube.jpg"
+  },
+  "axe": []
+ },
+ "/work/619-bradley/": {
+  "console": [],
+  "errors": [],
+  "http": [],
+  "failed": [],
+  "initialKB": 459,
+  "cls": [
+   0,
+   []
+  ],
+  "lcp": [
+   220,
+   "detail-img has-img",
+   "127.0.0.1:34649/projects/619-bradley/kit/trifold-mockup.webp"
+  ],
+  "screens": 3,
+  "height": 1899,
+  "finalCls": 0,
+  "brokenImgs": [],
+  "noAlt": [],
+  "upscaled": [],
+  "links": [
+   "http://127.0.0.1:34649/work/le-reve/",
+   "http://127.0.0.1:34649/work/casa-avenida/",
+   "http://127.0.0.1:34649/work/the-edge-delray/",
+   "http://127.0.0.1:34649/work/gearbook/",
+   "http://127.0.0.1:34649/work/pictorial-symbols/",
+   "http://127.0.0.1:34649/work/reseller-ledger/",
+   "http://127.0.0.1:34649/work/gvc-team/",
+   "http://127.0.0.1:34649/work/gvc-workspace/",
+   "http://127.0.0.1:34649/work/client-portfolio/",
+   "http://127.0.0.1:34649/work/trimble/",
+   "http://127.0.0.1:34649/work/bloc-cnc/",
+   "http://127.0.0.1:34649/work/topomaps/",
+   "http://127.0.0.1:34649/work/climbsmart-hangboard/",
+   "http://127.0.0.1:34649/work/docuease/",
+   "http://127.0.0.1:34649/work/cu-skate-forge/",
+   "http://127.0.0.1:34649/work/bloom-coffee-table/",
+   "http://127.0.0.1:34649/work/skate-rings/",
+   "http://127.0.0.1:34649/work/warped-cube/",
+   "http://127.0.0.1:34649/work/619-bradley/",
+   "http://127.0.0.1:34649/work/nyc-real-talk/",
+   "http://127.0.0.1:34649/work/gvc-brand-motion/",
+   "https://www.lerevebocaraton.com/",
+   "https://casaavenidadelray.com/",
+   "https://www.gearbook.shop/",
+   "https://mattbloom1.github.io/pictorial-symbols-icons/",
+   "https://gvcrealestateteam.com/",
+   "https://livpolani.com/",
+   "https://www.instagram.com/cuskateforge",
+   "mailto:matthewb3333@gmail.com"
+  ],
+  "headings": [
+   "H1 619 Bradley Ave"
+  ],
+  "sideways": 0,
+  "offscreen": [],
+  "small": {},
+  "taps": [],
+  "meta": {
+   "title": "619 Bradley Ave · Work · Matthew Bloomfield",
+   "desc": "A new single-family home in Brielle, New Jersey, from South Street Development, sold by the Gasdaska Verdiglione Conlon Team at Douglas Elliman. For the November 21, 2026 open house, hard hat tour and meet-the-developer day I designed the property trifold, which exists in twenty versions, and the HT",
+   "canon": "https://www.matthewsbloomfield.com/work/619-bradley/",
+   "og": "https://www.matthewsbloomfield.com/og/619-bradley.jpg"
+  },
+  "axe": []
+ },
+ "/work/nyc-real-talk/": {
+  "console": [],
+  "errors": [],
+  "http": [],
+  "failed": [],
+  "initialKB": 385,
+  "cls": [
+   0,
+   []
+  ],
+  "lcp": [
+   220,
+   "detail-img has-img",
+   "p://127.0.0.1:34649/projects/nyc-real-talk/kit/logo-new.webp"
+  ],
+  "screens": 3,
+  "height": 1724,
+  "finalCls": 0,
+  "brokenImgs": [],
+  "noAlt": [],
+  "upscaled": [],
+  "links": [
+   "http://127.0.0.1:34649/work/le-reve/",
+   "http://127.0.0.1:34649/work/casa-avenida/",
+   "http://127.0.0.1:34649/work/the-edge-delray/",
+   "http://127.0.0.1:34649/work/gearbook/",
+   "http://127.0.0.1:34649/work/pictorial-symbols/",
+   "http://127.0.0.1:34649/work/reseller-ledger/",
+   "http://127.0.0.1:34649/work/gvc-team/",
+   "http://127.0.0.1:34649/work/gvc-workspace/",
+   "http://127.0.0.1:34649/work/client-portfolio/",
+   "http://127.0.0.1:34649/work/trimble/",
+   "http://127.0.0.1:34649/work/bloc-cnc/",
+   "http://127.0.0.1:34649/work/topomaps/",
+   "http://127.0.0.1:34649/work/climbsmart-hangboard/",
+   "http://127.0.0.1:34649/work/docuease/",
+   "http://127.0.0.1:34649/work/cu-skate-forge/",
+   "http://127.0.0.1:34649/work/bloom-coffee-table/",
+   "http://127.0.0.1:34649/work/skate-rings/",
+   "http://127.0.0.1:34649/work/warped-cube/",
+   "http://127.0.0.1:34649/work/619-bradley/",
+   "http://127.0.0.1:34649/work/nyc-real-talk/",
+   "http://127.0.0.1:34649/work/gvc-brand-motion/",
+   "https://www.lerevebocaraton.com/",
+   "https://casaavenidadelray.com/",
+   "https://www.gearbook.shop/",
+   "https://mattbloom1.github.io/pictorial-symbols-icons/",
+   "https://gvcrealestateteam.com/",
+   "https://livpolani.com/",
+   "https://www.instagram.com/cuskateforge",
+   "mailto:matthewb3333@gmail.com"
+  ],
+  "headings": [
+   "H1 NYC Real Talk Podcast"
+  ],
+  "sideways": 0,
+  "offscreen": [],
+  "small": {},
+  "taps": [],
+  "meta": {
+   "title": "NYC Real Talk Podcast · Work · Matthew Bloomfield",
+   "desc": "A new logo for The Real Talk, the NYC real estate podcast with John and Jonathan, made for the Gasdaska Verdiglione Conlon Team at Douglas Elliman. The earlier mark was a one-color line logo of a house outline with a microphone. The revamp is a full-color illustrated badge: a skyline and bridge unde",
+   "canon": "https://www.matthewsbloomfield.com/work/nyc-real-talk/",
+   "og": "https://www.matthewsbloomfield.com/og/nyc-real-talk.jpg"
+  },
+  "axe": []
+ },
+ "/work/gvc-brand-motion/": {
+  "console": [],
+  "errors": [],
+  "http": [],
+  "failed": [],
+  "initialKB": 325,
+  "cls": [
+   0,
+   []
+  ],
+  "lcp": [
+   184,
+   "detail-img has-img",
+   "http://127.0.0.1:34649/websites/covers/gvc-brand-motion.webp"
+  ],
+  "screens": 3,
+  "height": 2139,
+  "finalCls": 0,
+  "brokenImgs": [],
+  "noAlt": [],
+  "upscaled": [],
+  "links": [
+   "http://127.0.0.1:34649/work/le-reve/",
+   "http://127.0.0.1:34649/work/casa-avenida/",
+   "http://127.0.0.1:34649/work/the-edge-delray/",
+   "http://127.0.0.1:34649/work/gearbook/",
+   "http://127.0.0.1:34649/work/pictorial-symbols/",
+   "http://127.0.0.1:34649/work/reseller-ledger/",
+   "http://127.0.0.1:34649/work/gvc-team/",
+   "http://127.0.0.1:34649/work/gvc-workspace/",
+   "http://127.0.0.1:34649/work/client-portfolio/",
+   "http://127.0.0.1:34649/work/trimble/",
+   "http://127.0.0.1:34649/work/bloc-cnc/",
+   "http://127.0.0.1:34649/work/topomaps/",
+   "http://127.0.0.1:34649/work/climbsmart-hangboard/",
+   "http://127.0.0.1:34649/work/docuease/",
+   "http://127.0.0.1:34649/work/cu-skate-forge/",
+   "http://127.0.0.1:34649/work/bloom-coffee-table/",
+   "http://127.0.0.1:34649/work/skate-rings/",
+   "http://127.0.0.1:34649/work/warped-cube/",
+   "http://127.0.0.1:34649/work/619-bradley/",
+   "http://127.0.0.1:34649/work/nyc-real-talk/",
+   "http://127.0.0.1:34649/work/gvc-brand-motion/",
+   "https://www.lerevebocaraton.com/",
+   "https://casaavenidadelray.com/",
+   "https://www.gearbook.shop/",
+   "https://mattbloom1.github.io/pictorial-symbols-icons/",
+   "https://gvcrealestateteam.com/",
+   "https://livpolani.com/",
+   "https://www.instagram.com/cuskateforge",
+   "mailto:matthewb3333@gmail.com"
+  ],
+  "headings": [
+   "H1 GVC Brand Motion"
+  ],
+  "sideways": 0,
+  "offscreen": [],
+  "small": {
+   "span.tv-no 10px": "12"
+  },
+  "taps": [],
+  "meta": {
+   "title": "GVC Brand Motion · Work · Matthew Bloomfield",
+   "desc": "A set of twelve looping brand animations for the Gasdaska Verdiglione Conlon Team at Douglas Elliman, made in October 2026 and delivered in both landscape and portrait. They run from simple pattern loops (Panels, Quarter Turns, Tide, Reeded Glass) to animated logo and monogram pieces and illustrated",
+   "canon": "https://www.matthewsbloomfield.com/work/gvc-brand-motion/",
+   "og": "https://www.matthewsbloomfield.com/og/gvc-brand-motion.jpg"
+  },
+  "axe": []
+ },
+ "/posters/": {
+  "console": [],
+  "errors": [],
+  "http": [],
+  "failed": [],
+  "initialKB": 1283,
+  "cls": [
+   0,
+   []
+  ],
+  "lcp": [
+   592,
+   "IMG",
+   "http://127.0.0.1:34649/posters/01-type-specimen.webp"
+  ],
+  "screens": 6,
+  "height": 4277,
+  "finalCls": 0,
+  "brokenImgs": [],
+  "noAlt": [],
+  "upscaled": [],
+  "links": [
+   "mailto:matthewb3333@gmail.com"
+  ],
+  "headings": [
+   "H1 Posters",
+   "H2 Personal",
+   "H2 GearBook"
+  ],
+  "sideways": 0,
+  "offscreen": [],
+  "small": {},
+  "taps": [],
+  "meta": {
+   "title": "Posters · Matthew Bloomfield",
+   "desc": "Poster and print design by Matthew Bloomfield.",
+   "canon": "https://www.matthewsbloomfield.com/posters/",
+   "og": "https://www.matthewsbloomfield.com/opengraph-image.png"
+  },
+  "axe": []
+ },
+ "/experience/": {
+  "console": [
+   "error: Failed to load resource: net::ERR_UNKNOWN_URL_SCHEME @chrome-extension://ghbmnnjooekpmoecnnnilnnbdlolhkhi/page_embed_script.js",
+   "error: Failed to load resource: net::ERR_FILE_NOT_FOUND @filesystem:https://docs.google.com/persistent/docs/fonts/rP2up3q65FkAtHfwd-eIS2brbDN6gxP34",
+   "error: Failed to load resource: net::ERR_FILE_NOT_FOUND @filesystem:https://docs.google.com/persistent/docs/fonts/rP2up3q65FkAtHfwd-eIS2brbDN6gxP34",
+   "error: Failed to load resource: net::ERR_FILE_NOT_FOUND @filesystem:https://docs.google.com/persistent/docs/fonts/J7afnpV-BGlaFfdAtLM.woff2",
+   "error: Failed to load resource: net::ERR_FILE_NOT_FOUND @filesystem:https://docs.google.com/persistent/docs/fonts/J7adnpV-BGlaFfdAhLQY6w.woff2",
+   "error: Failed to load resource: net::ERR_FILE_NOT_FOUND @filesystem:https://docs.google.com/persistent/docs/fonts/J7aanpV-BGlaFfdAjAo9zp4.woff2",
+   "error: Failed to load resource: net::ERR_FILE_NOT_FOUND @filesystem:https://docs.google.com/persistent/docs/fonts/J7aYnpV-BGlaFfdAhLQgUp5qHw.woff2",
+   "error: Failed to load resource: the server responded with a status of 401 () @https://peoplestack-pa.clients6.google.com/$rpc/peoplestack.PeopleStackAutocompleteService",
+   "warning: Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('http://127.0.0.1:34649') does not match the recipient window's origin ('https://docs.google.com'). @"
+  ],
+  "errors": [],
+  "http": [
+   "401 https://peoplestack-pa.clients6.google.com/$rpc/peoplestack.PeopleStackAutocompleteService/Autocomplete"
+  ],
+  "failed": [
+   "net::ERR_UNKNOWN_URL_SCHEME chrome-extension://ghbmnnjooekpmoecnnnilnnbdlolhkhi/page_embed_script.js",
+   "net::ERR_FILE_NOT_FOUND filesystem:https://docs.google.com/persistent/docs/fonts/rP2up3q65FkAtHfwd-eIS2brbDN6gxP34F9jRRCe4W3gfQ8gbw.woff2",
+   "net::ERR_FILE_NOT_FOUND filesystem:https://docs.google.com/persistent/docs/fonts/rP2up3q65FkAtHfwd-eIS2brbDN6gxP34F9jRRCe4W3gmgggbw.woff2",
+   "net::ERR_FILE_NOT_FOUND filesystem:https://docs.google.com/persistent/docs/fonts/J7afnpV-BGlaFfdAtLM.woff2",
+   "net::ERR_FILE_NOT_FOUND filesystem:https://docs.google.com/persistent/docs/fonts/J7adnpV-BGlaFfdAhLQY6w.woff2",
+   "net::ERR_FILE_NOT_FOUND filesystem:https://docs.google.com/persistent/docs/fonts/J7aanpV-BGlaFfdAjAo9zp4.woff2",
+   "net::ERR_FILE_NOT_FOUND filesystem:https://docs.google.com/persistent/docs/fonts/J7aYnpV-BGlaFfdAhLQgUp5qHw.woff2"
+  ],
+  "initialKB": 7432,
+  "cls": [
+   0,
+   []
+  ],
+  "lcp": [
+   180,
+   "IMG",
+   "http://127.0.0.1:34649/stamps/work-300.webp"
+  ],
+  "screens": 3,
+  "height": 2284,
+  "finalCls": 0,
+  "brokenImgs": [],
+  "noAlt": [],
+  "upscaled": [],
+  "links": [
+   "https://docs.google.com/document/d/1tzvzp20uKMOIINX3L13xJlVhdqAGL3Aw6QenmHJZ6ZU/export?format=pdf",
+   "mailto:matthewb3333@gmail.com"
+  ],
+  "headings": [
+   "H1 Experience"
+  ],
+  "sideways": 0,
+  "offscreen": [],
+  "small": {},
+  "taps": [],
+  "meta": {
+   "title": "Experience · Matthew Bloomfield",
+   "desc": "Work history of Matthew Bloomfield, Creative Technologist & Designer.",
+   "canon": "https://www.matthewsbloomfield.com/experience/",
+   "og": "https://www.matthewsbloomfield.com/opengraph-image.png"
+  },
+  "axe": []
+ },
+ "/photography/": {
+  "console": [],
+  "errors": [],
+  "http": [],
+  "failed": [],
+  "initialKB": 699,
+  "cls": [
+   0,
+   []
+  ],
+  "lcp": [
+   568,
+   "IMG",
+   "http://127.0.0.1:34649/photography/aug-2026/01-800.webp"
+  ],
+  "screens": 36,
+  "height": 57062,
+  "finalCls": 0,
+  "brokenImgs": [],
+  "noAlt": [],
+  "upscaled": [],
+  "links": [
+   "http://127.0.0.1:34649/photography/#roll-aug-2026",
+   "http://127.0.0.1:34649/photography/#roll-jun-2026",
+   "http://127.0.0.1:34649/photography/#roll-apr-2026",
+   "http://127.0.0.1:34649/photography/#roll-feb-2026",
+   "http://127.0.0.1:34649/photography/#roll-jan-2026",
+   "http://127.0.0.1:34649/photography/#roll-dec-2025",
+   "http://127.0.0.1:34649/photography/#roll-oct-2025",
+   "http://127.0.0.1:34649/photography/#roll-aug-2025",
+   "mailto:matthewb3333@gmail.com"
+  ],
+  "headings": [
+   "H1 Photography",
+   "H2 August 2026",
+   "H2 June 2026",
+   "H2 April 2026",
+   "H2 February 2026",
+   "H2 January 2026",
+   "H2 December 2025",
+   "H2 October 2025",
+   "H2 August 2025"
+  ],
+  "sideways": 0,
+  "offscreen": [],
+  "small": {
+   "span.fs-no 11px": "08",
+   "span.fs-lbl 11px": "Aug ’25"
+  },
+  "taps": [],
+  "meta": {
+   "title": "Photography · Matthew Bloomfield",
+   "desc": "35mm film photography by Matthew Bloomfield, one roll per month.",
+   "canon": "https://www.matthewsbloomfield.com/photography/",
+   "og": "https://www.matthewsbloomfield.com/opengraph-image.png"
+  },
+  "axe": []
+ },
+ "/about/": {
+  "console": [],
+  "errors": [],
+  "http": [],
+  "failed": [],
+  "initialKB": 487,
+  "cls": [
+   0,
+   []
+  ],
+  "lcp": [
+   220,
+   "portrait",
+   "http://127.0.0.1:34649/about/profile-800.webp"
+  ],
+  "screens": 2,
+  "height": 1370,
+  "finalCls": 0,
+  "brokenImgs": [],
+  "noAlt": [],
+  "upscaled": [],
+  "links": [
+   "https://www.linkedin.com/in/mattsbloomfield/",
+   "https://github.com/mattbloom1/",
+   "https://www.gearbook.shop/catalog/matt-bloomfield",
+   "mailto:matthewb3333@gmail.com"
+  ],
+  "headings": [
+   "H1 About"
+  ],
+  "sideways": 0,
+  "offscreen": [],
+  "small": {},
+  "taps": [],
+  "meta": {
+   "title": "About · Matthew Bloomfield",
+   "desc": "About Matthew Bloomfield, Creative Technologist & Designer.",
+   "canon": "https://www.matthewsbloomfield.com/about/",
+   "og": "https://www.matthewsbloomfield.com/opengraph-image.png"
+  },
+  "axe": []
+ },
+ "/nope/": {
+  "console": [
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found) @http://127.0.0.1:34649/nope/",
+   "warning: The resource http://127.0.0.1:34649/stamps/work-600.webp was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally. @http://127.0.0.1:34649/nope/",
+   "warning: The resource http://127.0.0.1:34649/stamps/photography-600.webp was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally. @http://127.0.0.1:34649/nope/",
+   "warning: The resource http://127.0.0.1:34649/stamps/experience-600.webp was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally. @http://127.0.0.1:34649/nope/",
+   "warning: The resource http://127.0.0.1:34649/stamps/posters-600.webp was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally. @http://127.0.0.1:34649/nope/",
+   "warning: The resource http://127.0.0.1:34649/stamps/about-600.webp was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally. @http://127.0.0.1:34649/nope/"
+  ],
+  "errors": [
+   "boot never finished"
+  ],
+  "http": [
+   "404 http://127.0.0.1:34649/nope/"
+  ],
+  "failed": [],
+  "initialKB": 565,
+  "cls": [
+   0,
+   []
+  ],
+  "lcp": [
+   28,
+   "H1",
+   ""
+  ],
+  "screens": 1,
+  "finalCls": 0,
+  "brokenImgs": [],
+  "noAlt": [],
+  "upscaled": [],
+  "links": [
+   "http://127.0.0.1:34649/"
+  ],
+  "headings": [
+   "H1 This one got lost in the mail."
+  ],
+  "sideways": 0,
+  "offscreen": [],
+  "small": {},
+  "taps": [],
+  "meta": {
+   "title": "Not found · Matthew Bloomfield",
+   "desc": "Portfolio of Matthew Bloomfield, Creative Technologist & Designer: websites, projects, posters, experience, crafts and photography.",
+   "canon": "https://www.matthewsbloomfield.com/",
+   "og": "https://www.matthewsbloomfield.com/opengraph-image.png?0e1757423dad16ab"
+  },
+  "axe": []
+ }
+}
