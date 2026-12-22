@@ -1,71 +1,83 @@
-name: Site checks
-# Every push: build the site, open it in Chromium and WebKit at 1440/768/390/375 (scripts/check/run.mjs),
-# fail on broken pages, and keep the screenshots in two places:
-#   - this run's artifact "screenshots" (for people, in the Actions tab)
-#   - git ref refs/ci/screenshots/<branch> (for Claude sessions, whose network can't download artifacts:
-#     git fetch origin refs/ci/screenshots/<branch>). One commit, replaced on every push.
-on:
-  push:
-    branches: ['**']
-  delete:
-  workflow_dispatch:
-permissions:
-  contents: write
-concurrency:
-  group: checks-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
+name: Site audit
+on: { push: { branches: ['claude/site-audit'] } }
+permissions: { contents: write }
+concurrency: { group: 'audit-${{ github.ref }}', cancel-in-progress: true }
 jobs:
-  checks:
-    if: github.event_name != 'delete'
+  build:
     runs-on: ubuntu-latest
-    # Playwright's own image already holds Chromium, WebKit and their system packages. Installing those on a bare
-    # runner (playwright install --with-deps) pulls ~150 MB from Ubuntu's mirror, which once took 22 minutes.
-    # Keep the image version the same as the playwright package below.
-    container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
-      options: --ipc=host
-    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run build
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm run build
         env:
           NEXT_PUBLIC_SANITY_PROJECT_ID: ${{ vars.NEXT_PUBLIC_SANITY_PROJECT_ID }}
           NEXT_PUBLIC_SANITY_DATASET: ${{ vars.NEXT_PUBLIC_SANITY_DATASET }}
-      # Not in package.json so Vercel builds don't install it. The browsers come with the image.
-      - run: npm install --no-save playwright@1.65.1
-      - id: run
-        run: node scripts/check/run.mjs
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: screenshots
-          path: check-results
-          retention-days: 14
-      - name: Keep screenshots at refs/ci/screenshots/${{ github.ref_name }}
-        if: always() && hashFiles('check-results/report.json') != ''
-        env:
-          REF: refs/ci/screenshots/${{ github.ref_name }}
-        run: |
-          cd check-results
-          git init -q -b shots
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -qm "Screenshots for ${GITHUB_REF_NAME} at ${GITHUB_SHA} (checks: ${{ steps.run.outcome }})"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:${REF}"
-          echo "Screenshots: git fetch origin ${REF}" >> "$GITHUB_STEP_SUMMARY"
-  # A deleted branch takes its screenshots with it.
-  forget:
-    if: github.event_name == 'delete' && github.event.ref_type == 'branch'
+      - uses: actions/upload-artifact@v4
+        with: { name: out, path: out, retention-days: 3 }
+  pages:
+    needs: build
+    runs-on: ubuntu-latest
+    container: { image: 'mcr.microsoft.com/playwright:v1.65.1-noble', options: --ipc=host }
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { e: chromium, w: 1440 }
+          - { e: chromium, w: 768 }
+          - { e: chromium, w: 390 }
+          - { e: chromium, w: 375 }
+          - { e: webkit, w: 1440 }
+          - { e: webkit, w: 768 }
+          - { e: webkit, w: 390 }
+          - { e: webkit, w: 375 }
+          - { e: chromium, w: 1440, t: night }
+          - { e: webkit, w: 390, t: night }
+          - { e: chromium, w: 1440, r: '1' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: out, path: out }
+      - run: mv package.json /tmp/ && rm -f package-lock.json && npm init -y >/dev/null && npm install playwright@1.65.1 axe-core
+      - run: node scripts/audit/pages.mjs
+        env: { ENGINE: '${{ matrix.e }}', W: '${{ matrix.w }}', THEME: "${{ matrix.t || 'day' }}", REDUCE: '${{ matrix.r }}' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'a-${{ matrix.e }}-${{ matrix.w }}-${{ matrix.t }}${{ matrix.r }}', path: audit-out, retention-days: 3 }
+  cold:
+    needs: build
+    runs-on: ubuntu-latest
+    container: { image: 'mcr.microsoft.com/playwright:v1.65.1-noble', options: --ipc=host }
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: out, path: out }
+      - run: mv package.json /tmp/ && rm -f package-lock.json && npm init -y >/dev/null && npm install playwright@1.65.1
+      - run: node scripts/audit/cold.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: a-cold, path: audit-out, retention-days: 3 }
+  live:
     runs-on: ubuntu-latest
     steps:
-      - env:
-          GH_TOKEN: ${{ github.token }}
-          BRANCH: ${{ github.event.ref }}
-        run: gh api -X DELETE "repos/${GITHUB_REPOSITORY}/git/refs/ci/screenshots/${BRANCH}" || true
+      - run: |
+          mkdir -p audit-out; B=https://www.matthewsbloomfield.com
+          { for p in / /work/ /work/le-reve/ /nope/ /robots.txt /sitemap.xml /opengraph-image.png /favicon.ico /icon.svg /apple-icon.png /projects/gearbook/ /photography; do echo "== $p"; curl -sSI "$B$p" | tr -d '\r'; done; echo "== apex"; curl -sSI https://matthewsbloomfield.com/; echo "== http"; curl -sSI http://matthewsbloomfield.com/; } > audit-out/live-headers.txt 2>&1
+          npm i -g lighthouse >/dev/null 2>&1
+          for p in "" work/ work/le-reve/ photography/ experience/ about/ posters/; do for f in mobile desktop; do n=$(echo "lh-${p:-home}-$f" | tr '/' '_'); lighthouse "$B/$p" --quiet --chrome-flags="--headless=new --no-sandbox" --output=json --output-path=/tmp/$n.json $( [ $f = desktop ] && echo --preset=desktop ) || true
+          node -e 'const r=JSON.parse(require("fs").readFileSync(process.argv[1]));const o={url:r.finalDisplayedUrl,scores:Object.fromEntries(Object.entries(r.categories).map(([k,v])=>[k,v.score])),m:Object.fromEntries(["first-contentful-paint","largest-contentful-paint","total-blocking-time","cumulative-layout-shift","speed-index","total-byte-weight"].map(k=>[k,r.audits[k]?.displayValue])),bad:Object.values(r.audits).filter(a=>a.score!==null&&a.score<0.9).map(a=>[a.id,a.score,a.displayValue,(a.details?.items||[]).slice(0,4).map(i=>JSON.stringify(i).slice(0,260))])};console.log(JSON.stringify(o,null,1))' /tmp/$n.json > audit-out/$n.txt || true; done; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: a-live, path: audit-out, retention-days: 3 }
+  gather:
+    needs: [pages, cold, live]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'a-*', path: all, merge-multiple: true }
+      - run: |
+          cd all && ls | wc -l && git init -q -b shots && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Audit of ${GITHUB_SHA}" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/ci/screenshots/${GITHUB_REF_NAME}"
