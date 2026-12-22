@@ -1,0 +1,26 @@
+{
+ "chromium 1440 /": {
+  "frames": 77,
+  "last": "4370ms"
+ },
+ "chromium 1440 /work/": {
+  "frames": 66,
+  "last": "3967ms"
+ },
+ "chromium 1440 /work/le-reve/": {
+  "frames": 16,
+  "last": "2684ms"
+ },
+ "chromium 1440 /about/": {
+  "frames": 8,
+  "last": "2839ms"
+ },
+ "chromium 1440 /photography/": {
+  "frames": 94,
+  "last": "4902ms"
+ },
+ "chromium 1440 /experience/": {
+  "frames": 10,
+  "last": "5894ms"
+ }
+}

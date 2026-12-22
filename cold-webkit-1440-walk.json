@@ -1,0 +1,43 @@
+{
+ "webkit 1440 focus home": [
+  "BUTTON stamp Work",
+  "BUTTON stamp Posters",
+  "BUTTON stamp Experience",
+  "BUTTON stamp Photography",
+  "BUTTON stamp About",
+  "A email matthewb3333@gmail.c",
+  "BUTTON tool-pencil Pencil",
+  "BUTTON tool-eraser Eraser",
+  "BUTTON tool-undo Undo",
+  "BUTTON tool-reset Clear drawing",
+  "BUTTON tool-send Send doodle to Matt",
+  "BUTTON theme-toggle Switch to night mode",
+  "BODY  try{var d=document.d",
+  "BUTTON stamp Work",
+  "BUTTON stamp Posters",
+  "BUTTON stamp Experience",
+  "BUTTON stamp Photography",
+  "BUTTON stamp About"
+ ],
+ "webkit 1440 focus detail": [
+  "A  Visit site",
+  "BODY  try{var d=document.docume",
+  "BUTTON detail-close Close ×",
+  "BUTTON detail-step prev previous",
+  "BUTTON detail-step next next",
+  "A  Visit site",
+  "BODY  try{var d=document.docume",
+  "BUTTON detail-close Close ×",
+  "BUTTON detail-step prev previous",
+  "BUTTON detail-step next next"
+ ],
+ "webkit 1440 focus lightbox": [
+  "lb-close",
+  "lb-close",
+  "lb-close",
+  "lb-close"
+ ],
+ "webkit 1440 interaction errors": [
+  "night: locator.click: Timeout 8000ms exceeded."
+ ]
+}

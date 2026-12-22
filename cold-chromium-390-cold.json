@@ -1,0 +1,26 @@
+{
+ "chromium 390 /": {
+  "frames": 96,
+  "last": "3960ms"
+ },
+ "chromium 390 /work/": {
+  "frames": 71,
+  "last": "3481ms"
+ },
+ "chromium 390 /work/le-reve/": {
+  "frames": 22,
+  "last": "2643ms"
+ },
+ "chromium 390 /about/": {
+  "frames": 9,
+  "last": "2406ms"
+ },
+ "chromium 390 /photography/": {
+  "frames": 78,
+  "last": "3480ms"
+ },
+ "chromium 390 /experience/": {
+  "frames": 8,
+  "last": "2359ms"
+ }
+}
