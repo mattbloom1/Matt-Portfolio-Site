@@ -184,7 +184,7 @@ export const SEED_PROJECTS: Project[] = [
       },
       sections: [
         { title: 'Sales brochure', cols: 1, images: [
-          { src: asset('/projects/casa-avenida/kit/brochure-mockup.webp'), alt: 'Casa Avenida sales brochure spread mockup' },
+          { src: asset('/projects/casa-avenida/kit/brochure-spread.webp'), alt: 'Casa Avenida sales brochure spread mockup' },
         ] },
         { title: 'Tear sheet and fact sheet', cols: 1, images: [
           { src: asset('/projects/casa-avenida/kit/tear-sheet-mockup.webp'), alt: 'Casa Avenida fact sheet and finishes tear sheet mockup' },

@@ -23,7 +23,7 @@ const PHOTOS: [string, number][] = [
   ['/projects/gearbook/kit/mugs-2.webp', 1800 / 1350],
   ['/projects/le-reve/kit/brochure-mockup.webp', 1800 / 1410],
   ['/projects/le-reve/kit/stationery-1.webp', 1800 / 1200],
-  ['/projects/casa-avenida/kit/brochure-mockup.webp', 1346 / 1800],
+  ['/projects/casa-avenida/kit/brochure-spread.webp', 1800 / 1346],
   ['/projects/casa-avenida/kit/email-mockup.webp', 1800 / 1517],
   ['/projects/the-edge-delray/kit/floorplan-book-mockup.webp', 1800 / 1410],
   ['/projects/619-bradley/kit/trifold-mockup.webp', 1445 / 1800],
