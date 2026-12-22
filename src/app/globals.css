@@ -325,10 +325,9 @@ body:has(#stage[data-state='page']) .footer { opacity: 0; pointer-events: none; 
 .detail-gallery .gimg:not(.ld)::before { content: ''; position: absolute; inset: 0; background: var(--sk-grad); background-size: 200% 100%; animation: sk-shimmer-1 1.6s ease-in-out infinite; }
 .detail-gallery .gimg:not(.ld) img { position: absolute; inset: 0; height: 100%; opacity: 0; }
 .detail-gallery .gimg img { transition: opacity .35s ease; }
-@keyframes sk-shimmer { from { background-position: center, 100% 0; } to { background-position: center, -100% 0; } }
+@keyframes sk-shimmer { from { background-position: center var(--focus, center), 100% 0; } to { background-position: center var(--focus, center), -100% 0; } }
 @keyframes sk-shimmer-1 { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 @media (prefers-reduced-motion: reduce) { .card .card-img.has-img, .detail-img.has-img, .shot.has-img, .detail-gallery .gimg:not(.ld)::before { animation: none; } }
-@keyframes sk-shimmer-4 { from { background-position: center, center, center, 100% 0; } to { background-position: center, center, center, -100% 0; } }
 
 /* Posters: portraits in two columns all the way down, never cropped (the shared galleries' every-third-image-full-width rhythm is switched off here) */
 .poster-gallery { padding: 8px 0 clamp(48px, 7vw, 96px); max-width: none; align-items: start; }

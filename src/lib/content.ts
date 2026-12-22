@@ -204,7 +204,7 @@ function extrasHtml(p: Project) {
 const roleYear = (p: Project) => [p.role, p.year].filter(Boolean).join('\u00a0·\u00a0');
 /** Cards plus full-screen detail pages, shared by Projects and Crafts. */
 function workViews(items: Project[], noun: string, defaultMeta: string) {
-  const bg = (p: Project, i: number) => `--c:${safeColor(p.accent) || accents[i % accents.length]};${safeUrl(p.heroImage) ? `background-image:url('${encodeURI(safeUrl(p.heroImage))}'),var(--sk-grad);background-size:cover,200% 100%;background-position:center ${p.focus || 'center'},0 0` : ''}`;
+  const bg = (p: Project, i: number) => `--c:${safeColor(p.accent) || accents[i % accents.length]};${safeUrl(p.heroImage) ? `background-image:url('${encodeURI(safeUrl(p.heroImage))}'),var(--sk-grad);background-size:cover,200% 100%;${p.focus ? `--focus:${p.focus};` : ''}background-position:center var(--focus,center),0 0` : ''}`;
   const links = (p: Project) => [
     safeUrl(p.videoUrl) ? `<a href="${esc(safeUrl(p.videoUrl))}" target="_blank" rel="noopener">Watch</a>` : '',
     safeUrl(p.href) ? `<a href="${esc(safeUrl(p.href))}" target="_blank" rel="noopener">${esc(p.linkLabel || 'Visit')}</a>` : '',
