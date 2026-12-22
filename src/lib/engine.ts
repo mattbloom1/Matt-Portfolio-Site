@@ -36,7 +36,7 @@ function done() {
   const { id, slug } = parseRoute();
   if (id !== active) enterInstant(id, slug);
   else if (state === 'nav') layoutNav();
-  else if (state === 'page') layoutMini();
+  else if (state === 'page') { layoutMini(); syncDetail(slug); }
 }
 
 const byId = (id: SectionId) => SECTIONS.find((s) => s.id === id) as Section;
@@ -88,6 +88,7 @@ const ARRANGEMENTS = [ROW, WIDE, STACKED];
 if (window.innerWidth < 640) for (const id of Object.keys(tilt) as SectionId[]) tilt[id] = (Math.random() < 0.5 ? -1 : 1) * (2 + Math.random() * 3);
 
 function buildStamps() {
+  const small = !!parseRoute().id; // opened on a section page: the stamps are thumbnails there, so fetch thumbnails
   for (const s of SECTIONS) {
     const b = document.createElement('button');
     b.type = 'button';
@@ -95,7 +96,7 @@ function buildStamps() {
     b.dataset.id = s.id;
     b.setAttribute('aria-label', s.label);
     const art = stampImage(s.id);
-    b.innerHTML = `<img src="${art.src}" srcset="${art.srcSet}" sizes="${art.sizes}" alt="${s.alt}" width="${s.ratio >= 1 ? 1000 : 682}" height="${s.ratio >= 1 ? 682 : 1000}" draggable="false" /><span class="tag">${s.label}</span>`;
+    b.innerHTML = `<img src="${art.src}" srcset="${art.srcSet}" sizes="${small ? art.miniSizes : art.sizes}" alt="${s.alt}" width="${s.ratio >= 1 ? 1000 : 682}" height="${s.ratio >= 1 ? 682 : 1000}" draggable="false" /><span class="tag">${s.label}</span>`;
     b.addEventListener('click', () => { if (!justDragged) select(s.id); });
     b.addEventListener('pointermove', (e) => { if (!dragging) nudge(b, s.id, e.clientX, e.clientY); });
     enableDrag(b, s.id);
@@ -104,6 +105,13 @@ function buildStamps() {
     b.addEventListener('blur', () => unnudge(b, s.id));
     stampsEl.appendChild(b);
     stampEls.set(s.id, b);
+  }
+}
+/** Home shows the stamps big. The browser keeps the thumbnail on screen until the larger file is ready. */
+function sharpenStamps() {
+  for (const s of SECTIONS) {
+    const img = stampEls.get(s.id)?.querySelector('img'), { sizes } = stampImage(s.id);
+    if (img && img.sizes !== sizes) img.sizes = sizes;
   }
 }
 
@@ -243,6 +251,7 @@ function measureNav() {
   return nav;
 }
 function layoutNav() {
+  sharpenStamps();
   const { rects } = measureNav();
   for (const s of SECTIONS) {
     const el = stampEls.get(s.id)!, { left, top, w } = rects[s.id], o = offsetOf(s.id);
@@ -523,7 +532,7 @@ function fanIn() {
     if (reduce) { intro!.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0); return; }
     intro!.fromTo(el,
       { x: side * W * 0.9, y: gsap.utils.random(-120, 120), rotation: tilt[s.id] + side * gsap.utils.random(25, 60), opacity: 0 },
-      { x: offsetOf(s.id).x, y: offsetOf(s.id).y, rotation: tilt[s.id], opacity: 1, duration: T(1.4), ease: 'power3.out' }, i * 0.08);
+      { x: offsetOf(s.id).x, y: offsetOf(s.id).y, rotation: tilt[s.id], opacity: 1, duration: T(1.4), ease: 'power3.out', lazy: false /* start hidden now, not on the next tick: Safari could paint the landed stamps in between */ }, i * 0.08);
   });
 }
 
@@ -565,7 +574,7 @@ function enterInstant(id: SectionId | null, slug: string | null = null) {
     layoutMini();
     homeBtn.hidden = false;
     gsap.set(homeBtn, { opacity: 1 });
-    if (slug) syncDetail(slug);
+    if (slug) syncDetail(slug, true);
   } else {
     state = 'nav';
     active = null;
@@ -633,25 +642,28 @@ const hideDetail = () => {
   opener?.focus({ preventScroll: true });
   return true;
 };
-const showDetail = (d: HTMLElement) => {
+const showDetail = (d: HTMLElement, instant = false) => {
   // a transform on the page body would pin the fixed overlay to the body instead of the screen
   const body = contentEl.querySelector('.panel-body');
   if (body) { gsap.killTweensOf(body, 'y'); gsap.set(body, { clearProps: 'transform' }); }
+  // Screen-wall posters are held back until their page opens, so the Work list doesn't download them.
+  d.querySelectorAll<HTMLVideoElement>('video[data-poster]').forEach((v) => { v.poster = v.dataset.poster!; delete v.dataset.poster; });
   d.hidden = false;
   setModal(true);
   stage.dataset.detailOpen = '1';
   document.title = `${d.getAttribute('aria-label')} · ${sectionTitle()}`;
   d.scrollTop = 0;
-  gsap.fromTo(d, { opacity: 0 }, { opacity: 1, duration: T(0.35) });
+  if (instant) gsap.set(d, { opacity: 1 }); // opened by its own URL: no fade through the Work list
+  else gsap.fromTo(d, { opacity: 0 }, { opacity: 1, duration: T(0.35) });
   d.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
 };
 /** Make the open project match a URL slug (null = none). */
-function syncDetail(slug: string | null) {
+function syncDetail(slug: string | null, instant = false) {
   const cur = openDetail();
   const d = slug ? contentEl.querySelector<HTMLElement>(`#${CSS.escape('d-' + slug)}`) : null;
   if (d === cur) return;
   if (cur) hideDetail();
-  if (d) showDetail(d);
+  if (d) showDetail(d, instant);
 }
 // Each open project is its own history entry and its own URL (/projects/gearbook/), so back closes it and it can be shared.
 const closeDetail = () => {
@@ -660,10 +672,16 @@ const closeDetail = () => {
   else { hideDetail(); if (active) history.replaceState(null, '', routePath(active)); }
   return true;
 };
+/** Browser back and forward: the same moves as a click, so the page always matches the address bar. */
 const onPop = () => {
-  if (state !== 'page' || busy) return;
-  const r = parseRoute();
-  if (r.id === active) syncDetail(r.slug);
+  if (busy) return; // done() re-syncs when the transition ends
+  const { id, slug } = parseRoute();
+  if (id === active) { if (id) syncDetail(slug); return; }
+  if (slug) { enterInstant(id, slug); return; }
+  hideDetail();
+  if (!id) goHome();
+  else if (state === 'nav') navToPage(id);
+  else pageSwap(id);
 };
 let filterTl: gsap.core.Timeline | null = null;
 const onContentClick = (e: MouseEvent) => {
@@ -698,6 +716,8 @@ const onContentClick = (e: MouseEvent) => {
   }
   const card = t.closest<HTMLElement>('[data-detail]');
   if (card) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // cards are links: let the browser open a new tab or window
+    e.preventDefault();
     const d = contentEl.querySelector<HTMLElement>(`#${CSS.escape(card.dataset.detail!)}`);
     if (d) { history.pushState({ detail: d.id }, '', detailHash(d)); showDetail(d); }
     return;
@@ -723,6 +743,9 @@ window.addEventListener('resize', onResize);
 document.addEventListener('keydown', onKey);
 // Web fonts change the headline's and the page title's height, which both layouts measure: lay out again once they load.
 document.fonts?.ready.then(() => { if (!disposed) onResize(); });
+// Opened on a section page: once everything on it has loaded, fetch the full-size stamps so going home is sharp.
+const onLoaded = () => window.setTimeout(() => { if (!disposed) sharpenStamps(); }, 1500);
+if (document.readyState === 'complete') onLoaded(); else window.addEventListener('load', onLoaded, { once: true });
 
 {
   const route = parseRoute();
@@ -739,6 +762,7 @@ return () => {
   homeBtn.removeEventListener('click', onHome);
   window.removeEventListener('hashchange', onHash);
   window.removeEventListener('popstate', onPop);
+  window.removeEventListener('load', onLoaded);
   window.removeEventListener('resize', onResize);
   document.removeEventListener('keydown', onKey);
   contentEl.removeEventListener('click', onContentClick);
