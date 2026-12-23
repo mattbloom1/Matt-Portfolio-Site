@@ -47,6 +47,9 @@ const PHOTOS: [string, number][] = [
   ['/websites/reseller-ledger/phones.webp', 1600 / 713],
   ['/websites/essays-in-bloom/macbook-home.webp', 2400 / 1600],
   ['/websites/essays-in-bloom/phones.webp', 2400 / 1069],
+  ['/websites/eurovan/macbook-home.webp', 2400 / 1600],
+  ['/websites/eurovan/macbook-game.webp', 2400 / 1600],
+  ['/websites/eurovan/phones.webp', 2400 / 1069],
   ['/websites/liv-portfolio/macbook-1.webp', 1600 / 1067],
   ['/websites/liv-portfolio/phones-gray.webp', 1600 / 713],
 ];
