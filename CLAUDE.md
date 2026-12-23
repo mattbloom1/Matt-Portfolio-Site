@@ -1,7 +1,7 @@
 # Matt's portfolio: how to run, test and deploy
 
-Stamp-themed portfolio of Matthew Bloomfield. Next.js 14 static export (`out/`), GSAP, two Vercel serverless
-functions in `api/` (letter form and doodles, mailed through Resend). Content comes from Sanity at build time and
+Stamp-themed portfolio of Matthew Bloomfield. Next.js 14 static export (`out/`), GSAP, three Vercel serverless
+functions in `api/` (letter form, doodles and the "work with me" answers, mailed through Resend). Content comes from Sanity at build time and
 falls back to `src/lib/seed.ts`; the resume text is copied from a Google Doc on every build (`scripts/resume/sync.mjs`).
 
 ## Where it lives
@@ -39,6 +39,8 @@ npm run build      # static site in out/ (prebuild makes image variants and sync
 - Chromium and WebKit at 1440, 768, 390 and 375 wide, on `/`, `/work/`, `/posters/`, `/experience/`, `/photography/`,
   `/about/` and the first project page; every other sitemap route in Chromium at 1440 and 375.
 - Opens and closes the poster stacks on `/posters/` by tap and by keyboard, with a picture of each state (`...-posters-stacks-*.jpg`).
+- Walks every path of the "work with me" popup at 1440 and 375 with the mailer stood in for, so nothing is emailed (`...-wwm-*.jpg`; Chromium has a picture of every question),
+  and opens it at 375x667, 320x568, 900x760 and 1024x768.
 - Fails on: a page that isn't HTTP 200, a script error, a first layout that never finishes (`html[data-boot]` still set), stamps still moving 10s after the page opened,
   a broken same-site file (4xx/5xx), or a page that scrolls sideways.
 - Fails too if the page's scrolling panel (`.content`, or `.detail` on project pages; the window itself doesn't scroll) is wider than the screen.
@@ -76,5 +78,7 @@ To move Playwright to a new version, change both that image tag in `checks.yml` 
   on every build and keeps the committed copy if Google can't be reached.
 - Seeding the CMS: `npx tsx studio/seed/make-seed.ts`, then `cd studio && npx sanity dataset import seed/content.ndjson production`.
 - Posters: `SEED_POSTERS` in `src/lib/seed.ts`, files in `public/posters/`. Versions of one poster go in a set's `stacks`, shown as a pile that opens (`src/lib/posterStack.ts`).
+- "Work with me" popup: the paths, questions and answers are all in `src/lib/workWithMe.flow.json`, read by the popup (`src/lib/workWithMe.ts`) and by the mailer
+  (`api/work-with-me.js`), so a question is changed in that one file. Any element with `data-work-with-me` opens it.
 - Fonts: `src/app/fonts.ts`. Branding and positioning: `docs/brand-positioning.md`. `docs/wireframes-site-structure.md` is the first plan; the built site has moved on from it.
 - Share cards: `public/og/<slug>.jpg` (1200x630) per project, listed in `src/lib/og.ts`. A project not listed there uses the site's own card.

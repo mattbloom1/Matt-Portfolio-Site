@@ -9,6 +9,7 @@ import { initMotionWall } from '@/lib/motionWall';
 import { initNightMode } from '@/lib/nightmode';
 import { initPosterStacks } from '@/lib/posterStack';
 import { initThingsPop } from '@/lib/thingsPop';
+import { initWorkWithMe } from '@/lib/workWithMe';
 import type { SiteContent } from '@/lib/content';
 
 export default function Portfolio({ content }: { content: SiteContent }) {
@@ -29,6 +30,7 @@ export default function Portfolio({ content }: { content: SiteContent }) {
   useEffect(() => initNightMode(), []);
   useEffect(() => initPosterStacks(), []);
   useEffect(() => initThingsPop(), []);
+  useEffect(() => initWorkWithMe(), []);
 
   return (
     <>
@@ -80,6 +82,7 @@ export default function Portfolio({ content }: { content: SiteContent }) {
           </span>
         </div>
         <div className="foot-right">
+          <button type="button" className="wwm-open-btn" data-work-with-me="" aria-haspopup="dialog">Work <span>with me</span></button>
           <time id="clock" />
         </div>
       </footer>

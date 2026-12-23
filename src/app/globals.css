@@ -787,3 +787,112 @@ h1, .series { text-wrap: balance; }
   .kit-palette li { grid-column: span 2; padding: 10px; }
   .kit-palette li:nth-child(4):nth-last-child(2), .kit-palette li:nth-child(5):last-child { grid-column: span 3; }
 }
+
+/* ---------- Work with me (workWithMe.ts): the popup, and the buttons that open it ---------- */
+.wwm-open-btn { font: inherit; letter-spacing: inherit; text-transform: inherit; white-space: nowrap; color: var(--ink); background: none; border: 1px solid var(--ink); border-radius: 0; padding: 0 12px; min-height: 28px; cursor: pointer; transition: background-color .3s, color .3s; }
+.wwm-open-btn:hover { background: var(--ink); color: var(--paper); }
+/* Phones and touch screens: a tab on the left edge, level with the drawing tools on the right. */
+@media (max-width: 899px), (pointer: coarse) {
+  .footer .wwm-open-btn { position: fixed; left: 0; bottom: calc(var(--footer-h) + 12px); width: 78px; min-height: 54px; padding: 0 14px; border-left: 0; background: var(--paper); box-shadow: 2px 3px 0 rgba(20,20,20,.12); font-size: 13px; line-height: 1.3; white-space: normal; text-align: left; }
+  .footer .wwm-open-btn span { white-space: nowrap; }
+  .footer .wwm-open-btn:hover { background: var(--paper); color: var(--ink); }
+  .footer .wwm-open-btn:active { background: var(--ink); color: var(--paper); }
+}
+/* On the Work and About pages */
+.wwm-ask { max-width: 560px; margin-top: 44px; }
+.cards + .wwm-ask { margin: 72px auto 24px; text-align: center; }
+.wwm-ask p { margin: 6px 0 16px; text-wrap: balance; }
+.wwm-ask .wwm-open-btn, .wwm-next { font: 500 18px var(--mono); letter-spacing: .12em; text-transform: lowercase; min-height: 44px; padding: 0 22px; background: var(--ink); color: var(--paper); border: 0; cursor: pointer; }
+.wwm-ask .wwm-open-btn:hover { background: var(--ink); color: var(--paper); }
+.wwm-ask .wwm-open-btn:active, .wwm-next:active { transform: translateY(1px); }
+
+html.wwm-open, html.wwm-open body { overflow: clip; }
+.wwm { width: min(620px, calc(100vw - 32px)); height: min(660px, calc(100dvh - 32px)); max-width: none; max-height: none; margin: auto; padding: 0; border: 1px solid var(--ink); background: var(--paper); color: var(--ink); overflow: hidden; box-shadow: 5px 6px 0 rgba(0,0,0,.18); }
+.wwm[open] { animation: wwm-in .4s var(--ease-out); }
+.wwm::backdrop { background: rgba(14,14,14,.45); animation: wwm-dim .3s ease; }
+@keyframes wwm-in { from { opacity: 0; transform: translateY(16px); } }
+@keyframes wwm-dim { from { opacity: 0; } }
+.wwm-card { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.wwm-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 8px 18px 0; font: 500 16px var(--mono); letter-spacing: .12em; text-transform: lowercase; }
+.wwm-top button { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; background: none; border: 0; padding: 0 8px; min-height: 44px; cursor: pointer; justify-self: start; }
+.wwm-top .wwm-close { justify-self: end; }
+.wwm-body { overflow-y: auto; overscroll-behavior: contain; padding: 14px 26px 26px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 45%, transparent) transparent; }
+.wwm-body.turn > * { animation: wwm-turn .35s var(--ease-out) backwards; }
+.wwm-body[data-dir='-1'] { --from: -18px; }
+@keyframes wwm-turn { from { opacity: 0; transform: translateX(var(--from, 18px)); } }
+.wwm h2 { font: 400 30px/1.2 var(--serif); margin: 0; outline: none; box-shadow: none; text-wrap: balance; overflow-wrap: anywhere; }
+.wwm-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; min-height: 76px; margin-bottom: 14px; }
+.wwm-hint { margin: 6px 0 0; font-style: italic; }
+.wwm a { color: inherit; text-underline-offset: 3px; }
+
+/* A stamp: coloured paper with the holes cut out of its edge. --nx and --ny are how many holes run along each side. */
+.wwm-stamp { --c: var(--ochre); display: block; color: #141414; filter: drop-shadow(1px 2px 1px rgba(0,0,0,.24)) drop-shadow(0 5px 6px rgba(0,0,0,.16)); }
+.wwm-stamp[data-path='software'] { --c: var(--sky); }
+.wwm-stamp[data-path='automation'] { --c: var(--rose); }
+.wwm-stamp[data-path='ai'] { --c: var(--sage); }
+.wwm-perf { --nx: 20; --ny: 12; --r: 3.6px; position: relative; display: flex; flex-direction: column; align-items: flex-start; height: 100%; padding: 18px 20px; background: var(--c);
+  -webkit-mask: radial-gradient(circle, #0000 var(--r), #000 calc(var(--r) + .6px)) calc(50% / (var(--nx) - 1)) calc(50% / (var(--ny) - 1)) / calc(100% / var(--nx)) calc(100% / var(--ny)), linear-gradient(#000 0 0) center / calc(100% - 2 * var(--r) - 2px) calc(100% - 2 * var(--r) - 2px) no-repeat;
+  mask: radial-gradient(circle, #0000 var(--r), #000 calc(var(--r) + .6px)) calc(50% / (var(--nx) - 1)) calc(50% / (var(--ny) - 1)) / calc(100% / var(--nx)) calc(100% / var(--ny)), linear-gradient(#000 0 0) center / calc(100% - 2 * var(--r) - 2px) calc(100% - 2 * var(--r) - 2px) no-repeat; }
+.wwm-name { font: 600 27px/1.1 var(--mono); }
+.wwm-note { font: 400 16px/1.3 var(--body); margin-top: 6px; }
+.wwm-no { font: 600 32px/1 var(--mono); margin-top: auto; }
+.wwm-paths { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 22px 0 20px; }
+.wwm-path { height: 196px; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; transition: transform .4s var(--ease-out); rotate: var(--tilt, -1deg); }
+.wwm-path:nth-child(2) { --tilt: 1.2deg; } .wwm-path:nth-child(3) { --tilt: .8deg; } .wwm-path:nth-child(4) { --tilt: -.7deg; }
+.wwm-path:hover { transform: translateY(-4px) rotate(-1deg); }
+.wwm-path .wwm-stamp { height: 100%; }
+.wwm-aside { margin: 0; }
+.wwm-head .wwm-stamp { flex: none; width: 108px; height: 74px; rotate: 2deg; }
+.wwm-head .wwm-perf, .wwm-sent .wwm-perf { --nx: 14; --ny: 10; --r: 2.4px; padding: 9px 11px; }
+.wwm-head .wwm-name { font-size: 16px; } .wwm-head .wwm-no { font-size: 19px; }
+
+.wwm-rows { list-style: none; margin: 0 0 18px; padding: 0; border-top: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); }
+.wwm-rows li { border-bottom: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); }
+.wwm-row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 50px; padding: 8px 4px; font: 400 19px/1.3 var(--body); letter-spacing: 0; text-align: left; color: inherit; background: none; border: 0; cursor: pointer; position: relative; }
+.wwm-row:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.wwm-row input { position: absolute; opacity: 0; width: 100%; height: 100%; inset: 0; margin: 0; cursor: pointer; }
+.wwm-row:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 1px; }
+.wwm-tick { flex: none; width: 18px; height: 18px; border: 1px solid var(--ink); border-radius: 50%; display: grid; place-items: center; margin-bottom: 5px; }
+.wwm-box { border-radius: 0; }
+.wwm-tick::after { content: ''; width: 10px; height: 10px; border-radius: inherit; background: var(--ink); scale: 0; transition: scale .15s var(--ease-out); }
+.wwm-row[aria-pressed='true'] .wwm-tick::after, .wwm-row input:checked + .wwm-tick::after { scale: 1; }
+
+.wwm-field { display: block; margin: 0 0 18px; font: 500 16px var(--mono); letter-spacing: .1em; text-transform: lowercase; }
+.wwm-field input, .wwm-field textarea { display: block; width: 100%; margin-top: 2px; padding: 7px 2px; font: 400 18px/1.45 var(--body); letter-spacing: 0; color: var(--ink); background: transparent; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--ink) 65%, transparent); border-radius: 0; resize: vertical; }
+.wwm-field textarea { border: 1px solid color-mix(in srgb, var(--ink) 65%, transparent); padding: 8px; }
+.wwm-field input:focus, .wwm-field textarea:focus { outline: none; box-shadow: none; border-color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.wwm-field input:focus { border-bottom-width: 2px; padding-bottom: 6px; }
+.wwm-next[aria-disabled='true'] { opacity: .5; cursor: default; }
+.wwm-status { margin: 12px 0 0; font-style: italic; } .wwm-status:empty { display: none; }
+.wwm-check { margin: 0 0 18px; }
+.wwm-check summary { cursor: pointer; font: 500 16px/44px var(--mono); letter-spacing: .1em; text-transform: lowercase; }
+.wwm-check dl { margin: 0; } .wwm-check dl > div { padding: 10px 0; border-top: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); }
+.wwm-check dt { font-size: 16px; opacity: .8; } .wwm-check dd { margin: 0; overflow-wrap: anywhere; }
+.wwm-check button { font: italic 400 16px var(--body); color: inherit; background: none; border: 0; padding: 10px 6px; margin: -10px 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.wwm-done { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding-bottom: 44px; overflow-x: clip; }
+.wwm-done p { margin: 10px 0 24px; max-width: 40ch; overflow-wrap: anywhere; }
+.wwm-sent { position: relative; margin: 0 92px 34px 0; rotate: -3deg; }
+.wwm-sent .wwm-stamp { width: 178px; height: 122px; text-align: left; }
+.wwm-sent .wwm-perf { --nx: 18; --ny: 12; --r: 3px; padding: 14px 17px; } .wwm-sent .wwm-name { font-size: 22px; } .wwm-sent .wwm-no { font-size: 27px; }
+.wwm-postmark { position: absolute; left: 82px; top: -22px; width: 190px; color: #141414; opacity: .8; rotate: 9deg; animation: wwm-stamp .3s .25s cubic-bezier(.3, 0, .2, 1) backwards; }
+:root[data-theme='night'] .wwm-postmark { color: #ece9e2; mix-blend-mode: difference; }
+.wwm-pm-name { font: 600 10.5px var(--font-footer); letter-spacing: .1em; } .wwm-pm-day { font: 600 11px var(--font-footer); letter-spacing: .06em; }
+@keyframes wwm-stamp { from { opacity: 0; scale: 1.5; } }
+
+@media (max-width: 640px) {
+  .wwm { width: 100vw; height: 100dvh; border: 0; box-shadow: none; }
+  .wwm-top { padding: calc(6px + env(safe-area-inset-top, 0px)) 12px 0; }
+  .wwm-body { padding: 10px 20px calc(24px + env(safe-area-inset-bottom, 0px)); }
+  .wwm h2 { font-size: 26px; }
+  .wwm-paths { gap: 14px; } .wwm-path { height: 168px; }
+  .wwm-path .wwm-perf { --nx: 14; --ny: 14; --r: 3.2px; padding: 16px 15px; }
+  .wwm-path .wwm-name { font-size: 24px; }
+  .wwm-head { gap: 14px; } .wwm-head .wwm-stamp { width: 92px; height: 66px; } .wwm-head [data-path='automation'] .wwm-name { font-size: 14.5px; }
+  .wwm-row { font-size: 18px; }
+  .wwm-top, .wwm-field, .wwm-check summary { font-size: 14px; }
+  .wwm-field input, .wwm-field textarea { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wwm[open], .wwm::backdrop, .wwm-body.turn > *, .wwm-postmark { animation: none; }
+  .wwm-path, .wwm-tick::after { transition: none; } .wwm-path:hover { transform: none; }
+}
