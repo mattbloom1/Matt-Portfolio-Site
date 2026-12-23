@@ -40,6 +40,7 @@ npm run build      # static site in out/ (prebuild makes image variants and sync
   `/about/` and the first project page; every other sitemap route in Chromium at 1440 and 375.
 - Opens and closes the poster stacks on `/posters/` by tap and by keyboard, with a picture of each state (`...-posters-stacks-*.jpg`).
 - Walks every path of the "work with me" popup at 1440 and 375 with the mailer stood in for, so nothing is emailed (`...-wwm-*.jpg`; Chromium has a picture of every question),
+  with the text box under every "Something else" and a stand-in for the phone keyboard (`...-keyboard.jpg`: the page below the popup is where the keyboard would be),
   and opens it at 375x667, 320x568, 900x760 and 1024x768.
 - Fails on: a page that isn't HTTP 200, a script error, a first layout that never finishes (`html[data-boot]` still set), stamps still moving 10s after the page opened,
   a broken same-site file (4xx/5xx), or a page that scrolls sideways.
@@ -79,6 +80,9 @@ To move Playwright to a new version, change both that image tag in `checks.yml` 
 - Seeding the CMS: `npx tsx studio/seed/make-seed.ts`, then `cd studio && npx sanity dataset import seed/content.ndjson production`.
 - Posters: `SEED_POSTERS` in `src/lib/seed.ts`, files in `public/posters/`. Versions of one poster go in a set's `stacks`, shown as a pile that opens (`src/lib/posterStack.ts`).
 - "Work with me" popup: the paths, questions and answers are all in `src/lib/workWithMe.flow.json`, read by the popup (`src/lib/workWithMe.ts`) and by the mailer
-  (`api/work-with-me.js`), so a question is changed in that one file. Any element with `data-work-with-me` opens it.
+  (`api/work-with-me.js`), so a question is changed in that one file.
+  An answer with `say` opens a text box that has to be filled in; every "Something else" has one. Who it's for, when and budget are asked on every path and can't be skipped (Matt).
+  Bots are stopped by Vercel BotID Basic (free, invisible, no keys): the popup wraps its own request (`initBotId`) and the mailer checks it before anything counts or is sent.
+  The check only answers on Vercel, so prove a change to it on a preview or live, never locally. Any element with `data-work-with-me` opens it.
 - Fonts: `src/app/fonts.ts`. Branding and positioning: `docs/brand-positioning.md`. `docs/wireframes-site-structure.md` is the first plan; the built site has moved on from it.
 - Share cards: `public/og/<slug>.jpg` (1200x630) per project, listed in `src/lib/og.ts`. A project not listed there uses the site's own card.

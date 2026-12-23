@@ -1,3 +1,4 @@
+import { initBotId } from 'botid/client/core';
 import { SITE, X_ICON } from './content';
 import FLOW from './workWithMe.flow.json';
 
@@ -5,9 +6,19 @@ import FLOW from './workWithMe.flow.json';
  * "Work with me": a small popup for someone who wants a site, software, automation or AI setup. They pick a stamp, answer a few
  * questions one at a time (each answer picks the next one), leave a name and address, and the lot is emailed to Matt by
  * api/work-with-me.js. Every question and answer is in workWithMe.flow.json, which the mailer reads too.
+ * An answer with "say" (every "Something else") opens a text box under itself, and that box has to be filled in. A question has
+ * either one of those or a "text" line of its own, never both, so an answer only ever holds one piece of writing.
  * Any element with data-work-with-me opens it. Closing it keeps the answers for the rest of the visit.
  */
-interface Option { id: string; label: string; next?: string; alone?: boolean }
+// The hidden bot check on the mailer. It only wraps this one request, and loads nothing until someone presses Send.
+let guarded = false;
+const guard = () => {
+  if (guarded) return;
+  guarded = true;
+  initBotId({ protect: [{ path: '/api/work-with-me', method: 'POST', advancedOptions: { checkLevel: 'basic' } }] });
+};
+
+interface Option { id: string; label: string; next?: string; alone?: boolean; say?: string }
 interface Question { ask: string; next: string | null; pick: 'one' | 'many' | 'none'; text?: string; options?: Option[] }
 interface Path { id: string; no: string; name: string; note: string; needs: string; start: string }
 interface Answer { pick: string[]; text: string }
@@ -59,10 +70,16 @@ export function initWorkWithMe(): () => void {
     }
     return ids;
   };
+  /** Whether an answer that opens its own text box is picked. */
+  const elseOn = (id: string) => !!QUESTIONS[id].options?.some((o) => o.say && answers[id]?.pick.includes(o.id));
+  /** What they wrote, unless the box it was written in has been closed again. */
+  const words = (id: string) => (QUESTIONS[id].text || elseOn(id) ? answers[id]?.text.trim() || '' : '');
+  /** Questions that are nothing but a text box, and any "Something else", can't be left empty. */
+  const needsWords = (id: string) => QUESTIONS[id].pick === 'none' || elseOn(id);
   const said = (id: string) => {
-    const a = answers[id];
-    const picked = (QUESTIONS[id].options || []).filter((o) => a?.pick.includes(o.id)).map((o) => o.label);
-    return [...picked, a?.text.trim()].filter(Boolean).join(', ') || 'Skipped';
+    const w = words(id);
+    const picked = (QUESTIONS[id].options || []).filter((o) => answers[id]?.pick.includes(o.id)).map((o) => (o.say && w ? `${o.label}: ${w}` : o.label));
+    return [...picked, elseOn(id) ? '' : w].filter(Boolean).join(', ') || 'Skipped';
   };
   /** The same answers as an email from their own mail app, for when sending from here fails. */
   const mailto = () => {
@@ -73,20 +90,22 @@ export function initWorkWithMe(): () => void {
 
   /* ---------- the pages ---------- */
   const choose = () => `<h2 id="wwm-q" tabindex="-1">What do you need?</h2>
-    <div class="wwm-paths">${PATHS.map((p) => `<button type="button" class="wwm-path" data-go="${p.id}">${stamp(p, `<span class="wwm-note">${esc(p.note)}</span>`)}</button>`).join('')}</div>
-    <p class="wwm-aside">Something else? Write to me at <a href="mailto:${SITE.email}">${SITE.email}</a>.</p>`;
+    <div class="wwm-paths">${PATHS.map((p) => `<button type="button" class="wwm-path" data-go="${p.id}">${stamp(p, `<span class="wwm-note">${esc(p.note)}</span>`)}</button>`).join('')}</div>`;
   const head = (ask: string, hint = '') => `<div class="wwm-head"><div><h2 id="wwm-q" tabindex="-1" aria-describedby="wwm-count">${esc(ask)}</h2>${hint && `<p class="wwm-hint">${esc(hint)}</p>`}</div>${stamp(path as Path)}</div>`;
+  const field = (label: string, input: string) => `<label class="wwm-field">${esc(label)}${input}</label>`;
+  const line = (value: string) => `<input name="text" type="text" maxlength="300" autocomplete="off" enterkeyhint="next" value="${esc(value)}">`;
   const question = (id: string) => {
     const q = QUESTIONS[id], a = answerTo(id);
     const rows = (q.options || []).map((o) => {
       const on = a.pick.includes(o.id);
-      return q.pick === 'one'
-        ? `<li><button type="button" class="wwm-row" data-pick="${o.id}" aria-pressed="${on}"><span class="wwm-tick"></span>${esc(o.label)}</button></li>`
-        : `<li><label class="wwm-row"><input type="checkbox" value="${o.id}"${on ? ' checked' : ''}><span class="wwm-tick wwm-box"></span>${esc(o.label)}</label></li>`;
+      const row = q.pick === 'one'
+        ? `<button type="button" class="wwm-row" data-pick="${o.id}" aria-pressed="${on}"><span class="wwm-tick"></span>${esc(o.label)}</button>`
+        : `<label class="wwm-row"><input type="checkbox" value="${o.id}"${on ? ' checked' : ''}><span class="wwm-tick wwm-box"></span>${esc(o.label)}</label>`;
+      return `<li>${row}${o.say ? `<div class="wwm-say"${on ? '' : ' hidden'}>${field(o.say, line(a.text))}</div>` : ''}</li>`;
     }).join('');
     const list = rows ? `<ul class="wwm-rows" aria-labelledby="wwm-q">${rows}</ul>` : '';
-    const text = q.text ? `<label class="wwm-field">${esc(q.text)}<input name="text" type="text" maxlength="300" autocomplete="off" value="${esc(a.text)}"></label>` : '';
-    return `${head(q.ask, q.pick === 'many' ? 'Pick any that fit.' : '')}${list}${text}${q.pick === 'one' && !a.pick.length ? '' : '<button type="submit" class="wwm-next">Next</button>'}`;
+    const text = q.text ? field(q.text, q.pick === 'none' ? `<textarea name="text" rows="5" maxlength="1000">${esc(a.text)}</textarea>` : line(a.text)) : '';
+    return `${head(q.ask, q.pick === 'many' ? 'Pick any that fit.' : '')}${list}${text}<p class="wwm-status" role="alert"></p><button type="submit" class="wwm-next"${q.pick === 'one' && !a.pick.length ? ' hidden' : ''}>Next</button>`;
   };
   const last = () => `${head('Where should I write back?')}
     <label class="wwm-field">Your name<input name="name" type="text" maxlength="100" autocomplete="name" value="${esc(contact.name)}"></label>
@@ -114,10 +133,39 @@ export function initWorkWithMe(): () => void {
   function nextLabel() {
     const id = trail()[at - 1], btn = body.querySelector<HTMLButtonElement>('.wwm-next');
     if (!id || !btn || sent) return;
-    btn.textContent = answers[id].pick.length || answers[id].text.trim() ? 'Next' : 'Skip';
+    btn.textContent = answers[id].pick.length || words(id) || needsWords(id) ? 'Next' : 'Skip';
   }
   const go = (to: number) => { const dir = to > at ? 1 : -1; at = to; show(dir); };
   const back = () => { if (at && !sending) go(at - 1); };
+
+  /** Scrolls the popup, and only the popup, until the field being typed in is on screen, with the button under it if both fit. */
+  function reveal() {
+    const f = document.activeElement as HTMLElement | null;
+    if (!f || !body.contains(f) || !f.matches('input:not([type="checkbox"]), textarea')) return;
+    const { top, bottom } = body.getBoundingClientRect();
+    const under = body.querySelector('.wwm-next')?.getBoundingClientRect().bottom || 0;
+    if (under > bottom - 12) body.scrollTop += under - bottom + 12;
+    const over = (f.closest('li, label') || f).getBoundingClientRect().top;
+    if (over < top) body.scrollTop -= top - over;
+  }
+  /** A phone's keyboard covers the bottom of the page without resizing it, so the popup is fitted to the part still showing (not while zoomed in). */
+  const vv = window.visualViewport;
+  const fit = (e?: Event) => {
+    const on = vv && dlg.open && Math.abs(vv.scale - 1) < 0.02;
+    dlg.style.setProperty('--seen', on ? `${vv.height}px` : '100dvh');
+    dlg.style.setProperty('--seen-top', on ? `${vv.offsetTop}px` : '0px');
+    if (on && e?.type === 'resize') reveal();
+  };
+  /** Opens or closes the text box under a "Something else". */
+  function sayBox(id: string, focus: boolean) {
+    const box = body.querySelector<HTMLElement>('.wwm-say');
+    if (!box) return;
+    box.hidden = !elseOn(id);
+    say('');
+    if (box.hidden || !focus) return;
+    box.querySelector('input')?.focus({ preventScroll: true });
+    reveal();
+  }
 
   /* ---------- open and close ---------- */
   // The browser's Back button goes back a question, then closes the popup, instead of leaving the page. One history entry stands in for that.
@@ -125,10 +173,12 @@ export function initWorkWithMe(): () => void {
   const open = (from: HTMLElement) => {
     if (dlg.open) return;
     opener = from;
+    guard();
     dlg.showModal();
     document.documentElement.classList.add('wwm-open');
     mark();
     show(0);
+    fit();
   };
   const close = () => { if (dlg.open) dlg.close(); };
   const onClosed = () => {
@@ -144,8 +194,10 @@ export function initWorkWithMe(): () => void {
   };
 
   /* ---------- answering ---------- */
+  let byPointer = false; // a tapped "Something else" goes straight to its text box; ticked from the keyboard, the box is one Tab away
   const onClick = (e: MouseEvent) => {
     const t = e.target as HTMLElement;
+    byPointer = e.detail > 0;
     const el = t.closest<HTMLElement>('button');
     if (!el) return;
     if (el.classList.contains('wwm-close') || 'done' in el.dataset) { close(); return; }
@@ -158,8 +210,11 @@ export function initWorkWithMe(): () => void {
       path = PATHS.find((p) => p.id === el.dataset.go) as Path;
       go(1);
     } else if (el.dataset.pick) {
-      answerTo(trail()[at - 1]).pick = [el.dataset.pick];
+      const id = trail()[at - 1];
+      answerTo(id).pick = [el.dataset.pick];
       body.querySelectorAll('[data-pick]').forEach((b) => b.setAttribute('aria-pressed', String(b === el)));
+      sayBox(id, true);
+      if (elseOn(id)) { body.querySelector('.wwm-next')?.removeAttribute('hidden'); reveal(); return; } // they have something to write first
       timer = window.setTimeout(() => go(at + 1), 220); // long enough to see the tick land
     }
   };
@@ -178,7 +233,8 @@ export function initWorkWithMe(): () => void {
       // "None of that yet" clears the others, and the others clear it.
       if (t.checked) boxes.forEach((b) => { if (b !== t && (alone(t.value) || alone(b.value))) b.checked = false; });
       a.pick = boxes.filter((b) => b.checked).map((b) => b.value);
-    } else if (t.name === 'text') a.text = t.value;
+      sayBox(id, byPointer && !!QUESTIONS[id].options?.find((o) => o.id === t.value)?.say);
+    } else if (t.name === 'text') { a.text = t.value; if (t.hasAttribute('aria-invalid')) { t.removeAttribute('aria-invalid'); say(''); } }
     nextLabel();
   };
   const say = (t: string, withMail = false) => {
@@ -196,26 +252,40 @@ export function initWorkWithMe(): () => void {
       return;
     }
     const btn = body.querySelector('.wwm-next') as HTMLButtonElement;
-    const picked = Object.fromEntries(trail().map((id) => [id, answers[id] || { pick: [], text: '' }]));
+    const picked = Object.fromEntries(trail().map((id) => [id, { pick: answers[id]?.pick || [], text: words(id) }]));
     sending = true; say('');
     btn.setAttribute('aria-disabled', 'true'); btn.textContent = 'Sending…';
     let status = 0;
+    const slow = new AbortController(); // the bot check can hang, and "Sending…" must not
+    const timeout = window.setTimeout(() => slow.abort(), 25000);
     try {
-      const res = await fetch('/api/work-with-me', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
+      const post = fetch('/api/work-with-me', {
+        signal: slow.signal, method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ path: path?.id, answers: picked, ...contact, website: field('website').value }),
       });
+      const res = await Promise.race([post, new Promise<never>((_, no) => slow.signal.addEventListener('abort', no))]);
       status = res.status;
-    } catch { /* offline: status stays 0 */ }
+    } catch { /* offline, blocked or too slow: status stays 0 */ }
+    window.clearTimeout(timeout);
     sending = false;
     if (status === 200) { sent = true; if (dlg.open) show(1); return; }
     btn.removeAttribute('aria-disabled'); btn.textContent = 'Send';
-    say(status === 429 ? 'That is a lot of messages at once. Your answers are still here, so try again in a few minutes.' : 'That didn’t send. Your answers are still here, so you can try again.', true);
+    say(status === 429 ? 'That is a lot of messages at once. Your answers are still here, so try again in a few minutes.'
+      : status === 403 ? 'My spam filter stopped that by mistake, sorry. Your answers are still here.'
+      : 'That didn’t send. Your answers are still here, so you can try again.', true);
   }
   const onSubmit = (e: Event) => {
     e.preventDefault();
     if (sending || sent || !at || timer) return;
     if (at > trail().length) { void send(); return; }
+    const id = trail()[at - 1];
+    if (needsWords(id) && !words(id)) {
+      const f = body.querySelector<HTMLInputElement>('[name="text"]');
+      say('Please fill this in first.');
+      f?.setAttribute('aria-invalid', 'true');
+      f?.focus();
+      return;
+    }
     go(at + 1);
   };
   const onKey = (e: KeyboardEvent) => {
@@ -235,6 +305,8 @@ export function initWorkWithMe(): () => void {
   document.addEventListener('click', onOpen);
   document.addEventListener('keydown', onKey, true);
   window.addEventListener('popstate', onPop);
+  vv?.addEventListener('resize', fit);
+  vv?.addEventListener('scroll', fit);
   form.addEventListener('click', onClick);
   form.addEventListener('input', onInput);
   form.addEventListener('submit', onSubmit);
@@ -246,6 +318,8 @@ export function initWorkWithMe(): () => void {
     document.removeEventListener('click', onOpen);
     document.removeEventListener('keydown', onKey, true);
     window.removeEventListener('popstate', onPop);
+    vv?.removeEventListener('resize', fit);
+    vv?.removeEventListener('scroll', fit);
     window.clearTimeout(timer);
     dlg.remove();
     document.documentElement.classList.remove('wwm-open');

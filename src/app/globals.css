@@ -830,21 +830,26 @@ html.wwm-open, html.wwm-open body { overflow: clip; }
 .wwm-stamp[data-path='software'] { --c: var(--sky); }
 .wwm-stamp[data-path='automation'] { --c: var(--rose); }
 .wwm-stamp[data-path='ai'] { --c: var(--sage); }
+.wwm-stamp[data-path='other'] { --c: #c99d7c; }
 .wwm-perf { --nx: 20; --ny: 12; --r: 3.6px; position: relative; display: flex; flex-direction: column; align-items: flex-start; height: 100%; padding: 18px 20px; background: var(--c);
   -webkit-mask: radial-gradient(circle, #0000 var(--r), #000 calc(var(--r) + .6px)) calc(50% / (var(--nx) - 1)) calc(50% / (var(--ny) - 1)) / calc(100% / var(--nx)) calc(100% / var(--ny)), linear-gradient(#000 0 0) center / calc(100% - 2 * var(--r) - 2px) calc(100% - 2 * var(--r) - 2px) no-repeat;
   mask: radial-gradient(circle, #0000 var(--r), #000 calc(var(--r) + .6px)) calc(50% / (var(--nx) - 1)) calc(50% / (var(--ny) - 1)) / calc(100% / var(--nx)) calc(100% / var(--ny)), linear-gradient(#000 0 0) center / calc(100% - 2 * var(--r) - 2px) calc(100% - 2 * var(--r) - 2px) no-repeat; }
 .wwm-name { font: 600 27px/1.1 var(--mono); }
 .wwm-note { font: 400 16px/1.3 var(--body); margin-top: 6px; }
 .wwm-no { font: 600 32px/1 var(--mono); margin-top: auto; }
-.wwm-paths { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 22px 0 20px; }
-.wwm-path { height: 196px; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; transition: transform .4s var(--ease-out); rotate: var(--tilt, -1deg); }
+.wwm-paths { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 22px 0 0; }
+.wwm-path { height: 184px; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; transition: transform .4s var(--ease-out); rotate: var(--tilt, -1deg); }
 .wwm-path:nth-child(2) { --tilt: 1.2deg; } .wwm-path:nth-child(3) { --tilt: .8deg; } .wwm-path:nth-child(4) { --tilt: -.7deg; }
 .wwm-path:hover { transform: translateY(-4px) rotate(-1deg); }
 .wwm-path .wwm-stamp { height: 100%; }
-.wwm-aside { margin: 0; }
+/* The fifth is a strip along the bottom, with its number at the right. */
+.wwm-path[data-go='other'] { --tilt: -.3deg; grid-column: 1 / -1; height: 88px; }
+.wwm-path[data-go='other'] .wwm-perf { --nx: 40; --ny: 6; display: grid; grid-template-columns: 1fr auto; align-content: center; padding-block: 0; }
+.wwm-path[data-go='other'] .wwm-note { grid-row: 2; margin-top: 3px; } .wwm-path[data-go='other'] .wwm-no { grid-area: 1 / 2 / span 2; margin: 0; align-self: center; }
 .wwm-head .wwm-stamp { flex: none; width: 108px; height: 74px; rotate: 2deg; }
 .wwm-head .wwm-perf, .wwm-sent .wwm-perf { --nx: 14; --ny: 10; --r: 2.4px; padding: 9px 11px; }
 .wwm-head .wwm-name { font-size: 16px; } .wwm-head .wwm-no { font-size: 19px; }
+.wwm-head [data-path='other'] .wwm-name { font-size: 15px; line-height: 1; }
 
 .wwm-rows { list-style: none; margin: 0 0 18px; padding: 0; border-top: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); }
 .wwm-rows li { border-bottom: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); }
@@ -862,8 +867,10 @@ html.wwm-open, html.wwm-open body { overflow: clip; }
 .wwm-field textarea { border: 1px solid color-mix(in srgb, var(--ink) 65%, transparent); padding: 8px; }
 .wwm-field input:focus, .wwm-field textarea:focus { outline: none; box-shadow: none; border-color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); }
 .wwm-field input:focus { border-bottom-width: 2px; padding-bottom: 6px; }
+/* The text box under a "Something else", in line with the words above it. */
+.wwm-say { padding: 0 4px 0 36px; }
 .wwm-next[aria-disabled='true'] { opacity: .5; cursor: default; }
-.wwm-status { margin: 12px 0 0; font-style: italic; } .wwm-status:empty { display: none; }
+.wwm-status { margin: 12px 0 0; font-style: italic; } .wwm-status:empty { display: none; } .wwm-status:has(+ .wwm-next) { margin: 0 0 14px; }
 .wwm-check { margin: 0 0 18px; }
 .wwm-check summary { cursor: pointer; font: 500 16px/44px var(--mono); letter-spacing: .1em; text-transform: lowercase; }
 .wwm-check dl { margin: 0; } .wwm-check dl > div { padding: 10px 0; border-top: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); }
@@ -880,14 +887,17 @@ html.wwm-open, html.wwm-open body { overflow: clip; }
 @keyframes wwm-stamp { from { opacity: 0; scale: 1.5; } }
 
 @media (max-width: 640px) {
-  .wwm { width: 100vw; height: 100dvh; border: 0; box-shadow: none; }
+  /* --seen and --seen-top: the part of the screen the keyboard leaves free (workWithMe.ts) */
+  .wwm { width: 100vw; height: min(100dvh, var(--seen, 100dvh)); margin: 0; top: var(--seen-top, 0px); bottom: auto; border: 0; box-shadow: none; }
   .wwm-top { padding: calc(6px + env(safe-area-inset-top, 0px)) 12px 0; }
   .wwm-body { padding: 10px 20px calc(24px + env(safe-area-inset-bottom, 0px)); }
   .wwm h2 { font-size: 26px; }
-  .wwm-paths { gap: 14px; } .wwm-path { height: 168px; }
+  .wwm-paths { gap: 14px; } .wwm-path { height: 168px; } .wwm-path[data-go='other'] { height: 80px; }
   .wwm-path .wwm-perf { --nx: 14; --ny: 14; --r: 3.2px; padding: 16px 15px; }
+  .wwm-path[data-go='other'] .wwm-perf { --nx: 28; }
   .wwm-path .wwm-name { font-size: 24px; }
   .wwm-head { gap: 14px; } .wwm-head .wwm-stamp { width: 92px; height: 66px; } .wwm-head [data-path='automation'] .wwm-name { font-size: 14.5px; }
+  .wwm-head [data-path='other'] .wwm-name { font-size: 13px; } .wwm-head [data-path='other'] .wwm-no { font-size: 17px; }
   .wwm-row { font-size: 18px; }
   .wwm-top, .wwm-field, .wwm-check summary { font-size: 14px; }
   .wwm-field input, .wwm-field textarea { font-size: 16px; }

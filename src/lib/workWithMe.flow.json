@@ -3,7 +3,8 @@
     { "id": "site", "no": "01", "name": "A site", "note": "A new one, or a better one", "needs": "a site", "start": "site-kind" },
     { "id": "software", "no": "02", "name": "Software", "note": "Connect your tools, or build one", "needs": "software or integration help", "start": "soft-what" },
     { "id": "automation", "no": "03", "name": "Automation", "note": "Stop doing it by hand", "needs": "automation", "start": "auto-what" },
-    { "id": "ai", "no": "04", "name": "AI setup", "note": "Put it to use on your own work", "needs": "AI setup", "start": "ai-what" }
+    { "id": "ai", "no": "04", "name": "AI setup", "note": "Put it to use on your own work", "needs": "AI setup", "start": "ai-what" },
+    { "id": "other", "no": "05", "name": "Something else", "note": "Tell me in your own words", "needs": "help with something else", "start": "other-what" }
   ],
   "questions": {
     "site-kind": { "ask": "What kind of site?", "next": "site-now", "pick": "one", "options": [
@@ -45,12 +46,12 @@
       { "id": "books", "label": "Accounting" },
       { "id": "site", "label": "My website" }
     ] },
-    "soft-new": { "ask": "What should it do?", "next": "soft-who", "pick": "many", "text": "Say it your way", "options": [
+    "soft-new": { "ask": "What should it do?", "next": "soft-who", "pick": "many", "options": [
       { "id": "track", "label": "Keep track of something" },
       { "id": "orders", "label": "Take bookings or orders" },
       { "id": "sheet", "label": "Replace a spreadsheet" },
       { "id": "numbers", "label": "Put my numbers in one place" },
-      { "id": "else", "label": "Something else" }
+      { "id": "else", "label": "Something else", "say": "What should it do?" }
     ] },
     "soft-fix": { "ask": "What needs the work?", "next": "soft-who", "pick": "many", "text": "What should it do that it doesn’t?", "options": [
       { "id": "site", "label": "A website" },
@@ -63,11 +64,11 @@
       { "id": "team", "label": "My team" },
       { "id": "customers", "label": "My customers" }
     ] },
-    "auto-what": { "ask": "What do you want to stop doing by hand?", "next": "auto-other", "pick": "one", "options": [
+    "auto-what": { "ask": "What do you want to stop doing by hand?", "next": "auto-often", "pick": "one", "options": [
       { "id": "copying", "label": "Copying things between apps", "next": "auto-apps" },
       { "id": "messages", "label": "Sending the same messages", "next": "auto-messages" },
       { "id": "paper", "label": "Paperwork", "next": "auto-paper" },
-      { "id": "else", "label": "Something else" }
+      { "id": "else", "label": "Something else", "say": "What is it?" }
     ] },
     "auto-apps": { "ask": "What are you copying between?", "next": "auto-often", "pick": "many", "text": "Which apps are they?", "options": [
       { "id": "mail", "label": "Email" },
@@ -91,7 +92,6 @@
       { "id": "receipts", "label": "Receipts" },
       { "id": "reports", "label": "Reports" }
     ] },
-    "auto-other": { "ask": "What is it?", "next": "auto-often", "pick": "none", "text": "A sentence is plenty" },
     "auto-often": { "ask": "How often do you do it?", "next": "for", "pick": "one", "options": [
       { "id": "hourly", "label": "Many times a day" },
       { "id": "daily", "label": "About once a day" },
@@ -129,16 +129,17 @@
       { "id": "claude", "label": "Claude" },
       { "id": "gemini", "label": "Gemini" },
       { "id": "copilot", "label": "Copilot" },
-      { "id": "else", "label": "Something else" },
+      { "id": "else", "label": "Something else", "say": "Which one?" },
       { "id": "none", "label": "Not yet", "alone": true }
     ] },
+    "other-what": { "ask": "What can I help with?", "next": "for", "pick": "none", "text": "A few sentences are plenty" },
     "for": { "ask": "Who is it for?", "next": "when", "pick": "one", "options": [
       { "id": "me", "label": "Just me" },
       { "id": "business", "label": "My own business" },
       { "id": "company", "label": "The company I work for" },
       { "id": "nonprofit", "label": "A nonprofit" },
       { "id": "school", "label": "A school or public office" },
-      { "id": "else", "label": "Something else" }
+      { "id": "else", "label": "Something else", "say": "Who is it?" }
     ] },
     "when": { "ask": "When do you need it?", "next": "budget", "pick": "one", "options": [
       { "id": "asap", "label": "As soon as possible" },
