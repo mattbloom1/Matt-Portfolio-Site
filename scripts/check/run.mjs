@@ -155,8 +155,8 @@ async function inspect(page, errors, where, base_, viewH) {
   const sideways = await sidewaysBy(page);
   if (sideways > 1) fail(where, `page scrolls sideways by ${sideways}px`);
   for (const e of errors) fail(where, `script error: ${e}`);
-  // One shot per screenful (overlapping by 10%), at most 8, so long pages are seen top to bottom.
-  const parts = Math.min(8, Math.max(1, Math.ceil((scrollH - clientH) / (clientH * 0.9)) + 1));
+  // One shot per screenful (overlapping by 10%), at most 16, so long pages are seen top to bottom.
+  const parts = Math.min(16, Math.max(1, Math.ceil((scrollH - clientH) / (clientH * 0.9)) + 1));
   for (let i = 0; i < parts; i++) {
     await scrollTo(Math.round(i * clientH * 0.9));
     await page.waitForTimeout(i ? 500 : 0);
