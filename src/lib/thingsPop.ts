@@ -43,8 +43,8 @@ const PHOTOS: [string, number][] = [
   ['/websites/gvc-workspace/phones-gray.webp', 1600 / 712],
   ['/websites/pictorial-symbols/macbook-1.webp', 1600 / 1067],
   ['/websites/pictorial-symbols/phones-gray.webp', 1600 / 713],
-  ['/websites/reseller-ledger/macbook-1.webp', 1600 / 1067],
-  ['/websites/reseller-ledger/phones-gray.webp', 1600 / 713],
+  ['/websites/reseller-ledger/macbook-overview.webp', 1600 / 1067],
+  ['/websites/reseller-ledger/phones.webp', 1600 / 713],
   ['/websites/liv-portfolio/macbook-1.webp', 1600 / 1067],
   ['/websites/liv-portfolio/phones-gray.webp', 1600 / 713],
 ];
