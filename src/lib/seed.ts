@@ -477,7 +477,7 @@ export const SEED_PROJECTS: Project[] = [
           { src: asset('/projects/cms-control/kit/problem.webp'), alt: 'A message that says which line is empty before a save can go through' },
           { src: asset('/projects/cms-control/kit/history.webp'), alt: 'The history list, with a button to go back to any save' },
         ] },
-        { title: 'On a phone', note: 'The same editor at phone size. On the right, a client is tapping the line a note is about.', cols: 2, images: [
+        { title: 'On a phone', note: 'The same editor at phone size. To send me a note, a client taps the line it’s about.', cols: 2, images: [
           { src: asset('/projects/cms-control/kit/phone-edit.webp'), alt: 'The editor on a phone, with a card that can be edited in place' },
           { src: asset('/projects/cms-control/kit/phone-point.webp'), alt: 'Picking the spot a note is about, with the line outlined in orange' },
         ] },
