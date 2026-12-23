@@ -378,7 +378,7 @@ async function main() {
       await context.close();
     }
     // The popup's button next to the footer at in-between sizes, and the popup on a short phone.
-    for (const [w, h] of [[375, 667], [320, 568], [900, 760], [1024, 768]]) {
+    await Promise.all([[375, 667], [320, 568], [900, 760], [1024, 768]].map(async ([w, h]) => {
       const context = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 500, locale: 'en-US', timezoneId: 'America/Denver' });
       await context.addInitScript(() => { try { localStorage.setItem('theme.v1', 'day'); } catch {} });
       const where = `${name} ${w}x${h} work with me`;
@@ -389,9 +389,15 @@ async function main() {
         await page.waitForTimeout(900);
         const file = `${name}-${w}x${h}-wwm-${tag}.jpg`;
         await page.screenshot({ path: join(OUT, file), type: 'jpeg', quality: 80, timeout: 60000 }); shots.push(file);
+        if (act) continue;
+        const covers = await page.evaluate(() => {
+          const b = document.querySelector('.footer [data-work-with-me]').getBoundingClientRect();
+          return [...document.querySelectorAll('#stamps .stamp')].filter((s) => { const r = s.getBoundingClientRect(); return r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top; }).map((s) => s.textContent.trim().slice(0, 30));
+        });
+        if (covers.length) fail(where, `the button covers a stamp: ${covers.join(', ')}`);
       }
       await context.close();
-    }
+    }));
     // Every other page on the site, widest and narrowest, four at a time.
     if (name === 'chromium') {
       for (const w of [1440, 375]) {

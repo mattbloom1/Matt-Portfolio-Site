@@ -82,7 +82,7 @@ export default function Portfolio({ content }: { content: SiteContent }) {
           </span>
         </div>
         <div className="foot-right">
-          <button type="button" className="wwm-open-btn" data-work-with-me="" aria-haspopup="dialog">Work with me</button>
+          <button type="button" className="wwm-open-btn" data-work-with-me="" aria-haspopup="dialog">Work <span>with me</span></button>
           <time id="clock" />
         </div>
       </footer>
