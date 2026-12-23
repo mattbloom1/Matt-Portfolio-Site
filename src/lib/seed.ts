@@ -412,9 +412,9 @@ export const SEED_PROJECTS: Project[] = [
   }),
   p('Opus', 'Branding', { summary: 'In progress.', hidden: true }),
   p('Essays in Bloom', 'Branding', { slug: 'essays-in-bloom', alsoTags: ['Websites'],
-    role: 'Brand identity, website & content editor',
+    role: 'Brand identity & website',
     year: 2026,
-    summary: 'Essays in Bloom coaches high school students one on one through their college essays. I designed the identity, then designed and built the website. The mark is an open book that is also a lotus, with a pen nib for its center petal. I also built a content editor on top of it, so a client can change the words and photos without touching the design.',
+    summary: 'Essays in Bloom coaches high school students one on one through their college essays. I designed the identity, then designed and built the website. The mark is an open book that is also a lotus, with a pen nib for its center petal. The words and photos are edited in CMS-Control, my own content editor.',
     heroImage: asset('/websites/covers/essays-in-bloom.webp'),
     cover: asset('/websites/covers/essays-in-bloom.webp'),
     images: ['macbook-home', 'macbook-coaching', 'phones'].map((n) => asset(`/websites/essays-in-bloom/${n}.webp`)),
@@ -423,7 +423,7 @@ export const SEED_PROJECTS: Project[] = [
     kit: {
       credits: [
         { label: 'Client', value: 'Essays in Bloom' },
-        { label: 'Scope', value: 'Logo, brand book, business cards, letterhead, website design and development, content editor' },
+        { label: 'Scope', value: 'Logo, brand book, business cards, letterhead, website design and development' },
       ],
       brand: {
         logos: [
@@ -454,15 +454,35 @@ export const SEED_PROJECTS: Project[] = [
           { src: asset('/projects/essays-in-bloom/kit/brand-book-botanicals.webp'), alt: 'Brand book page: five engraved botanical drawings' },
           { src: asset('/projects/essays-in-bloom/kit/business-card.webp'), alt: 'Essays in Bloom business card front, the name over faint engraved flowers' },
         ] },
-        { title: 'The content editor', note: 'My own editor, first built around this site. Click a line to rewrite it, swap a photo, or add, move and hide sections, then preview it before it goes live. The brand stays locked, and every save is kept and can be brought back.', mix: true, images: [
-          { src: asset('/projects/essays-in-bloom/kit/editor-laptop.webp'), alt: 'The content editor on a laptop: fields for one card on the left, the live page on the right' },
-          { src: asset('/projects/essays-in-bloom/kit/editor-reorder.webp'), alt: 'Moving a section of the home page in the editor' },
-          { src: asset('/projects/essays-in-bloom/kit/editor-history.webp'), alt: 'The editor’s history, with a button to go back to any save' },
-        ] },
       ],
     },
     href: 'https://essays-in-bloom.mattbloom.workers.dev',
     linkLabel: 'Visit site',
+  }),
+  p('CMS-Control', 'Projects', {
+    slug: 'cms-control', tag: 'Apps', alsoTags: ['Websites'],
+    role: 'Product design & development',
+    year: 2026,
+    summary: 'My own content editor for the sites I build. A client changes the words, photos and order of a page in the page itself, and the type, colors and layout stay the way I designed them. Anything bigger comes to me as a note pinned to a spot on the page. Essays in Bloom is the first site on it.',
+    heroImage: asset('/projects/cms-control/cover.webp'),
+    cover: asset('/projects/cms-control/cover.webp'),
+    stack: { Framework: ['Astro', 'React', 'TypeScript'], Styling: ['Tailwind CSS v4'], Data: ['JSON files in GitHub'], Hosting: ['Cloudflare Workers', 'Cloudflare Access'] },
+    kit: {
+      sections: [
+        { title: 'The editor', note: 'Fields on the left, the real page on the right. Click a line on the page to rewrite it there.', cols: 1, images: [
+          { src: asset('/projects/cms-control/kit/laptop.webp'), alt: 'CMS-Control on a laptop: fields for one card on the left, the live page on the right' },
+        ] },
+        { title: 'Moving and saving', note: 'Sections drag into a new order. A save waits if something is missing and says where. Every save is kept, and any of them can be brought back.', mix: true, images: [
+          { src: asset('/projects/cms-control/kit/reorder.webp'), alt: 'Moving a section of the home page in the editor' },
+          { src: asset('/projects/cms-control/kit/problem.webp'), alt: 'A message that says which line is empty before a save can go through' },
+          { src: asset('/projects/cms-control/kit/history.webp'), alt: 'The history list, with a button to go back to any save' },
+        ] },
+        { title: 'On a phone', note: 'The same editor at phone size. To send me a note, a client taps the line it’s about.', cols: 2, images: [
+          { src: asset('/projects/cms-control/kit/phone-edit.webp'), alt: 'The editor on a phone, with a card that can be edited in place' },
+          { src: asset('/projects/cms-control/kit/phone-point.webp'), alt: 'Picking the spot a note is about, with the line outlined in orange' },
+        ] },
+      ],
+    },
   }),
   p('EuroVan', 'Projects', {
     slug: 'eurovan', tag: 'Apps', alsoTags: ['Websites'],
