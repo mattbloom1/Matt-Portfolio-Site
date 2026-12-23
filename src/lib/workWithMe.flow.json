@@ -1,0 +1,142 @@
+{
+  "paths": [
+    { "id": "site", "no": "01", "name": "A site", "note": "A new one, or a better one", "needs": "a site", "start": "site-kind" },
+    { "id": "software", "no": "02", "name": "Software", "note": "Connect your tools, or build one", "needs": "software or integration help", "start": "soft-what" },
+    { "id": "automation", "no": "03", "name": "Automation", "note": "Stop doing it by hand", "needs": "automation", "start": "auto-what" },
+    { "id": "ai", "no": "04", "name": "AI setup", "note": "Put it to use on your own work", "needs": "AI setup", "start": "ai-what" }
+  ],
+  "questions": {
+    "site-kind": { "ask": "What kind of site?", "next": "site-now", "pick": "one", "options": [
+      { "id": "pages", "label": "A few pages for my business" },
+      { "id": "store", "label": "A store" },
+      { "id": "portfolio", "label": "A portfolio" },
+      { "id": "login", "label": "Something people sign in to" },
+      { "id": "unsure", "label": "Not sure yet" }
+    ] },
+    "site-now": { "ask": "Do you have a site now?", "next": "site-have", "pick": "one", "options": [
+      { "id": "first", "label": "No, this is the first one" },
+      { "id": "replace", "label": "Yes, and it needs replacing", "next": "site-wrong" },
+      { "id": "fix", "label": "Yes, it just needs some work", "next": "site-wrong" }
+    ] },
+    "site-have": { "ask": "What do you have so far?", "next": "when", "pick": "many", "options": [
+      { "id": "logo", "label": "A logo" },
+      { "id": "photos", "label": "Photos" },
+      { "id": "writing", "label": "The writing" },
+      { "id": "domain", "label": "A domain name" },
+      { "id": "nothing", "label": "None of that yet", "alone": true }
+    ] },
+    "site-wrong": { "ask": "What’s wrong with it?", "next": "when", "pick": "many", "text": "Its address, so I can take a look", "options": [
+      { "id": "old", "label": "It looks old" },
+      { "id": "update", "label": "It’s hard to update" },
+      { "id": "phone", "label": "It’s bad on phones" },
+      { "id": "find", "label": "People can’t find it" },
+      { "id": "broken", "label": "Something is broken" }
+    ] },
+    "soft-what": { "ask": "What do you need done?", "next": "soft-tools", "pick": "one", "options": [
+      { "id": "connect", "label": "Get tools I already use to talk to each other" },
+      { "id": "new", "label": "Build something new", "next": "soft-new" },
+      { "id": "fix", "label": "Fix or add to something I have", "next": "soft-fix" }
+    ] },
+    "soft-tools": { "ask": "What needs connecting?", "next": "soft-who", "pick": "many", "text": "Which apps are they?", "options": [
+      { "id": "mail", "label": "Email or calendar" },
+      { "id": "store", "label": "A store or payments" },
+      { "id": "customers", "label": "A customer list" },
+      { "id": "sheets", "label": "Spreadsheets" },
+      { "id": "books", "label": "Accounting" },
+      { "id": "site", "label": "My website" }
+    ] },
+    "soft-new": { "ask": "What should it do?", "next": "soft-who", "pick": "many", "text": "Say it your way", "options": [
+      { "id": "track", "label": "Keep track of something" },
+      { "id": "orders", "label": "Take bookings or orders" },
+      { "id": "sheet", "label": "Replace a spreadsheet" },
+      { "id": "numbers", "label": "Put my numbers in one place" },
+      { "id": "else", "label": "Something else" }
+    ] },
+    "soft-fix": { "ask": "What needs the work?", "next": "soft-who", "pick": "many", "text": "What should it do that it doesn’t?", "options": [
+      { "id": "site", "label": "A website" },
+      { "id": "app", "label": "An app" },
+      { "id": "data", "label": "A spreadsheet or database" },
+      { "id": "tool", "label": "A tool someone made for us" }
+    ] },
+    "soft-who": { "ask": "Who will use it?", "next": "when", "pick": "one", "options": [
+      { "id": "me", "label": "Just me" },
+      { "id": "team", "label": "My team" },
+      { "id": "customers", "label": "My customers" }
+    ] },
+    "auto-what": { "ask": "What do you want to stop doing by hand?", "next": "auto-other", "pick": "one", "options": [
+      { "id": "copying", "label": "Copying things between apps", "next": "auto-apps" },
+      { "id": "messages", "label": "Sending the same messages", "next": "auto-messages" },
+      { "id": "paper", "label": "Paperwork", "next": "auto-paper" },
+      { "id": "else", "label": "Something else" }
+    ] },
+    "auto-apps": { "ask": "What are you copying between?", "next": "auto-often", "pick": "many", "text": "Which apps are they?", "options": [
+      { "id": "mail", "label": "Email" },
+      { "id": "calendar", "label": "A calendar" },
+      { "id": "sheets", "label": "Spreadsheets" },
+      { "id": "store", "label": "A store" },
+      { "id": "customers", "label": "A customer list" },
+      { "id": "books", "label": "Accounting" }
+    ] },
+    "auto-messages": { "ask": "Which messages?", "next": "auto-often", "pick": "many", "options": [
+      { "id": "reminders", "label": "Reminders" },
+      { "id": "followups", "label": "Follow ups" },
+      { "id": "answers", "label": "Answers to the same questions" },
+      { "id": "updates", "label": "Updates to customers" },
+      { "id": "social", "label": "Social posts" }
+    ] },
+    "auto-paper": { "ask": "What kind of paperwork?", "next": "auto-often", "pick": "many", "options": [
+      { "id": "invoices", "label": "Invoices" },
+      { "id": "quotes", "label": "Quotes or contracts" },
+      { "id": "forms", "label": "Forms" },
+      { "id": "receipts", "label": "Receipts" },
+      { "id": "reports", "label": "Reports" }
+    ] },
+    "auto-other": { "ask": "What is it?", "next": "auto-often", "pick": "none", "text": "A sentence is plenty" },
+    "auto-often": { "ask": "How often do you do it?", "next": "when", "pick": "one", "options": [
+      { "id": "hourly", "label": "Many times a day" },
+      { "id": "daily", "label": "About once a day" },
+      { "id": "weekly", "label": "Every week" },
+      { "id": "sometimes", "label": "Now and then" }
+    ] },
+    "ai-what": { "ask": "What should it help with?", "next": "ai-office", "pick": "one", "options": [
+      { "id": "customers", "label": "Answering customers", "next": "ai-customers" },
+      { "id": "office", "label": "Everyday office work" },
+      { "id": "files", "label": "Finding things in my own files", "next": "ai-files" },
+      { "id": "unsure", "label": "Not sure yet" }
+    ] },
+    "ai-customers": { "ask": "Where do customers reach you?", "next": "ai-now", "pick": "many", "options": [
+      { "id": "site", "label": "My website" },
+      { "id": "mail", "label": "Email" },
+      { "id": "phone", "label": "Text or phone" },
+      { "id": "social", "label": "Social media" }
+    ] },
+    "ai-office": { "ask": "Where does your day go?", "next": "ai-now", "pick": "many", "options": [
+      { "id": "mail", "label": "Email" },
+      { "id": "writing", "label": "Writing" },
+      { "id": "meetings", "label": "Meetings and notes" },
+      { "id": "sheets", "label": "Spreadsheets" },
+      { "id": "scheduling", "label": "Scheduling" }
+    ] },
+    "ai-files": { "ask": "Where are the files?", "next": "ai-now", "pick": "many", "options": [
+      { "id": "google", "label": "Google Drive" },
+      { "id": "microsoft", "label": "Microsoft 365" },
+      { "id": "dropbox", "label": "Dropbox" },
+      { "id": "computer", "label": "On my computer" },
+      { "id": "paper", "label": "On paper" }
+    ] },
+    "ai-now": { "ask": "Do you use any AI now?", "next": "when", "pick": "many", "options": [
+      { "id": "chatgpt", "label": "ChatGPT" },
+      { "id": "claude", "label": "Claude" },
+      { "id": "gemini", "label": "Gemini" },
+      { "id": "copilot", "label": "Copilot" },
+      { "id": "else", "label": "Something else" },
+      { "id": "none", "label": "Not yet", "alone": true }
+    ] },
+    "when": { "ask": "When do you need it?", "next": null, "pick": "one", "options": [
+      { "id": "asap", "label": "As soon as possible" },
+      { "id": "months", "label": "In the next couple of months" },
+      { "id": "norush", "label": "No rush" },
+      { "id": "looking", "label": "Just looking into it" }
+    ] }
+  }
+}

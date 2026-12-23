@@ -16,6 +16,7 @@ import { join, extname, normalize } from 'node:path';
 import { chromium, webkit } from 'playwright';
 
 const ROOT = new URL('../../out/', import.meta.url).pathname;
+const FLOW = JSON.parse(await readFile(new URL('../../src/lib/workWithMe.flow.json', import.meta.url), 'utf8'));
 const OUT = process.env.CHECK_OUT || 'check-results';
 const WIDTHS = [1440, 768, 390, 375];
 const HEIGHT = { 1440: 900, 768: 1024, 390: 844, 375: 812 };
@@ -208,6 +209,146 @@ async function checkStacks(context, base, where, base_) {
   await page.close();
 }
 
+/** One walk through the "work with me" popup for every different run of questions, as [path, [[question id, option id], ...]]. */
+function walks() {
+  const all = new Map();
+  for (const path of FLOW.paths) {
+    const follow = (id, steps) => {
+      if (!id) { const key = steps.map(([q]) => q).join(); if (!all.has(key)) all.set(key, [path, steps]); return; }
+      const q = FLOW.questions[id];
+      if (q.pick === 'one') for (const o of q.options) follow(o.next || q.next, [...steps, [id, o.id]]);
+      else follow(q.next, [...steps, [id, q.options?.[0].id]]);
+    };
+    follow(path.start, []);
+  }
+  return [...all.values()];
+}
+
+/**
+ * "Work with me": every path from the stamps to "Sent", with the mailer stood in for (nothing is emailed). Checks what would be sent,
+ * that a failed send keeps the answers, going back, the keyboard, and that Escape and Back only ever close the popup.
+ */
+async function checkWorkWithMe(context, base, where, base_, everyShot) {
+  const { page, errors } = await visit(context, base, '/', where);
+  const posts = [];
+  let reply = 200;
+  await page.route('**/api/work-with-me', async (route) => { posts.push(route.request().postDataJSON()); await route.fulfill({ status: reply, contentType: 'application/json', body: '{}' }); });
+  const shoot = async (tag) => {
+    const file = `${base_}-${tag}.jpg`;
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: join(OUT, file), type: 'jpeg', quality: 80, timeout: 60000 });
+    shots.push(file);
+  };
+  const popup = page.locator('dialog.wwm'), open = page.locator('.footer [data-work-with-me]'), next = popup.locator('.wwm-next');
+  const asks = async (text) => {
+    await popup.locator('h2', { hasText: text }).waitFor({ timeout: 5000 });
+    const wide = await popup.locator('.wwm-body').evaluate((el) => el.scrollWidth - el.clientWidth);
+    if (wide > 1) fail(where, `"${text}" is ${wide}px too wide`);
+    if (!await popup.locator('h2').evaluate((el) => el === document.activeElement)) fail(where, `"${text}" did not take the focus`);
+  };
+  const answer = async ([id, option], typed) => {
+    const q = FLOW.questions[id];
+    if (q.pick === 'one') { await popup.locator(`[data-pick="${option}"]`).click(); return; }
+    if (option) await popup.locator('label.wwm-row').first().click();
+    if (q.text && typed) await popup.locator('[name="text"]').fill(typed);
+    await next.click();
+  };
+  const isOpen = () => popup.evaluate((d) => d.open);
+  const seen = new Set();
+  try {
+    await page.waitForTimeout(3500);
+    await shoot('home');
+    let first = true;
+    for (const [path, steps] of walks()) {
+      await open.click();
+      await asks('What do you need?');
+      if (first) await shoot('0-start');
+      await popup.locator(`[data-go="${path.id}"]`).click();
+      for (const [i, step] of steps.entries()) {
+        await asks(FLOW.questions[step[0]].ask);
+        const at = await popup.locator('.wwm-count').textContent();
+        if (at !== `${i + 1} of ${steps.length + 1}`) fail(where, `the count reads "${at}" on question ${i + 1} of ${path.id}`);
+        if (!seen.has(step[0])) { seen.add(step[0]); if (everyShot) await shoot(step[0]); }
+        await answer(step, 'Words & <b>more</b>');
+      }
+      await asks('Where should I write back?');
+      if (first) {
+        // Empty and wrong fields are caught, a failed send keeps everything, and an answer can be changed from here.
+        await next.click();
+        if (!/fill in your name/.test(await popup.locator('.wwm-status').textContent())) fail(where, 'an empty name was not caught');
+        await popup.locator('[name="name"]').fill('Sam Test'); await popup.locator('[name="email"]').fill('sam@');
+        await next.click();
+        if (!/does not look right/.test(await popup.locator('.wwm-status').textContent())) fail(where, 'a bad email address was not caught');
+        if (posts.length) fail(where, 'it sent with a field missing');
+        await popup.locator('[name="email"]').fill('sam@example.com'); await popup.locator('[name="note"]').fill('Call it <i>Bloom</i>');
+        await popup.locator('summary').click(); await shoot('contact');
+        await popup.locator('[data-to="1"]').click(); await asks(FLOW.questions[steps[0][0]].ask);
+        if (!await popup.locator(`[data-pick="${steps[0][1]}"][aria-pressed="true"]`).count()) fail(where, 'the first answer was forgotten');
+        await shoot('changed');
+        for (let i = 0; i < steps.length; i++) await next.click();
+        await asks('Where should I write back?');
+        reply = 502; await next.click();
+        await popup.locator('.wwm-status a[href^="mailto:"]').waitFor({ timeout: 5000 });
+        if (await popup.locator('[name="note"]').inputValue() !== 'Call it <i>Bloom</i>') fail(where, 'a failed send lost the note');
+        await popup.locator('.wwm-status').scrollIntoViewIfNeeded(); await shoot('failed');
+        const mail = decodeURIComponent(await popup.locator('.wwm-status a').getAttribute('href'));
+        if (!steps.every(([id]) => mail.includes(FLOW.questions[id].ask))) fail(where, 'the email link is missing answers');
+        reply = 200; posts.length = 0;
+      } else { await popup.locator('[name="name"]').fill('Sam Test'); await popup.locator('[name="email"]').fill('sam@example.com'); }
+      await next.click();
+      await asks('Sent. Thanks, Sam.');
+      const post = posts.pop();
+      const got = Object.entries(post.answers).map(([id, a]) => `${id}:${a.pick}`).join(' '), want = steps.map(([id, o]) => `${id}:${o || ''}`).join(' ');
+      if (post.path !== path.id || got !== want || post.email !== 'sam@example.com' || posts.length) fail(where, `sent ${post.path} ${got}, expected ${path.id} ${want}`);
+      if (first) await shoot('sent');
+      await popup.locator('[data-done]').click();
+      await page.waitForTimeout(250);
+      if (await isOpen()) fail(where, 'it did not close at the end');
+      first = false;
+    }
+    if (seen.size !== Object.keys(FLOW.questions).length) fail(where, `only ${seen.size} of ${Object.keys(FLOW.questions).length} questions were reached`);
+
+    // By keyboard, on the About page: Escape closes the popup and nothing else, the answers are kept, and focus goes back to the button.
+    await page.goto(`${base}/about/`); await page.waitForTimeout(3500);
+    const ask = page.locator('.wwm-ask [data-work-with-me]');
+    await ask.scrollIntoViewIfNeeded(); await shoot('about');
+    await ask.focus(); await page.keyboard.press('Enter');
+    await asks('What do you need?');
+    await popup.locator('[data-go="ai"]').focus(); await page.keyboard.press('Enter');
+    await asks(FLOW.questions['ai-what'].ask);
+    await popup.locator('[data-pick="files"]').focus(); await page.keyboard.press('Space');
+    await asks(FLOW.questions['ai-files'].ask);
+    await popup.locator('input[value="paper"]').focus(); await page.keyboard.press('Space');
+    await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+    if (await isOpen()) fail(where, 'Escape did not close it');
+    if (new URL(page.url()).pathname !== '/about/' || await page.evaluate(onScreen) === 'home') fail(where, 'Escape left the page behind the popup');
+    if (!await ask.evaluate((el) => el === document.activeElement)) fail(where, 'focus did not go back to the button');
+    await ask.press('Enter'); await asks(FLOW.questions['ai-files'].ask);
+    if (!await popup.locator('input[value="paper"]').isChecked()) fail(where, 'closing it lost the answers');
+    // The browser's Back: a question back, then the stamps, then closed, still on About.
+    await page.goBack(); await asks(FLOW.questions['ai-what'].ask);
+    await page.goBack(); await asks('What do you need?');
+    await page.goBack(); await page.waitForTimeout(900);
+    if (await isOpen() || new URL(page.url()).pathname !== '/about/') fail(where, `Back ended on ${page.url()}, popup ${await isOpen() ? 'open' : 'closed'}`);
+    // "None of these" clears the others.
+    await ask.press('Enter'); await popup.locator('[data-go="site"]').click(); await popup.locator('[data-pick="pages"]').click(); await popup.locator('[data-pick="first"]').click();
+    await asks(FLOW.questions['site-have'].ask);
+    await popup.locator('label.wwm-row').first().click(); await popup.locator('label.wwm-row').last().click();
+    const on = await popup.locator('input:checked').evaluateAll((els) => els.map((e) => e.value).join());
+    if (on !== 'nothing') fail(where, `"None of that yet" left ${on} ticked`);
+    await popup.locator('.wwm-back').click(); await asks(FLOW.questions['site-now'].ask);
+    await popup.locator('.wwm-close').click();
+    // Night colours, and the end of the Work list.
+    await page.evaluate(() => { document.documentElement.dataset.theme = 'night'; });
+    await ask.press('Enter'); await shoot('night'); await popup.locator('.wwm-back').click(); await popup.locator('.wwm-back').click(); await shoot('night-start');
+    await page.keyboard.press('Escape');
+    await page.goto(`${base}/work/`); await page.waitForTimeout(3500);
+    await ask.scrollIntoViewIfNeeded(); await shoot('work');
+  } catch (e) { fail(where, `popup check stopped (${e.message.split('\n')[0]})`); await shoot('stopped').catch(() => {}); }
+  for (const e of errors) fail(where, `script error: ${e}`);
+  await page.close();
+}
+
 async function main() {
   const server = await serve();
   const base = `http://127.0.0.1:${server.address().port}`;
@@ -233,6 +374,22 @@ async function main() {
       }
       if (w === 1440 || w === 390) { console.log(`${name} ${w} back and forward`); await checkHistory(context, base, `${name} ${w} back and forward`); }
       console.log(`${name} ${w} poster stacks`); await checkStacks(context, base, `${name} ${w} poster stacks`, `${name}-${w}-posters`);
+      if (w === 1440 || w === 375) { console.log(`${name} ${w} work with me`); await checkWorkWithMe(context, base, `${name} ${w} work with me`, `${name}-${w}-wwm`, name === 'chromium'); }
+      await context.close();
+    }
+    // The popup's button next to the footer at in-between sizes, and the popup on a short phone.
+    for (const [w, h] of [[375, 667], [320, 568], [900, 760], [1024, 768]]) {
+      const context = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 500, locale: 'en-US', timezoneId: 'America/Denver' });
+      await context.addInitScript(() => { try { localStorage.setItem('theme.v1', 'day'); } catch {} });
+      const where = `${name} ${w}x${h} work with me`;
+      const { page } = await visit(context, base, '/', where);
+      await page.waitForTimeout(4000);
+      for (const [tag, act] of [['home', null], ['start', '.footer [data-work-with-me]'], ['question', '[data-go="software"]'], ['many', '[data-pick="connect"]']]) {
+        if (act) await page.locator(act).click({ timeout: 5000 }).catch((e) => fail(where, `could not press ${act} (${e.message.split('\n')[0]})`));
+        await page.waitForTimeout(900);
+        const file = `${name}-${w}x${h}-wwm-${tag}.jpg`;
+        await page.screenshot({ path: join(OUT, file), type: 'jpeg', quality: 80, timeout: 60000 }); shots.push(file);
+      }
       await context.close();
     }
     // Every other page on the site, widest and narrowest, four at a time.
