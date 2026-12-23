@@ -273,7 +273,7 @@ function workHtml(c: SiteContent) {
   const { card, detail } = workViews(items, 'project', 'Project');
   const tags = TAG_ORDER.filter((t) => items.some((p) => allTags(p).includes(t))).concat([...new Set(items.flatMap(allTags))].filter((t) => !TAG_ORDER.includes(t)));
   const chips = tags.length > 1 ? `<div class="filters" role="group" aria-label="Filter work by topic">${['All', ...tags].map((t, i) => `<button type="button" class="filter" data-filter="${i ? esc(t) : ''}" aria-pressed="${i ? 'false' : 'true'}">${esc(t)}</button>`).join('')}</div>` : '';
-  return `${chips}<section><div class="cards">${items.map(card).join('')}</div>${askHtml('Need a site, software, an automation or AI set up? Pick one and answer a few short questions.')}</section>${items.map(detail).join('')}`;
+  return `${chips}<section><div class="cards">${items.map(card).join('')}</div>${askHtml('Need a site, software, an automation or AI\u00a0set\u00a0up? Pick one and answer a few short questions.')}</section>${items.map(detail).join('')}`;
 }
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 /** "August 2025" -> a sortable number; missing or unreadable dates give -1. */
@@ -336,7 +336,7 @@ function aboutHtml() {
   return `<div class="about-top"><img class="portrait" src="${esc(PROFILE_PHOTO.src)}" srcset="${esc(PORTRAIT_SRCSET)}" sizes="${PORTRAIT_SIZES}" alt="${esc(PROFILE_PHOTO.alt)}" width="1600" height="1061" fetchpriority="high" decoding="async" /><div><p class="lead">${esc(SITE.role)}.</p>
     ${paras(BIO_SHORT)}</div></div>
     <p class="fun">${esc(FUN_NOTE)}</p>
-    ${askHtml('Need a site, software, an automation or AI set up? Pick one and answer a few short questions.')}
+    ${askHtml('Need a site, software, an automation or AI\u00a0set\u00a0up? Pick one and answer a few short questions.')}
     <section class="contact"><p class="meta letter-label">Write me a letter</p>
     <div class="letter"><form class="letter-form" novalidate><div class="sheet">
       <label>Your name<input name="name" type="text" required maxlength="100" autocomplete="name"></label>

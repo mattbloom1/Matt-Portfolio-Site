@@ -342,7 +342,10 @@ async function checkWorkWithMe(context, base, where, base_, everyShot) {
     await page.evaluate(() => { document.documentElement.dataset.theme = 'night'; });
     await ask.press('Enter'); await shoot('night'); await popup.locator('.wwm-back').click(); await popup.locator('.wwm-back').click(); await shoot('night-start');
     await page.keyboard.press('Escape');
+    // Closing steps the browser back over the popup's own entry. Let that finish, or it undoes the page change below.
+    await page.waitForFunction(() => !document.querySelector('dialog.wwm').open && !history.state?.workWithMe, null, { timeout: 5000 });
     await page.goto(`${base}/work/`); await page.waitForTimeout(3500);
+    if (new URL(page.url()).pathname !== '/work/') fail(where, `opened /work/ but ended on ${page.url()}`);
     await ask.scrollIntoViewIfNeeded(); await shoot('work');
   } catch (e) { fail(where, `popup check stopped (${e.message.split('\n')[0]})`); await shoot('stopped').catch(() => {}); }
   for (const e of errors) fail(where, `script error: ${e}`);
