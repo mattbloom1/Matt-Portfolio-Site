@@ -534,7 +534,7 @@ export const SEED_PHOTOGRAPHY: PhotoSeries[] = ROLLS.filter((r) => (manifest[r.s
   frames: manifest[r.slug].map((f, i) => ({ image: asset(`/photography/${r.slug}/${String(i + 1).padStart(2, '0')}.webp`), alt: `${r.month} ${r.year} film roll, frame ${i + 1}`, w: f.w, h: f.h })),
 }));
 
-/** Posters get their own stamp and page: personal pieces first, then the GearBook set. */
+/** Posters get their own stamp and page: personal pieces first, then the GearBook set, then Ignite. */
 const poster = (title: string, file: string, w: number, h: number) => ({ title, src: asset(`/posters/${file}.webp`), alt: `${title} poster`, w, h });
 export const SEED_POSTERS: PosterSet[] = [
   { title: 'Personal', items: [
@@ -547,4 +547,13 @@ export const SEED_POSTERS: PosterSet[] = [
     ['Sign-up Deal', 'posters-signupdeal'], ['Skier Bookmark', 'skier-bookmark'], ['Skiers Walking', 'skiers-walking'], ['Luke', 'luke'],
     ['Evan Text', 'evan-text'], ['Item Grid', 'item-grid'], ['Bookmark Cutout', 'bookmark-cutout'],
   ].map(([t, f]) => poster(`GearBook ${t}`, `gearbook/${f}`, 1167, 1500)) },
+  // The gala pair is Matt's own direction, which the client didn't pick; the approved art stays off the site at his word.
+  { title: 'Ignite Adaptive Sports', note: 'Pro bono. The gala posters are my own direction, not the approved design.', items: [], stacks: [
+    { title: 'True Colors Gala', items: [
+      poster('True Colors Gala, snowflakes', 'ignite/gala-snowflakes', 1500, 2000),
+      poster('True Colors Gala, circles', 'ignite/gala-circles', 1500, 2000),
+    ] },
+    { title: 'Ignite the Greens', items: ['aerial', 'clover', 'photo strip', 'golf ball'].map((v, i) =>
+      poster(`Ignite the Greens save the date, ${v}`, `ignite/golf-${i + 1}`, 1400, 1800)) },
+  ] },
 ];

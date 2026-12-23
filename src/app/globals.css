@@ -338,6 +338,27 @@ body:has(#stage[data-state='page']) .footer { opacity: 0; pointer-events: none; 
   .poster-gallery .gimg:not(:nth-child(3n)):not(:last-child:nth-child(3n + 1)) { aspect-ratio: var(--ar, auto); overflow: visible; }
   .poster-gallery .gimg:not(:nth-child(3n)):not(:last-child:nth-child(3n + 1)) img { height: auto; object-fit: fill; transform: none; }
 }
+/* Poster versions: a pile in one grid place; .open lets its posters join the grid (src/lib/posterStack.ts) */
+.roll-note { margin: 0 0 14px; max-width: 60ch; }
+.pstack { position: relative; min-width: 0; }
+.pstack.open { display: contents; }
+.pstack-top { position: relative; z-index: 1; min-width: 0; }
+.poster-gallery .pstack .gimg { transition: transform .35s var(--ease-out); }
+.poster-gallery .pstack:not(.open) > .gimg { position: absolute; top: 0; left: 0; width: 100%; }
+.poster-gallery .pstack:not(.open) .gimg { transform: rotate(var(--turn, 0deg)) scale(.94); box-shadow: 0 1px 8px rgba(0, 0, 0, .28); }
+.pstack > .gimg:nth-child(2) { --turn: 3.4deg; }
+.pstack > .gimg:nth-child(3) { --turn: -3deg; }
+.pstack > .gimg:nth-child(4) { --turn: 1.6deg; }
+@media (hover: hover) {
+  .pstack:not(.open):hover > .gimg:nth-child(2) { --turn: 5.4deg; }
+  .pstack:not(.open):hover > .gimg:nth-child(3) { --turn: -5deg; }
+  .pstack:not(.open):hover > .gimg:nth-child(4) { --turn: 2.8deg; }
+}
+.poster-gallery .pstack:not(.open) img { cursor: pointer; }
+.pstack-btn { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 16px; width: 100%; min-height: 44px; margin-top: 10px; padding: 8px 0; border: 0; background: none; color: inherit; font: 500 14px/1.4 var(--mono); text-align: left; cursor: pointer; }
+.pstack-act { text-decoration: underline; text-underline-offset: 4px; }
+.pstack-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .poster-gallery .pstack .gimg { transition: none; } }
 /* Photography: one film roll per month, same 2 / 2 / 1 rhythm as project galleries */
 .roll-gallery { padding: 8px 0 clamp(48px, 7vw, 96px); max-width: none; }
 .roll { max-width: max(900px, min(1400px, calc(1.2 * (100vh - 240px) + 150px))); margin-inline: auto; }
