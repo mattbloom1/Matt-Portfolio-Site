@@ -42,8 +42,9 @@ export function initLightbox(): () => void {
   const open = (el: HTMLImageElement) => {
     const gal = el.closest('.roll-gallery, .poster-gallery');
     if (!gal) return;
-    frames = Array.from(gal.querySelectorAll<HTMLImageElement>('img'));
-    title = (gal.closest('.roll')?.querySelector('.series')?.firstChild?.textContent || '').trim();
+    const stack = el.closest('.pstack'); // versions of one poster are a set of their own
+    frames = Array.from((stack || gal).querySelectorAll<HTMLImageElement>('img'));
+    title = ((stack?.querySelector('.pstack-name') || gal.closest('.roll')?.querySelector('.series'))?.firstChild?.textContent || '').trim();
     opener = el;
     root.hidden = false;
     fig.replaceChildren(img);

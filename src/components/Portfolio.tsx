@@ -7,6 +7,7 @@ import { initIconCursor } from '@/lib/iconCursor';
 import { initLightbox } from '@/lib/lightbox';
 import { initMotionWall } from '@/lib/motionWall';
 import { initNightMode } from '@/lib/nightmode';
+import { initPosterStacks } from '@/lib/posterStack';
 import { initThingsPop } from '@/lib/thingsPop';
 import type { SiteContent } from '@/lib/content';
 
@@ -26,6 +27,7 @@ export default function Portfolio({ content }: { content: SiteContent }) {
   useEffect(() => initLightbox(), []);
   useEffect(() => initMotionWall(), []);
   useEffect(() => initNightMode(), []);
+  useEffect(() => initPosterStacks(), []);
   useEffect(() => initThingsPop(), []);
 
   return (

@@ -98,7 +98,10 @@ export interface Experience {
 export interface PhotoSeries {
   title: string; slug: string; summary?: string; year?: number; cover?: string; frames?: { image?: string; alt?: string; caption?: string; w?: number; h?: number }[];
 }
-export interface PosterSet { title: string; items: { title: string; src: string; alt: string; w: number; h: number }[] }
+export interface Poster { title: string; src: string; alt: string; w: number; h: number }
+/** Versions of one poster, shown as a pile that opens into the grid (src/lib/posterStack.ts). */
+export interface PosterStack { title: string; items: Poster[] }
+export interface PosterSet { title: string; note?: string; items: Poster[]; stacks?: PosterStack[] }
 export interface SiteContent {
   projects: Project[]; posters: PosterSet[]; crafts: Craft[]; experience: Experience[]; photography: PhotoSeries[];
   /** Which sections still show placeholder entries. */
@@ -310,8 +313,18 @@ function photographyHtml(c: SiteContent) {
   }).join('')}</ol><div class="fs-holes fs-holes-b" aria-hidden="true"></div></nav>` : '';
   return `${series}${strip}`;
 }
+function posterFig(i: Poster, eager: boolean) {
+  return `<figure class="gimg" style="--ar:${i.w}/${i.h}"><img src="${esc(encodeURI(safeUrl(i.src)))}" alt="${esc(i.alt)}" width="${i.w}" height="${i.h}" tabindex="0" role="button" ${priority(eager)} decoding="async"></figure>`;
+}
+/** The first version sits on top with the button under it; the rest are piled behind it until the button opens them. */
+function posterStackHtml(s: PosterStack) {
+  const [top, ...rest] = s.items.filter((i) => safeUrl(i.src));
+  if (!top) return '';
+  const closed = (i: Poster) => posterFig(i, false).replace('tabindex="0"', 'tabindex="-1"');
+  return `<div class="pstack"><div class="pstack-top">${closed(top)}<button type="button" class="pstack-btn" aria-expanded="false" data-more="${rest.length + 1} versions"><span class="pstack-name">${esc(s.title)}</span> <span class="pstack-act">${rest.length + 1} versions</span></button></div>${rest.map((i) => closed(i).replace('<figure', '<figure inert')).join('')}</div>`;
+}
 function postersHtml(c: SiteContent) {
-  return c.posters.map((set, n) => `<section class="roll"><h2 class="series">${esc(set.title)}</h2><div class="detail-gallery poster-gallery">${set.items.filter((i) => safeUrl(i.src)).map((i, k) => `<figure class="gimg" style="--ar:${i.w}/${i.h}"><img src="${esc(encodeURI(safeUrl(i.src)))}" alt="${esc(i.alt)}" width="${i.w}" height="${i.h}" tabindex="0" role="button" ${priority(n === 0 && k < 2)} decoding="async"></figure>`).join('')}</div></section>`).join('');
+  return c.posters.map((set, n) => `<section class="roll"><h2 class="series">${esc(set.title)}</h2>${set.note ? `<p class="roll-note">${esc(set.note)}</p>` : ''}<div class="detail-gallery poster-gallery">${set.items.filter((i) => safeUrl(i.src)).map((i, k) => posterFig(i, n === 0 && k < 2)).join('')}${(set.stacks || []).map(posterStackHtml).join('')}</div></section>`).join('');
 }
 const PORTRAIT_SRCSET = `${PROFILE_PHOTO.src.replace(/\.webp$/, '-800.webp')} 800w, ${PROFILE_PHOTO.src} 1600w`;
 const PORTRAIT_SIZES = '(max-width: 760px) 100vw, 45vw';
