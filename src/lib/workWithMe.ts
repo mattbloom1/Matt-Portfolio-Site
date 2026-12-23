@@ -75,7 +75,7 @@ export function initWorkWithMe(): () => void {
   const choose = () => `<h2 id="wwm-q" tabindex="-1">What do you need?</h2>
     <div class="wwm-paths">${PATHS.map((p) => `<button type="button" class="wwm-path" data-go="${p.id}">${stamp(p, `<span class="wwm-note">${esc(p.note)}</span>`)}</button>`).join('')}</div>
     <p class="wwm-aside">Something else? Write to me at <a href="mailto:${SITE.email}">${SITE.email}</a>.</p>`;
-  const head = (ask: string) => `<div class="wwm-head"><h2 id="wwm-q" tabindex="-1" aria-describedby="wwm-count">${esc(ask)}</h2>${stamp(path as Path)}</div>`;
+  const head = (ask: string, hint = '') => `<div class="wwm-head"><div><h2 id="wwm-q" tabindex="-1" aria-describedby="wwm-count">${esc(ask)}</h2>${hint && `<p class="wwm-hint">${esc(hint)}</p>`}</div>${stamp(path as Path)}</div>`;
   const question = (id: string) => {
     const q = QUESTIONS[id], a = answerTo(id);
     const rows = (q.options || []).map((o) => {
@@ -84,9 +84,9 @@ export function initWorkWithMe(): () => void {
         ? `<li><button type="button" class="wwm-row" data-pick="${o.id}" aria-pressed="${on}"><span class="wwm-tick"></span>${esc(o.label)}</button></li>`
         : `<li><label class="wwm-row"><input type="checkbox" value="${o.id}"${on ? ' checked' : ''}><span class="wwm-tick wwm-box"></span>${esc(o.label)}</label></li>`;
     }).join('');
-    const list = rows ? `${q.pick === 'many' ? '<p class="wwm-hint">Pick any that fit.</p>' : ''}<ul class="wwm-rows" aria-labelledby="wwm-q">${rows}</ul>` : '';
+    const list = rows ? `<ul class="wwm-rows" aria-labelledby="wwm-q">${rows}</ul>` : '';
     const text = q.text ? `<label class="wwm-field">${esc(q.text)}<input name="text" type="text" maxlength="300" autocomplete="off" value="${esc(a.text)}"></label>` : '';
-    return `${head(q.ask)}${list}${text}${q.pick === 'one' && !a.pick.length ? '' : '<button type="submit" class="wwm-next">Next</button>'}`;
+    return `${head(q.ask, q.pick === 'many' ? 'Pick any that fit.' : '')}${list}${text}${q.pick === 'one' && !a.pick.length ? '' : '<button type="submit" class="wwm-next">Next</button>'}`;
   };
   const last = () => `${head('Where should I write back?')}
     <label class="wwm-field">Your name<input name="name" type="text" maxlength="100" autocomplete="name" value="${esc(contact.name)}"></label>
