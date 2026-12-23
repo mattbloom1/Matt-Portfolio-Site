@@ -18,14 +18,14 @@
       { "id": "replace", "label": "Yes, and it needs replacing", "next": "site-wrong" },
       { "id": "fix", "label": "Yes, it just needs some work", "next": "site-wrong" }
     ] },
-    "site-have": { "ask": "What do you have so far?", "next": "when", "pick": "many", "options": [
+    "site-have": { "ask": "What do you have so far?", "next": "for", "pick": "many", "options": [
       { "id": "logo", "label": "A logo" },
       { "id": "photos", "label": "Photos" },
       { "id": "writing", "label": "The writing" },
       { "id": "domain", "label": "A domain name" },
       { "id": "nothing", "label": "None of that yet", "alone": true }
     ] },
-    "site-wrong": { "ask": "What’s wrong with it?", "next": "when", "pick": "many", "text": "Its address, so I can take a look", "options": [
+    "site-wrong": { "ask": "What’s wrong with it?", "next": "for", "pick": "many", "text": "Its address, so I can take a look", "options": [
       { "id": "old", "label": "It looks old" },
       { "id": "update", "label": "It’s hard to update" },
       { "id": "phone", "label": "It’s bad on phones" },
@@ -58,7 +58,7 @@
       { "id": "data", "label": "A spreadsheet or database" },
       { "id": "tool", "label": "A tool someone made for us" }
     ] },
-    "soft-who": { "ask": "Who will use it?", "next": "when", "pick": "one", "options": [
+    "soft-who": { "ask": "Who will use it?", "next": "for", "pick": "one", "options": [
       { "id": "me", "label": "Just me" },
       { "id": "team", "label": "My team" },
       { "id": "customers", "label": "My customers" }
@@ -92,7 +92,7 @@
       { "id": "reports", "label": "Reports" }
     ] },
     "auto-other": { "ask": "What is it?", "next": "auto-often", "pick": "none", "text": "A sentence is plenty" },
-    "auto-often": { "ask": "How often do you do it?", "next": "when", "pick": "one", "options": [
+    "auto-often": { "ask": "How often do you do it?", "next": "for", "pick": "one", "options": [
       { "id": "hourly", "label": "Many times a day" },
       { "id": "daily", "label": "About once a day" },
       { "id": "weekly", "label": "Every week" },
@@ -124,7 +124,7 @@
       { "id": "computer", "label": "On my computer" },
       { "id": "paper", "label": "On paper" }
     ] },
-    "ai-now": { "ask": "Do you use any AI now?", "next": "when", "pick": "many", "options": [
+    "ai-now": { "ask": "Do you use any AI now?", "next": "for", "pick": "many", "options": [
       { "id": "chatgpt", "label": "ChatGPT" },
       { "id": "claude", "label": "Claude" },
       { "id": "gemini", "label": "Gemini" },
@@ -132,11 +132,26 @@
       { "id": "else", "label": "Something else" },
       { "id": "none", "label": "Not yet", "alone": true }
     ] },
-    "when": { "ask": "When do you need it?", "next": null, "pick": "one", "options": [
+    "for": { "ask": "Who is it for?", "next": "when", "pick": "one", "options": [
+      { "id": "me", "label": "Just me" },
+      { "id": "business", "label": "My own business" },
+      { "id": "company", "label": "The company I work for" },
+      { "id": "nonprofit", "label": "A nonprofit" },
+      { "id": "school", "label": "A school or public office" },
+      { "id": "else", "label": "Something else" }
+    ] },
+    "when": { "ask": "When do you need it?", "next": "budget", "pick": "one", "options": [
       { "id": "asap", "label": "As soon as possible" },
       { "id": "months", "label": "In the next couple of months" },
       { "id": "norush", "label": "No rush" },
       { "id": "looking", "label": "Just looking into it" }
+    ] },
+    "budget": { "ask": "What’s your budget?", "next": null, "pick": "one", "options": [
+      { "id": "s", "label": "Under $500" },
+      { "id": "m", "label": "$500 to $1,500" },
+      { "id": "l", "label": "$1,500 to $5,000" },
+      { "id": "xl", "label": "More than $5,000" },
+      { "id": "unsure", "label": "Not sure yet" }
     ] }
   }
 }
