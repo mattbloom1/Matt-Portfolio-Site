@@ -838,6 +838,7 @@ html.wwm-open, html.wwm-open body { overflow: clip; }
 .wwm-note { font: 400 16px/1.3 var(--body); margin-top: 6px; }
 .wwm-no { font: 600 32px/1 var(--mono); margin-top: auto; }
 /* The picture in the corner, behind the words: --h is its height, --x and --y how far it stands in from the right and the bottom. */
+.wwm-perf picture { display: contents; }
 .wwm-art { position: absolute; z-index: -1; right: var(--x); bottom: var(--y); height: var(--h); width: auto; max-width: none; pointer-events: none; }
 .wwm-path .wwm-art { --h: 76%; --x: 8px; --y: 14px; }
 .wwm-path [data-path='software'] .wwm-art { --h: 66%; --x: -20px; --y: 18px; }
