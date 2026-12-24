@@ -354,7 +354,7 @@ async function checkWorkWithMe(context, base, where, base_, everyShot, phone) {
       const got = Object.entries(post.answers).map(([id, a]) => `${id}:${a.pick}:${a.text}`).join(' ');
       const want = steps.map((step) => `${step[0]}:${step[1] || ''}:${FLOW.questions[step[0]].text || saysSo(step) ? typed : ''}`).join(' ');
       if (post.path !== path.id || got !== want || post.email !== 'sam@example.com' || posts.length) fail(where, `sent ${post.path} ${got}, expected ${path.id} ${want}`);
-      if (first || path.id === 'other') await shoot(first ? 'sent' : 'other-sent');
+      if (first || everyShot || path.id === 'other') await shoot(first ? 'sent' : `${path.id}-sent`);
       await popup.locator('[data-done]').click();
       await page.waitForTimeout(250);
       if (await isOpen()) fail(where, 'it did not close at the end');

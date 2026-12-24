@@ -26,7 +26,13 @@ const PATHS = FLOW.paths as Path[];
 const QUESTIONS = FLOW.questions as unknown as Record<string, Question>;
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
-const stamp = (p: Path, extra = '') => `<span class="wwm-stamp" data-path="${p.id}"><span class="wwm-perf"><span class="wwm-name">${esc(p.name)}</span>${extra}<span class="wwm-no">${p.no}</span></span></span>`;
+// The old engraving printed on each stamp: public/work-with-me/<path>.webp, and -s.webp for phones and the small stamps, where the lines are drawn heavier.
+const ART: Record<string, [number, number]> = { site: [293, 280], software: [371, 244], automation: [297, 292], ai: [160, 332] };
+const artSrc = (id: string, small: boolean) => `${process.env.NEXT_PUBLIC_BASE_PATH || ''}/work-with-me/${id}${small ? '-s' : ''}.webp`;
+const PHONE = '(max-width: 640px)';
+const art = (id: string, small: boolean) => !ART[id] ? '' : `<picture>${small ? '' : `<source media="${PHONE}" srcset="${artSrc(id, true)}">`}<img class="wwm-art" src="${artSrc(id, small)}" width="${ART[id][0]}" height="${ART[id][1]}" alt="" draggable="false"></picture>`;
+/** A path's stamp. With its note it's one of the five to pick from; without, the small one that stays beside the questions. */
+const stamp = (p: Path, note = '') => `<span class="wwm-stamp" data-path="${p.id}"><span class="wwm-perf">${art(p.id, !note)}<span class="wwm-name">${esc(p.name)}</span>${note && `<span class="wwm-note">${esc(note)}</span>`}<span class="wwm-no">${p.no}</span></span></span>`;
 const BACK_ICON = '<svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7.5 2L3.5 6l4 4"/></svg>';
 /** A round cancellation mark with today's date, for the stamp once the answers have gone. */
 const postmark = () => {
@@ -90,7 +96,7 @@ export function initWorkWithMe(): () => void {
 
   /* ---------- the pages ---------- */
   const choose = () => `<h2 id="wwm-q" tabindex="-1">What do you need?</h2>
-    <div class="wwm-paths">${PATHS.map((p) => `<button type="button" class="wwm-path" data-go="${p.id}">${stamp(p, `<span class="wwm-note">${esc(p.note)}</span>`)}</button>`).join('')}</div>`;
+    <div class="wwm-paths">${PATHS.map((p) => `<button type="button" class="wwm-path" data-go="${p.id}">${stamp(p, p.note)}</button>`).join('')}</div>`;
   const head = (ask: string, hint = '') => `<div class="wwm-head"><div><h2 id="wwm-q" tabindex="-1" aria-describedby="wwm-count">${esc(ask)}</h2>${hint && `<p class="wwm-hint">${esc(hint)}</p>`}</div>${stamp(path as Path)}</div>`;
   const field = (label: string, input: string) => `<label class="wwm-field">${esc(label)}${input}</label>`;
   const line = (value: string) => `<input name="text" type="text" maxlength="300" autocomplete="off" enterkeyhint="next" value="${esc(value)}">`;
@@ -301,9 +307,20 @@ export function initWorkWithMe(): () => void {
   const onBackdrop = (e: MouseEvent) => { if (e.target === dlg && downOn === dlg) close(); };
   const onOpen = (e: MouseEvent) => { const b = (e.target as Element | null)?.closest?.<HTMLElement>('[data-work-with-me]'); if (b) open(b); };
 
+  /** Fetches the stamps' pictures as soon as someone points at or touches a way in, so they are there when the popup opens. */
+  let warmed = false;
+  const onWarm = (e: Event) => {
+    if (warmed || !(e.target as Element | null)?.closest?.('[data-work-with-me]')) return;
+    warmed = true;
+    const phone = window.matchMedia(PHONE).matches;
+    for (const id of Object.keys(ART)) { new Image().src = artSrc(id, true); if (!phone) new Image().src = artSrc(id, false); }
+  };
+
   // A reload with the popup open leaves its history entry behind; make it an ordinary one.
   if (history.state?.workWithMe) history.replaceState({ ...history.state, workWithMe: undefined }, '');
   document.addEventListener('click', onOpen);
+  document.addEventListener('pointerover', onWarm);
+  document.addEventListener('focusin', onWarm);
   document.addEventListener('keydown', onKey, true);
   window.addEventListener('popstate', onPop);
   vv?.addEventListener('resize', fit);
@@ -317,6 +334,8 @@ export function initWorkWithMe(): () => void {
   dlg.addEventListener('click', onBackdrop);
   return () => {
     document.removeEventListener('click', onOpen);
+    document.removeEventListener('pointerover', onWarm);
+    document.removeEventListener('focusin', onWarm);
     document.removeEventListener('keydown', onKey, true);
     window.removeEventListener('popstate', onPop);
     vv?.removeEventListener('resize', fit);
