@@ -1,5 +1,5 @@
-/** Share card (1200x630). Listed explicitly because the per-route metadata in page.tsx replaces the file-based image. */
-export const OG_IMAGE = { url: '/opengraph-image.png', width: 1200, height: 630, alt: 'Matthew Bloomfield, Creative Technologist & Designer' };
+/** Share card (1200x630), with the five home stamps along its top. Raise the ?v= when it changes, since apps and sites that show it keep their copy. Listed explicitly because the per-route metadata in page.tsx replaces the file-based image. */
+export const OG_IMAGE = { url: '/opengraph-image.png?v=2', width: 1200, height: 630, alt: 'Matthew Bloomfield, Creative Technologist & Designer' };
 
 /** Projects with their own share card at public/og/<slug>.jpg (1200x630, cropped from the project's own pictures). */
 const CARDS = new Set([

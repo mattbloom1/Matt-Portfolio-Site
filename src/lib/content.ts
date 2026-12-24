@@ -141,7 +141,7 @@ const SIZES = {
 const isSingle = (idx: number, count: number) => idx % 3 === 2 || (idx === count - 1 && idx % 3 === 0);
 
 /** Raise when a stamp's art changes: browsers keep /stamps/ files for a week, so the same address would show the old art. */
-const STAMP_V = 2;
+const STAMP_V = 3;
 const stampSrc = (id: SectionId, w?: number) => `${base}/stamps/${id}${w ? `-${w}` : ''}.webp?v=${STAMP_V}`;
 /** Home stamp artwork: src, srcset and sizes, shared by the stamp buttons and the home page preload. */
 export const stampImage = (id: SectionId) => ({ src: stampSrc(id), srcSet: `${stampSrc(id, 300)} 300w, ${stampSrc(id, 600)} 600w, ${stampSrc(id)} 1000w`, sizes: SIZES.stamp, miniSizes: SIZES.mini });
