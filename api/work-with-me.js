@@ -1,7 +1,10 @@
 // Vercel serverless function: emails the answers from the "work with me" popup to Matt via Resend (free tier).
 // The questions live in src/lib/workWithMe.flow.json, shared with the popup. Only ids travel from the browser: the words in the
-// mail come from that file, so the only text a sender can write is their name, address, note and the few short text lines.
+// mail come from that file, so the only text a sender can write is their name, address, note and the text boxes (a question's own, or the one
+// a "Something else" opens, which has to be filled in, as does everything that asks for one answer: who it's for, when, budget).
+// Bots are turned away by Vercel BotID (the free Basic check, nothing to set up or sign in to) before a request counts towards the rate limits.
 // Needs RESEND_API_KEY (set in Vercel). Rate limited via api/_ratelimit.js.
+const { checkBotId } = require('botid/server');
 const { allow, clientIp } = require('./_ratelimit');
 const flow = require('../src/lib/workWithMe.flow.json');
 const TO = 'matthewb3333@gmail.com';
@@ -11,8 +14,6 @@ module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   if (!ALLOWED.some((r) => r.test(req.headers.origin || ''))) return res.status(403).json({ error: 'forbidden' });
-  const key = process.env.RESEND_API_KEY;
-  if (!key) return res.status(503).json({ error: 'not configured' });
   const body = typeof req.body === 'string' ? safeParse(req.body) : req.body;
   if (!body || typeof body !== 'object' || body.website) return res.status(400).json({ error: 'bad request' }); // honeypot
   const name = clean(body.name, 100);
@@ -21,6 +22,9 @@ module.exports = async function handler(req, res) {
   const path = flow.paths.find((p) => p.id === body.path);
   const rows = path && readAnswers(path, body.answers);
   if (!name || !rows || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)) return res.status(400).json({ error: 'bad request' });
+  if (await isBot(req)) return res.status(403).json({ error: 'bot' });
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return res.status(503).json({ error: 'not configured' });
   if (note) rows.push(['Anything else?', note]);
   const ip = clientIp(req);
   // 3 per IP per 10 minutes, 8 per IP per day, 30 in total per day.
@@ -45,6 +49,26 @@ module.exports = async function handler(req, res) {
   }
 };
 
+/**
+ * The popup's page answers a hidden challenge and sends the result along in this header, so a script posting straight here has none.
+ * If Vercel's check itself is down, a real customer matters more than a stray bot: let it through to the rate limits and log it.
+ */
+async function isBot(req) {
+  if (!req.headers['x-is-human']) {
+    console.warn('Work with me: refused, no challenge result');
+    return true;
+  }
+  try {
+    const verdict = await checkBotId({ advancedOptions: { checkLevel: 'basic', headers: req.headers } });
+    if (typeof verdict.isBot !== 'boolean') throw new Error('no verdict');
+    if (verdict.isBot) console.warn('Work with me: refused by BotID', verdict.classificationReason || '', verdict.classificationCategory || '');
+    return verdict.isBot;
+  } catch (e) {
+    console.error('Work with me: BotID is down, letting the request through', e);
+    return false;
+  }
+}
+
 /** Follows the path the sender took and returns [question, answer] pairs, or null if anything isn't one of the site's own choices. */
 function readAnswers(path, answers) {
   if (!answers || typeof answers !== 'object') return null;
@@ -56,8 +80,10 @@ function readAnswers(path, answers) {
     const options = q.options || [];
     const chosen = options.filter((o) => picked.includes(o.id));
     if (chosen.length !== picked.length || (q.pick === 'one' && chosen.length !== 1)) return null;
-    const said = q.text ? clean(a.text, 300) : '';
-    rows.push([q.ask, [chosen.map((o) => o.label).join('\n'), said].filter(Boolean).join('\n') || 'Skipped']);
+    const other = chosen.some((o) => o.say); // a "Something else", with its own text box
+    const said = q.text || other ? clean(a.text, q.pick === 'none' ? 1000 : 300) : '';
+    if (!said && (other || q.pick === 'none')) return null;
+    rows.push([q.ask, [...chosen.map((o) => (o.say ? `${o.label}: ${said}` : o.label)), other ? '' : said].filter(Boolean).join('\n') || 'Skipped']);
     id = (q.pick === 'one' && chosen[0].next) || q.next;
   }
   return rows;
