@@ -921,7 +921,7 @@ html.wwm-open, html.wwm-open body { overflow: clip; }
   .wwm-path [data-path='ai'] .wwm-art { --h: 45%; --x: 7px; --y: 6px; }
   .wwm-path [data-path='other'] .wwm-art { --h: 60%; --x: 60px; --y: 16px; }
   .wwm-head { gap: 14px; } .wwm-head .wwm-stamp { width: 92px; height: 66px; } .wwm-head [data-path='automation'] .wwm-name { font-size: 14.5px; }
-  .wwm-head .wwm-art { --h: 54%; --x: 5px; --y: 5px; } .wwm-head [data-path='ai'] .wwm-art { --h: 72%; --x: 6px; }
+  .wwm-head .wwm-art { --h: 54%; --x: 5px; --y: 5px; } .wwm-head [data-path='ai'] .wwm-art { --h: 62%; --x: 4px; }
   .wwm-head [data-path='other'] .wwm-name { font-size: 13px; } .wwm-head [data-path='other'] .wwm-no { font-size: 17px; }
   .wwm-row { font-size: 18px; }
   .wwm-top, .wwm-field, .wwm-check summary { font-size: 14px; }
