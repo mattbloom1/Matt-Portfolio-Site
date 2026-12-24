@@ -837,7 +837,9 @@ html.wwm-open, html.wwm-open body { overflow: clip; }
 .wwm-name { font: 600 27px/1.1 var(--mono); }
 .wwm-note { font: 400 16px/1.3 var(--body); margin-top: 6px; }
 .wwm-no { font: 600 32px/1 var(--mono); margin-top: auto; }
-/* The picture in the corner, behind the words: --h is its height, --x and --y how far it stands in from the right and the bottom. */
+/* The picture in the corner, behind the words: --h is its height, --x and --y how far it stands in from the right and the bottom.
+   The stamp clips it, since the mask only hides what hangs over the edge and the popup could still be scrolled sideways to it. */
+.wwm-perf { overflow: clip; }
 .wwm-art { position: absolute; z-index: -1; right: var(--x); bottom: var(--y); height: var(--h); width: auto; max-width: none; pointer-events: none; }
 .wwm-path .wwm-art { --h: 76%; --x: 8px; --y: 14px; }
 .wwm-path [data-path='software'] .wwm-art { --h: 66%; --x: -20px; --y: 18px; }
@@ -850,6 +852,7 @@ html.wwm-open, html.wwm-open body { overflow: clip; }
 .wwm-path:hover { transform: translateY(-4px) rotate(-1deg); }
 .wwm-path .wwm-stamp { height: 100%; }
 .wwm-path:not([data-go='other']) .wwm-note { max-width: 140px; text-wrap: balance; }
+.wwm-path[data-go='automation'] .wwm-note { max-width: 110px; }
 .wwm-or { display: block; }
 /* The fifth is a strip along the bottom, with its number at the right. */
 .wwm-path[data-go='other'] { --tilt: -.3deg; grid-column: 1 / -1; height: 88px; }
@@ -924,8 +927,12 @@ html.wwm-open, html.wwm-open body { overflow: clip; }
   .wwm-top, .wwm-field, .wwm-check summary { font-size: 14px; }
   .wwm-field input, .wwm-field textarea { font-size: 16px; }
 }
-/* The narrowest phones have no room between the words and the number for the dice. */
-@media (max-width: 350px) { .wwm-path [data-path='other'] .wwm-art { display: none; } }
+/* The narrowest phones have no room between the words and the number for the dice, and less of it on the right-hand stamps. */
+@media (max-width: 350px) {
+  .wwm-path [data-path='software'] .wwm-art { --h: 36%; --x: -35px; }
+  .wwm-path [data-path='ai'] .wwm-art { --h: 38%; --x: 4px; }
+  .wwm-path [data-path='other'] .wwm-art { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   .wwm[open], .wwm::backdrop, .wwm-body.turn > *, .wwm-postmark { animation: none; }
   .wwm-path, .wwm-tick::after { transition: none; } .wwm-path:hover { transform: none; }
