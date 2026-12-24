@@ -850,7 +850,7 @@ html.wwm-open, html.wwm-open body { overflow: clip; }
 .wwm-path:hover { transform: translateY(-4px) rotate(-1deg); }
 .wwm-path .wwm-stamp { height: 100%; }
 .wwm-path:not([data-go='other']) .wwm-note { max-width: 136px; text-wrap: balance; }
-.wwm-or { white-space: nowrap; }
+.wwm-or { display: inline-block; }
 /* The fifth is a strip along the bottom, with its number at the right. */
 .wwm-path[data-go='other'] { --tilt: -.3deg; grid-column: 1 / -1; height: 88px; }
 .wwm-path[data-go='other'] .wwm-perf { --nx: 40; --ny: 6; display: grid; grid-template-columns: 1fr auto; align-content: center; padding-block: 0; }
@@ -911,7 +911,7 @@ html.wwm-open, html.wwm-open body { overflow: clip; }
   .wwm-paths { gap: 14px; } .wwm-path { height: 168px; } .wwm-path[data-go='other'] { height: 80px; }
   .wwm-path .wwm-perf { --nx: 14; --ny: 14; --r: 3.2px; padding: 16px 15px; }
   .wwm-path[data-go='other'] .wwm-perf { --nx: 28; }
-  .wwm-path .wwm-name { font-size: 24px; } .wwm-or { white-space: normal; }
+  .wwm-path .wwm-name { font-size: 24px; } .wwm-or { display: inline; }
   .wwm-path .wwm-art { --h: 42%; --x: 5px; --y: 8px; }
   .wwm-path [data-path='software'] .wwm-art { --h: 43%; --x: -16px; --y: 9px; }
   .wwm-path [data-path='automation'] .wwm-art { --h: 51%; --y: 8px; }
