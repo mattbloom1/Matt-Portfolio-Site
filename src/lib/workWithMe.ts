@@ -214,6 +214,7 @@ export function initWorkWithMe(): () => void {
       answerTo(id).pick = [el.dataset.pick];
       body.querySelectorAll('[data-pick]').forEach((b) => b.setAttribute('aria-pressed', String(b === el)));
       sayBox(id, true);
+      nextLabel();
       if (elseOn(id)) { body.querySelector('.wwm-next')?.removeAttribute('hidden'); reveal(); return; } // they have something to write first
       timer = window.setTimeout(() => go(at + 1), 220); // long enough to see the tick land
     }

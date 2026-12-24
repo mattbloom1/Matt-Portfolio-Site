@@ -276,6 +276,7 @@ async function checkWorkWithMe(context, base, where, base_, everyShot, phone) {
     if (other || q.pick === 'none') {
       // "Something else" opens a text box, ready to type in, and neither that nor a question that is only a text box can be left empty.
       if (other && !await box.evaluate((el) => el === document.activeElement)) fail(where, `"Something else" in ${id} did not go to its text box`);
+      if (await next.textContent() !== 'Next') fail(where, `the button under ${id} offers to skip a question that can't be left empty`);
       await next.click();
       if (!/fill this in/.test(await popup.locator('.wwm-status').textContent()) || !await box.isVisible()) fail(where, `the text box in ${id} could be left empty`);
       if (look) await shoot(`${id}-empty`);
@@ -303,7 +304,10 @@ async function checkWorkWithMe(context, base, where, base_, everyShot, phone) {
       for (const [i, step] of steps.entries()) {
         await asks(FLOW.questions[step[0]].ask);
         const at = await popup.locator('.wwm-count').textContent();
-        if (at !== `${i + 1} of ${steps.length + 1}`) fail(where, `the count reads "${at}" on question ${i + 1} of ${path.id}`);
+        // The total is the way on that most people take, until an answer here says otherwise.
+        let total = i + 1;
+        for (let id = step[0]; id; id = FLOW.questions[id].next) total++;
+        if (at !== `${i + 1} of ${total}`) fail(where, `the count reads "${at}" on question ${i + 1} of ${path.id}, not ${i + 1} of ${total}`);
         if (!seen.has(step[0])) { seen.add(step[0]); if (everyShot) await shoot(step[0]); }
         const look = (saysSo(step) || FLOW.questions[step[0]].pick === 'none') && !looked.has(step[0]);
         if (look) looked.add(step[0]);

@@ -64,11 +64,11 @@
       { "id": "team", "label": "My team" },
       { "id": "customers", "label": "My customers" }
     ] },
-    "auto-what": { "ask": "What do you want to stop doing by hand?", "next": "auto-often", "pick": "one", "options": [
-      { "id": "copying", "label": "Copying things between apps", "next": "auto-apps" },
+    "auto-what": { "ask": "What do you want to stop doing by hand?", "next": "auto-apps", "pick": "one", "options": [
+      { "id": "copying", "label": "Copying things between apps" },
       { "id": "messages", "label": "Sending the same messages", "next": "auto-messages" },
       { "id": "paper", "label": "Paperwork", "next": "auto-paper" },
-      { "id": "else", "label": "Something else", "say": "What is it?" }
+      { "id": "else", "label": "Something else", "say": "What is it?", "next": "auto-often" }
     ] },
     "auto-apps": { "ask": "What are you copying between?", "next": "auto-often", "pick": "many", "text": "Which apps are they?", "options": [
       { "id": "mail", "label": "Email" },
