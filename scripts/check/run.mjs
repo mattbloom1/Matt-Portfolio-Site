@@ -329,16 +329,21 @@ async function checkWorkWithMe(context, base, where, base_, everyShot, phone) {
         await shoot('changed');
         for (let i = 0; i < steps.length; i++) await next.click();
         await asks('Where should I write back?');
+        // With the answers unfolded there is more to scroll, and the message still has to come into view by itself.
+        const inView = () => popup.evaluate((d) => { const m = d.querySelector('.wwm-status').getBoundingClientRect(), b = d.querySelector('.wwm-body').getBoundingClientRect(); return m.height > 0 && m.top >= b.top - 1 && m.bottom <= b.bottom + 1; });
+        await popup.locator('summary').click();
         reply = 502; await next.click();
         await popup.locator('.wwm-status a[href^="mailto:"]').waitFor({ timeout: 5000 });
+        if (!await inView()) fail(where, 'the message after a failed send is out of view');
         if (await popup.locator('[name="note"]').inputValue() !== 'Call it <i>Bloom</i>') fail(where, 'a failed send lost the note');
-        await popup.locator('.wwm-status').scrollIntoViewIfNeeded(); await shoot('failed');
+        await shoot('failed');
         const mail = decodeURIComponent(await popup.locator('.wwm-status a').getAttribute('href'));
         if (!steps.every(([id]) => mail.includes(FLOW.questions[id].ask))) fail(where, 'the email link is missing answers');
         reply = 403; await next.click();
         await popup.locator('.wwm-status', { hasText: 'spam filter' }).waitFor({ timeout: 5000 });
         if (!await popup.locator('.wwm-status a[href^="mailto:"]').count()) fail(where, 'someone taken for a bot has no way to write');
-        await popup.locator('.wwm-status').scrollIntoViewIfNeeded(); await shoot('stopped');
+        if (!await inView()) fail(where, 'the message to someone taken for a bot is out of view');
+        await shoot('stopped');
         reply = 200; posts.length = 0;
       } else {
         await popup.locator('[name="name"]').fill('Sam Test'); await popup.locator('[name="email"]').fill('sam@example.com');
