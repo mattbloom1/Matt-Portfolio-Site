@@ -240,7 +240,10 @@ export function initWorkWithMe(): () => void {
   };
   const say = (t: string, withMail = false) => {
     const s = body.querySelector<HTMLElement>('.wwm-status');
-    if (s) s.innerHTML = esc(t) + (withMail ? ` <a href="${esc(mailto())}">Email them to me instead</a>` : '');
+    if (!s) return;
+    s.innerHTML = esc(t) + (withMail ? ` <a href="${esc(mailto())}">Email them to me instead</a>` : '');
+    // With the answers unfolded the message lands below the edge, where nobody would see why it didn't send.
+    if (withMail) body.scrollTop += Math.max(0, s.getBoundingClientRect().bottom - body.getBoundingClientRect().bottom + 12);
   };
   async function send() {
     const field = (n: string) => body.querySelector<HTMLInputElement>(`[name="${n}"]`) as HTMLInputElement;
