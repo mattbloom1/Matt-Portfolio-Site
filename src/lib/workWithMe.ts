@@ -31,6 +31,18 @@ const ART: Record<string, [number, number]> = { site: [293, 280], software: [371
 const artSrc = (id: string, small: boolean) => `${process.env.NEXT_PUBLIC_BASE_PATH || ''}/work-with-me/${id}${small ? '-s' : ''}.webp`;
 const PHONE = '(max-width: 640px)';
 const art = (id: string, small: boolean) => `<picture>${small ? '' : `<source media="${PHONE}" srcset="${artSrc(id, true)}">`}<img class="wwm-art" src="${artSrc(id, small)}" width="${ART[id][0]}" height="${ART[id][1]}" alt="" draggable="false"></picture>`;
+/**
+ * The holes along the edges of each kind of stamp: how many run across, how many run down, and their radius in px. Each is one drawing as big as the
+ * stamp, which globals.css cuts out of the paper. A small repeating tile won't do: Safari rounds its size to whole pixels, so the holes drift off the
+ * right and bottom edges.
+ */
+const EDGES: Record<string, [number, number, number]> = { card: [20, 12, 3.6], strip: [40, 6, 3.6], 'card-phone': [14, 14, 3.2], 'strip-phone': [28, 6, 3.2], small: [14, 10, 2.4], sent: [18, 12, 3] };
+const edge = ([across, down, r]: [number, number, number]) => {
+  const dot = (x: number, y: number) => `<circle cx="${+(100 * x).toFixed(3)}%" cy="${+(100 * y).toFixed(3)}%" r="${r}"/>`;
+  const row = Array.from({ length: across + 1 }, (_, i) => dot(i / across, 0) + dot(i / across, 1));
+  const side = Array.from({ length: down - 1 }, (_, i) => dot(0, (i + 1) / down) + dot(1, (i + 1) / down));
+  return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg">${row.join('')}${side.join('')}</svg>`)}")`;
+};
 /** A path's stamp. With its note it's one of the five to pick from; without, the small one that stays beside the questions. */
 const stamp = (p: Path, note = '') => `<span class="wwm-stamp" data-path="${p.id}"><span class="wwm-perf">${art(p.id, !note)}<span class="wwm-name">${esc(p.name)}</span>${note && `<span class="wwm-note">${esc(note).replace(/\bor .*/, '<span class="wwm-or">$&</span>')}</span>`}<span class="wwm-no">${p.no}</span></span></span>`;
 const BACK_ICON = '<svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7.5 2L3.5 6l4 4"/></svg>';
@@ -46,6 +58,7 @@ export function initWorkWithMe(): () => void {
   const dlg = document.createElement('dialog');
   dlg.className = 'wwm';
   dlg.setAttribute('aria-labelledby', 'wwm-q');
+  for (const [kind, holes] of Object.entries(EDGES)) dlg.style.setProperty(`--edge-${kind}`, edge(holes));
   dlg.innerHTML = `<form class="wwm-card" novalidate>
     <div class="wwm-top"><button type="button" class="wwm-back">${BACK_ICON} Back</button><span class="wwm-count" id="wwm-count"></span><button type="button" class="wwm-close" aria-label="Close">Close ${X_ICON}</button></div>
     <div class="wwm-body"></div>

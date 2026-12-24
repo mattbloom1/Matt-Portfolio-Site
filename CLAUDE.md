@@ -78,8 +78,8 @@ To move Playwright to a new version, change both that image tag in `checks.yml` 
 - Resume: one Google Doc, shared view-only by link; `scripts/resume/sync.mjs` copies its text into `src/lib/resume.generated.ts`
   on every build and keeps the committed copy if Google can't be reached.
 - Seeding the CMS: `npx tsx studio/seed/make-seed.ts`, then `cd studio && npx sanity dataset import seed/content.ndjson production`.
-- Home stamps: `public/stamps/<section>.webp` (1000px) with `-600` and `-300` copies. After changing one, raise `STAMP_V` in `src/lib/content.ts` and update its
-  alt text in `buildSections`. Public domain art from Wikimedia Commons: Work is `Vise_(PSF).png` (Pearson Scott Foresman), Posters is `Man_with_Megaphone.png` (1919 ad).
+- Home stamps: `public/stamps/<section>.webp` (1000px) with `-600` and `-300` copies. After changing one, raise `STAMP_V` in `src/lib/content.ts`, update its
+  alt text in `buildSections`, and redo the site's own share card, which shows all five. Public domain art from Wikimedia Commons: Work is `Vise_(PSF).png` (Pearson Scott Foresman), Posters is `Man_with_Megaphone.png` (1919 ad).
 - Posters: `SEED_POSTERS` in `src/lib/seed.ts`, files in `public/posters/`. Versions of one poster go in a set's `stacks`, shown as a pile that opens (`src/lib/posterStack.ts`).
 - "Work with me" popup: the paths, questions and answers are all in `src/lib/workWithMe.flow.json`, read by the popup (`src/lib/workWithMe.ts`) and by the mailer
   (`api/work-with-me.js`), so a question is changed in that one file.
@@ -89,4 +89,5 @@ To move Playwright to a new version, change both that image tag in `checks.yml` 
   Bots are stopped by Vercel BotID Basic (free, invisible, no keys): the popup wraps its own request (`initBotId`) and the mailer checks it before anything counts or is sent.
   The check only answers on Vercel, so prove a change to it on a preview or live, never locally. Any element with `data-work-with-me` opens it.
 - Fonts: `src/app/fonts.ts`. Branding and positioning: `docs/brand-positioning.md`. `docs/wireframes-site-structure.md` is the first plan; the built site has moved on from it.
-- Share cards: `public/og/<slug>.jpg` (1200x630) per project, listed in `src/lib/og.ts`. A project not listed there uses the site's own card.
+- Share cards: `public/og/<slug>.jpg` (1200x630) per project, listed in `src/lib/og.ts`. A project not listed there uses the site's own card,
+  `src/app/opengraph-image.png` (`twitter-image.png` is the same file); raise the `?v=` in `og.ts` when it changes.
