@@ -54,13 +54,17 @@ module.exports = async function handler(req, res) {
  * If Vercel's check itself is down, a real customer matters more than a stray bot: let it through to the rate limits and log it.
  */
 async function isBot(req) {
-  if (!req.headers['x-is-human']) return true;
+  if (!req.headers['x-is-human']) {
+    console.warn('Work with me: refused, no challenge result');
+    return true;
+  }
   try {
-    const { isBot: bot } = await checkBotId({ advancedOptions: { checkLevel: 'basic', headers: req.headers } });
-    if (typeof bot === 'boolean') return bot;
-    throw new Error('no verdict');
+    const verdict = await checkBotId({ advancedOptions: { checkLevel: 'basic', headers: req.headers } });
+    if (typeof verdict.isBot !== 'boolean') throw new Error('no verdict');
+    if (verdict.isBot) console.warn('Work with me: refused by BotID', verdict.classificationReason || '', verdict.classificationCategory || '');
+    return verdict.isBot;
   } catch (e) {
-    console.error('BotID check failed, letting the request through:', e);
+    console.error('Work with me: BotID is down, letting the request through', e);
     return false;
   }
 }
