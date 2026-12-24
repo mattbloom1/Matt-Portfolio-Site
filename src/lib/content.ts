@@ -140,7 +140,9 @@ const SIZES = {
 /** A gallery's 2 / 2 / 1 rhythm: every third image, and a lone last one, runs full width. */
 const isSingle = (idx: number, count: number) => idx % 3 === 2 || (idx === count - 1 && idx % 3 === 0);
 
-const stampSrc = (id: SectionId, w?: number) => `${base}/stamps/${id}${w ? `-${w}` : ''}.webp`;
+/** Raise when a stamp's art changes: browsers keep /stamps/ files for a week, so the same address would show the old art. */
+const STAMP_V = 2;
+const stampSrc = (id: SectionId, w?: number) => `${base}/stamps/${id}${w ? `-${w}` : ''}.webp?v=${STAMP_V}`;
 /** Home stamp artwork: src, srcset and sizes, shared by the stamp buttons and the home page preload. */
 export const stampImage = (id: SectionId) => ({ src: stampSrc(id), srcSet: `${stampSrc(id, 300)} 300w, ${stampSrc(id, 600)} 600w, ${stampSrc(id)} 1000w`, sizes: SIZES.stamp, miniSizes: SIZES.mini });
 const accents = ['#c4b268', '#c9a0a0', '#8fb3c9', '#7fbf7a', '#a9c0bf'];
@@ -395,8 +397,8 @@ export function buildSections(all: SiteContent): Section[] {
   const c = visible(all);
   const L = (id: SectionId, no: string, label: string, stampName: string, art: string, html: string): Section => ({ id, no, label, stampName, orientation: 'landscape', ratio: 1658 / 1130, alt: `${stampName} stamp, ${art}`, html });
   return [
-    L('work', '01', 'Work', 'Work', 'a vintage computer', workHtml(c)),
-    L('posters', '02', 'Posters', 'Posters', 'two printed posters', postersHtml(c)),
+    L('work', '01', 'Work', 'Work', 'a bench vise', workHtml(c)),
+    L('posters', '02', 'Posters', 'Posters', 'a man calling through a megaphone', postersHtml(c)),
     L('experience', '03', 'Experience', 'Experience', 'a vintage suitcase', experienceHtml()),
     L('photography', '04', 'Photography', 'Photography', 'a Minolta X-700 film camera', photographyHtml(c)),
     L('about', '05', 'About', 'About', 'a halftone portrait of Matt', aboutHtml()),
