@@ -27,12 +27,12 @@ const QUESTIONS = FLOW.questions as unknown as Record<string, Question>;
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
 // The old engraving printed on each stamp: public/work-with-me/<path>.webp, and -s.webp for phones and the small stamps, where the lines are drawn heavier.
-const ART: Record<string, [number, number]> = { site: [293, 280], software: [371, 244], automation: [297, 292], ai: [160, 332] };
+const ART: Record<string, [number, number]> = { site: [293, 280], software: [371, 244], automation: [297, 292], ai: [160, 332], other: [217, 170] };
 const artSrc = (id: string, small: boolean) => `${process.env.NEXT_PUBLIC_BASE_PATH || ''}/work-with-me/${id}${small ? '-s' : ''}.webp`;
 const PHONE = '(max-width: 640px)';
-const art = (id: string, small: boolean) => !ART[id] ? '' : `<picture>${small ? '' : `<source media="${PHONE}" srcset="${artSrc(id, true)}">`}<img class="wwm-art" src="${artSrc(id, small)}" width="${ART[id][0]}" height="${ART[id][1]}" alt="" draggable="false"></picture>`;
+const art = (id: string, small: boolean) => `<picture>${small ? '' : `<source media="${PHONE}" srcset="${artSrc(id, true)}">`}<img class="wwm-art" src="${artSrc(id, small)}" width="${ART[id][0]}" height="${ART[id][1]}" alt="" draggable="false"></picture>`;
 /** A path's stamp. With its note it's one of the five to pick from; without, the small one that stays beside the questions. */
-const stamp = (p: Path, note = '') => `<span class="wwm-stamp" data-path="${p.id}"><span class="wwm-perf">${art(p.id, !note)}<span class="wwm-name">${esc(p.name)}</span>${note && `<span class="wwm-note">${esc(note)}</span>`}<span class="wwm-no">${p.no}</span></span></span>`;
+const stamp = (p: Path, note = '') => `<span class="wwm-stamp" data-path="${p.id}"><span class="wwm-perf">${art(p.id, !note)}<span class="wwm-name">${esc(p.name)}</span>${note && `<span class="wwm-note">${esc(note).replace(/\bor .*/, '<span class="wwm-or">$&</span>')}</span>`}<span class="wwm-no">${p.no}</span></span></span>`;
 const BACK_ICON = '<svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7.5 2L3.5 6l4 4"/></svg>';
 /** A round cancellation mark with today's date, for the stamp once the answers have gone. */
 const postmark = () => {

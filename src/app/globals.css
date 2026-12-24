@@ -843,12 +843,14 @@ html.wwm-open, html.wwm-open body { overflow: clip; }
 .wwm-path [data-path='software'] .wwm-art { --h: 66%; --x: -20px; --y: 18px; }
 .wwm-path [data-path='automation'] .wwm-art { --h: 79%; --y: 12px; }
 .wwm-path [data-path='ai'] .wwm-art { --h: 90%; --x: 20px; --y: 8px; }
+.wwm-path [data-path='other'] .wwm-art { --h: 88%; --x: 104px; --y: 5px; }
 .wwm-paths { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 22px 0 0; }
 .wwm-path { height: 184px; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; transition: transform .4s var(--ease-out); rotate: var(--tilt, -1deg); }
 .wwm-path:nth-child(2) { --tilt: 1.2deg; } .wwm-path:nth-child(3) { --tilt: .8deg; } .wwm-path:nth-child(4) { --tilt: -.7deg; }
 .wwm-path:hover { transform: translateY(-4px) rotate(-1deg); }
 .wwm-path .wwm-stamp { height: 100%; }
 .wwm-path:not([data-go='other']) .wwm-note { max-width: 136px; text-wrap: balance; }
+.wwm-or { white-space: nowrap; }
 /* The fifth is a strip along the bottom, with its number at the right. */
 .wwm-path[data-go='other'] { --tilt: -.3deg; grid-column: 1 / -1; height: 88px; }
 .wwm-path[data-go='other'] .wwm-perf { --nx: 40; --ny: 6; display: grid; grid-template-columns: 1fr auto; align-content: center; padding-block: 0; }
@@ -909,11 +911,12 @@ html.wwm-open, html.wwm-open body { overflow: clip; }
   .wwm-paths { gap: 14px; } .wwm-path { height: 168px; } .wwm-path[data-go='other'] { height: 80px; }
   .wwm-path .wwm-perf { --nx: 14; --ny: 14; --r: 3.2px; padding: 16px 15px; }
   .wwm-path[data-go='other'] .wwm-perf { --nx: 28; }
-  .wwm-path .wwm-name { font-size: 24px; }
+  .wwm-path .wwm-name { font-size: 24px; } .wwm-or { white-space: normal; }
   .wwm-path .wwm-art { --h: 42%; --x: 5px; --y: 8px; }
   .wwm-path [data-path='software'] .wwm-art { --h: 43%; --x: -16px; --y: 9px; }
   .wwm-path [data-path='automation'] .wwm-art { --h: 51%; --y: 8px; }
   .wwm-path [data-path='ai'] .wwm-art { --h: 45%; --x: 7px; --y: 6px; }
+  .wwm-path [data-path='other'] .wwm-art { --h: 60%; --x: 60px; --y: 16px; }
   .wwm-head { gap: 14px; } .wwm-head .wwm-stamp { width: 92px; height: 66px; } .wwm-head [data-path='automation'] .wwm-name { font-size: 14.5px; }
   .wwm-head .wwm-art { --h: 54%; --x: 5px; --y: 5px; } .wwm-head [data-path='ai'] .wwm-art { --h: 72%; --x: 6px; }
   .wwm-head [data-path='other'] .wwm-name { font-size: 13px; } .wwm-head [data-path='other'] .wwm-no { font-size: 17px; }
@@ -921,6 +924,8 @@ html.wwm-open, html.wwm-open body { overflow: clip; }
   .wwm-top, .wwm-field, .wwm-check summary { font-size: 14px; }
   .wwm-field input, .wwm-field textarea { font-size: 16px; }
 }
+/* The narrowest phones have no room between the words and the number for the dice. */
+@media (max-width: 350px) { .wwm-path [data-path='other'] .wwm-art { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   .wwm[open], .wwm::backdrop, .wwm-body.turn > *, .wwm-postmark { animation: none; }
   .wwm-path, .wwm-tick::after { transition: none; } .wwm-path:hover { transform: none; }

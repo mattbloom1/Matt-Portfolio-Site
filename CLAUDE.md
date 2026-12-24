@@ -82,7 +82,7 @@ To move Playwright to a new version, change both that image tag in `checks.yml` 
 - "Work with me" popup: the paths, questions and answers are all in `src/lib/workWithMe.flow.json`, read by the popup (`src/lib/workWithMe.ts`) and by the mailer
   (`api/work-with-me.js`), so a question is changed in that one file.
   The old engravings on its stamps are `public/work-with-me/<path id>.webp` and `-s.webp` (phones and small stamps), listed in `ART` in `workWithMe.ts`: ink #141414 on
-  transparent, public domain art only. A path missing from `ART` stays plain text ("Something else" does until Matt picks its picture).
+  transparent, public domain art only.
   An answer with `say` opens a text box that has to be filled in; every "Something else" has one. Who it's for, when and budget are asked on every path and can't be skipped (Matt).
   Bots are stopped by Vercel BotID Basic (free, invisible, no keys): the popup wraps its own request (`initBotId`) and the mailer checks it before anything counts or is sent.
   The check only answers on Vercel, so prove a change to it on a preview or live, never locally. Any element with `data-work-with-me` opens it.
