@@ -937,3 +937,13 @@ html.wwm-open, html.wwm-open body { overflow: clip; }
   .wwm[open], .wwm::backdrop, .wwm-body.turn > *, .wwm-postmark { animation: none; }
   .wwm-path, .wwm-tick::after { transition: none; } .wwm-path:hover { transform: none; }
 }
+
+/* A project that is one live page (the EuroVan): it fills everything above the previous/next bar, and Close sits in the
+   middle of that bar. Nothing here scrolls, so a finger on the van turns the van and never gets stuck on the page. */
+.detail-live { overflow: hidden; }
+.live { height: 100%; background: #f4eee1; }
+.live iframe { display: block; width: 100%; height: 100%; border: 0; }
+.detail-live .detail-steps { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.detail-live .detail-step { justify-self: start; }
+.detail-live .detail-step.next { justify-self: end; }
+.detail-live .detail-close { position: static; min-height: 42px; padding: 8px 18px; white-space: nowrap; }

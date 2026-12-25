@@ -557,9 +557,10 @@ function parseRoute(): { id: SectionId | null; slug: string | null } {
   const id = (LEGACY[m?.[1] || ''] || m?.[1]) as SectionId | undefined;
   return id && SECTIONS.some((s) => s.id === id) ? { id, slug: (m![2] && SLUG_ALIAS[m![2]]) || m![2] || null } : { id: null, slug: null };
 }
+function stopLive(d: HTMLElement) { d.querySelector('[data-live]')?.replaceChildren(); }
 function enterInstant(id: SectionId | null, slug: string | null = null) {
   delete stage.dataset.detailOpen; // a leftover open project would keep the stamps hidden (blank page)
-  contentEl.querySelectorAll<HTMLElement>('.detail').forEach((d) => { d.hidden = true; });
+  contentEl.querySelectorAll<HTMLElement>('.detail').forEach((d) => { d.hidden = true; stopLive(d); });
   setModal(false);
   endIntro();
   gsap.killTweensOf([...stampEls.values(), contentEl]);
@@ -629,12 +630,23 @@ function setModal(on: boolean) {
   const behind: (HTMLElement | null)[] = [stampsEl, homeBtn, footerEl, ...contentEl.querySelectorAll<HTMLElement>('.panel-head, .panel-body > :not(.detail)')];
   behind.forEach((e) => { if (e) e.inert = on; });
 }
+/** A project that is a live page (the van): it runs only while it is open, so the Work list never downloads it or keeps it drawing. */
+const startLive = (d: HTMLElement) => {
+  const box = d.querySelector<HTMLElement>('[data-live]');
+  if (!box || box.firstChild) return;
+  const f = document.createElement('iframe');
+  f.title = box.dataset.label || '';
+  f.allow = 'autoplay; fullscreen';
+  f.src = box.dataset.live!;
+  box.append(f);
+};
 const sectionTitle = () => (active ? `${byId(active).label} · ${SITE.name}` : HOME_TITLE);
 const detailHash = (d: HTMLElement) => routePath(active, d.id.slice(2));
 const hideDetail = () => {
   const d = openDetail();
   if (!d) return false;
   d.hidden = true;
+  stopLive(d);
   setModal(false);
   delete stage.dataset.detailOpen;
   document.title = sectionTitle();
@@ -648,6 +660,7 @@ const showDetail = (d: HTMLElement, instant = false) => {
   if (body) { gsap.killTweensOf(body, 'y'); gsap.set(body, { clearProps: 'transform' }); }
   // Screen-wall posters are held back until their page opens, so the Work list doesn't download them.
   d.querySelectorAll<HTMLVideoElement>('video[data-poster]').forEach((v) => { v.poster = v.dataset.poster!; delete v.dataset.poster; });
+  startLive(d);
   d.hidden = false;
   setModal(true);
   stage.dataset.detailOpen = '1';
