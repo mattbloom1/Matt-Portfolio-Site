@@ -1,0 +1,15 @@
+{
+  "sha": "ae2b67b70e75b9d40ec6b95e39fad9a70f6f3356",
+  "branch": "claude/eurovan-van-only",
+  "ok": true,
+  "failures": [],
+  "notes": [
+    "chromium 768: turned from -0.78, 0.12 to -1.25, -0.04"
+  ],
+  "screenshots": [
+    "chromium-768-open.jpg",
+    "chromium-768-turned.jpg",
+    "chromium-768-inside.jpg",
+    "chromium-768-pieces.jpg"
+  ]
+}
