@@ -1,0 +1,15 @@
+{
+  "sha": "ae2b67b70e75b9d40ec6b95e39fad9a70f6f3356",
+  "branch": "claude/eurovan-van-only",
+  "ok": true,
+  "failures": [],
+  "notes": [
+    "webkit 390: turned from -0.78, 0.12 to -1.62, -0.04"
+  ],
+  "screenshots": [
+    "webkit-390-open.jpg",
+    "webkit-390-turned.jpg",
+    "webkit-390-inside.jpg",
+    "webkit-390-pieces.jpg"
+  ]
+}
