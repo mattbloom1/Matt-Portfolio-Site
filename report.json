@@ -1,0 +1,15 @@
+{
+  "sha": "ae2b67b70e75b9d40ec6b95e39fad9a70f6f3356",
+  "branch": "claude/eurovan-van-only",
+  "ok": true,
+  "failures": [],
+  "notes": [
+    "chromium 375: turned from -0.78, 0.12 to -1.52, -0.04"
+  ],
+  "screenshots": [
+    "chromium-375-open.jpg",
+    "chromium-375-turned.jpg",
+    "chromium-375-inside.jpg",
+    "chromium-375-pieces.jpg"
+  ]
+}
