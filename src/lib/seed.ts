@@ -489,25 +489,8 @@ export const SEED_PROJECTS: Project[] = [
     role: '3D modeling, design & development',
     year: 2026,
     summary: 'My 2003 VW EuroVan as a 3D model you can walk around in the browser. Open the doors, raise the pop top, change the paint and the time of day, or pull the camper build apart piece by piece. I modeled it in Blender to plan the interior.',
-    heroImage: asset('/projects/eurovan/cover.webp'),
     cover: asset('/projects/eurovan/cover.webp'),
-    stack: { Framework: ['three.js', 'JavaScript'], Hosting: ['GitHub Pages'] },
-    kit: {
-      sections: [
-        { title: 'The interior', note: 'Birch ply closets, a kitchen faced in red linoleum, and a bench that slides out into the bed. A desk folds out of the counter.', cols: 2, images: [
-          { src: asset('/projects/eurovan/kit/from-tailgate.webp'), alt: 'Looking forward from the tailgate: birch closets on the left, a plaid bench on the right' },
-          { src: asset('/projects/eurovan/kit/kitchen.webp'), alt: 'The kitchen: a small sink, a wood counter and red cabinets with the drawer open' },
-          { src: asset('/projects/eurovan/kit/bed-night.webp'), alt: 'The bed made up at night with the strip light on' },
-          { src: asset('/projects/eurovan/kit/dash.webp'), alt: 'The dash and front seats from above the driver’s seat' },
-        ] },
-        { title: 'The pop top', cols: 2, images: [
-          { src: asset('/projects/eurovan/kit/roof-closed.webp'), alt: 'The silver EuroVan with its roof down' },
-          { src: asset('/projects/eurovan/kit/roof-open.webp'), alt: 'The same van with the pop top raised' },
-        ] },
-      ],
-    },
-    href: 'https://mattbloom1.github.io/eurovan-viewer/',
-    linkLabel: 'Open the van',
+    live: { src: 'https://mattbloom1.github.io/eurovan-viewer/?full', label: 'The EuroVan in 3D. Drag to look around and click to open things.' },
   }),
   p('CU Skate Forge', 'Projects', {
     tag: 'Community',

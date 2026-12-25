@@ -42,6 +42,8 @@ export interface Project {
   title: string; slug: string; summary?: string; featured?: boolean; year?: number;
   disciplines?: string[]; /** Extra filter chips this project also appears under (the first discipline or `tag` stays its main one). */ alsoTags?: string[]; role?: string; heroImage?: string; /** Card cover; falls back to heroImage */ cover?: string; images?: string[]; imageAlts?: string[]; accent?: string;
   videoUrl?: string; href?: string; linkLabel?: string;
+  /** A live page that fills the project page by itself, in place of the picture, text and sections. Loaded only while the project is open (engine.ts). */
+  live?: { src: string; label: string };
   /** Which part of a tall cover the 4:5 crop keeps; the middle by default. */
   focus?: 'top';
   /** Kept in the data but not shown anywhere until it has content. */
@@ -225,19 +227,26 @@ function workViews(items: Project[], noun: string, defaultMeta: string) {
       <span class="card-img${cardCover(p) ? ' has-img' : ''}" style="--c:${safeColor(p.accent) || accents[i % accents.length]}">${photo(p, i)}</span>
       <span class="card-cap"><span class="card-name">${esc(p.title)}</span><span class="card-sub">${esc(roleYear(p))}</span></span>
     </a>`;
-  const stepper = (p: Project) => {
+  const stepper = (p: Project, middle = '') => {
     const sib = items;
-    if (sib.length < 2) return '';
+    if (sib.length < 2) return middle;
     const k = sib.findIndex((q) => q.slug === p.slug);
     const prev = sib[(k - 1 + sib.length) % sib.length], next = sib[(k + 1) % sib.length];
-    return `<nav class="detail-steps" aria-label="Other ${noun}s"><button type="button" class="detail-step prev" data-step="d-${esc(prev.slug)}" aria-label="Previous ${noun}: ${esc(prev.title)}"><span class="step-dir">previous</span></button><button type="button" class="detail-step next" data-step="d-${esc(next.slug)}" aria-label="Next ${noun}: ${esc(next.title)}"><span class="step-dir">next</span></button></nav>`;
+    return `<nav class="detail-steps" aria-label="Other ${noun}s"><button type="button" class="detail-step prev" data-step="d-${esc(prev.slug)}" aria-label="Previous ${noun}: ${esc(prev.title)}"><span class="step-dir">previous</span></button>${middle}<button type="button" class="detail-step next" data-step="d-${esc(next.slug)}" aria-label="Next ${noun}: ${esc(next.title)}"><span class="step-dir">next</span></button></nav>`;
   };
   const galleryHtml = (p: Project) => {
     const shots = (p.images || []).map((u, k) => ({ u, alt: (p.imageAlts || [])[k] || `${p.title} mockup` })).filter(({ u }) => safeUrl(u));
     if (!shots.length) return '';
     return `<div class="detail-gallery">${shots.map(({ u, alt }) => `<figure class="gimg"${ratioFor(u)}><img src="${esc(encodeURI(safeUrl(u)))}"${dimsFor(u)} alt="${esc(alt)}" loading="lazy" decoding="async"></figure>`).join('')}</div>`;
   };
-  const detail = (p: Project, i: number) => `
+  // Close sits in the bottom bar here: the live page keeps its own buttons in its top corners.
+  const liveDetail = (p: Project) => `
+    <div class="detail detail-live" id="d-${esc(p.slug)}" role="dialog" aria-modal="true" aria-label="${esc(p.title)}" hidden>
+      <h1 class="sr-only" tabindex="-1">${esc(p.title)}</h1>
+      <div class="live" data-live="${esc(safeUrl(p.live!.src))}" data-label="${esc(p.live!.label)}"></div>
+      ${stepper(p, `<button type="button" class="detail-close" data-close aria-label="Close details">Close ${X_ICON}</button>`)}
+    </div>`;
+  const detail = (p: Project, i: number) => safeUrl(p.live?.src) ? liveDetail(p) : `
     <div class="detail" id="d-${esc(p.slug)}"${(p.extras?.cursorIcons || []).length ? ` data-icon-cursor="${esc(JSON.stringify(p.extras!.cursorIcons!.filter((u) => safeUrl(u)).map((u) => encodeURI(safeUrl(u)))))}"` : ''} role="dialog" aria-modal="true" aria-label="${esc(p.title)}" hidden>
       <button type="button" class="detail-close" data-close aria-label="Close details">Close ${X_ICON}</button>
       ${stepper(p)}

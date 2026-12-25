@@ -48,6 +48,9 @@ npm run build      # static site in out/ (prebuild makes image variants and sync
 - Fails too if the browser's Back or Forward leaves the wrong page on screen (home, Work, a project, About; both engines, 1440 and 390).
 - Screenshots (JPEG, day theme) of each page at each size, one per screenful top to bottom (`-1.jpg`, `-2.jpg`, ... up to 8),
   plus `report.json` (sha, failures, file list).
+- A second set of jobs runs `scripts/check/van.mjs` on the EuroVan page, which is one live 3D page in a frame (`live` in `seed.ts`, from the `eurovan-viewer` repo; `?full` tells the viewer that the frame is the whole page, so every drag and the wheel belong to the van):
+  it opens it from Work, lowers the roof, turns the van, looks at Inside and Pieces, and leaves by Close, Next and Back. It fails if the van doesn't load or answer, or if the viewer shows the game.
+  One job per size (Chromium 1440, 768, 390, 375; WebKit 1440, 390, 375). The pictures are at `refs/ci/van/<branch>/<browser>-<width>`, read the same way as below. This is the only place a Claude session can see the van drawn.
 
 Screenshots are kept in two places:
 - The run's `screenshots` artifact (Actions tab), for people.
@@ -63,7 +66,7 @@ Screenshots are kept in two places:
 To run the checks yourself: `npm run build && npm i --no-save playwright@1.65.1 && npx playwright install chromium webkit && node scripts/check/run.mjs`
 (results in `check-results/`).
 In GitHub Actions the job runs inside `mcr.microsoft.com/playwright:v1.65.1-noble`, which already has the browsers.
-To move Playwright to a new version, change both that image tag in `checks.yml` and `playwright@` in both places.
+To move Playwright to a new version, change that image tag and `playwright@` in both jobs of `checks.yml`, and `playwright@` above.
 
 ## Change -> live, start to finish
 1. Branch from `main`, commit, push.
