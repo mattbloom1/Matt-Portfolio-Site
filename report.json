@@ -1,0 +1,15 @@
+{
+  "sha": "61bdf37cd1764d29e7cc8f832566726937f5d28f",
+  "branch": "main",
+  "ok": true,
+  "failures": [],
+  "notes": [
+    "chromium 390: turned from -0.78, 0.12 to -1.50, -0.04"
+  ],
+  "screenshots": [
+    "chromium-390-open.jpg",
+    "chromium-390-turned.jpg",
+    "chromium-390-inside.jpg",
+    "chromium-390-pieces.jpg"
+  ]
+}
