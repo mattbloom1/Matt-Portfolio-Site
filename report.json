@@ -1,0 +1,15 @@
+{
+  "sha": "ae2b67b70e75b9d40ec6b95e39fad9a70f6f3356",
+  "branch": "claude/eurovan-van-only",
+  "ok": true,
+  "failures": [],
+  "notes": [
+    "chromium 1440: turned from -0.80, 0.07 to -1.33, -0.04"
+  ],
+  "screenshots": [
+    "chromium-1440-open.jpg",
+    "chromium-1440-turned.jpg",
+    "chromium-1440-inside.jpg",
+    "chromium-1440-pieces.jpg"
+  ]
+}
