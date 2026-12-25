@@ -488,11 +488,9 @@ export const SEED_PROJECTS: Project[] = [
     slug: 'eurovan', tag: 'Apps', alsoTags: ['Websites'],
     role: '3D modeling, design & development',
     year: 2026,
-    summary: 'My 2003 VW EuroVan as a 3D model you can walk around in the browser. Open the doors, raise the pop top, change the paint and the time of day, or pull the camper build apart piece by piece. I modeled it in Blender to plan the interior, and now there is a game in it.',
+    summary: 'My 2003 VW EuroVan as a 3D model you can walk around in the browser. Open the doors, raise the pop top, change the paint and the time of day, or pull the camper build apart piece by piece. I modeled it in Blender to plan the interior.',
     heroImage: asset('/projects/eurovan/cover.webp'),
     cover: asset('/projects/eurovan/cover.webp'),
-    images: ['macbook-home', 'macbook-game', 'phones'].map((n) => asset(`/websites/eurovan/${n}.webp`)),
-    imageAlts: ['The EuroVan viewer’s opening screen on a laptop, the van parked by a mountain lake', 'Last Campsite on a laptop: fighting off Bear 12 beside the van at night', 'Three phones: the van’s kitchen, the camper build pulled apart, and the Last Campsite start sheet'],
     stack: { Framework: ['three.js', 'JavaScript'], Hosting: ['GitHub Pages'] },
     kit: {
       sections: [
@@ -505,12 +503,6 @@ export const SEED_PROJECTS: Project[] = [
         { title: 'The pop top', cols: 2, images: [
           { src: asset('/projects/eurovan/kit/roof-closed.webp'), alt: 'The silver EuroVan with its roof down' },
           { src: asset('/projects/eurovan/kit/roof-open.webp'), alt: 'The same van with the pop top raised' },
-        ] },
-        { title: 'Last Campsite', note: 'Seven nights in the van. After dark, raccoons, porcupines and eventually a bear come for the cooler. You have a frying pan, whatever camping gear you picked up along the way, and the van’s horn and high beams, which drain the battery. Lose the trip and you start over with new gear unlocked.', cols: 2, images: [
-          { src: asset('/projects/eurovan/kit/game-crag.webp'), alt: 'Night 4 at the crag, porcupines closing in on the cooler' },
-          { src: asset('/projects/eurovan/kit/game-bear.webp'), alt: 'Night 7 in the ski lot against Bear 12' },
-          { src: asset('/projects/eurovan/kit/game-map.webp'), alt: 'A topo map with three places to camp next' },
-          { src: asset('/projects/eurovan/kit/game-free-box.webp'), alt: 'The free box: pick a speaker, a French press or rock skis' },
         ] },
       ],
     },
