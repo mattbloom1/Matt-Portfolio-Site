@@ -1,0 +1,15 @@
+{
+  "sha": "61bdf37cd1764d29e7cc8f832566726937f5d28f",
+  "branch": "main",
+  "ok": true,
+  "failures": [],
+  "notes": [
+    "chromium 768: turned from -0.78, 0.12 to -1.25, -0.04"
+  ],
+  "screenshots": [
+    "chromium-768-open.jpg",
+    "chromium-768-turned.jpg",
+    "chromium-768-inside.jpg",
+    "chromium-768-pieces.jpg"
+  ]
+}
