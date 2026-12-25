@@ -490,7 +490,7 @@ export const SEED_PROJECTS: Project[] = [
     year: 2026,
     summary: 'My 2003 VW EuroVan as a 3D model you can walk around in the browser. Open the doors, raise the pop top, change the paint and the time of day, or pull the camper build apart piece by piece. I modeled it in Blender to plan the interior.',
     cover: asset('/projects/eurovan/cover.webp'),
-    live: { src: 'https://mattbloom1.github.io/eurovan-viewer/#explore', label: 'The EuroVan in 3D. Drag to look around and click to open things.' },
+    live: { src: 'https://mattbloom1.github.io/eurovan-viewer/?full', label: 'The EuroVan in 3D. Drag to look around and click to open things.' },
   }),
   p('CU Skate Forge', 'Projects', {
     tag: 'Community',

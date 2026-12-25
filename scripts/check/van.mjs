@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * The EuroVan page is one live 3D page in a frame (`live` in src/lib/seed.ts), so it gets a check of its own: this opens it from
- * the Work page with 3D drawn in software, turns the van, presses one of its controls, and leaves by Close, Next and Back.
+ * the Work page with 3D drawn in software, turns the van, lowers its roof, looks at the inside and the pieces, and leaves by
+ * Close, Next and Back.
  * It fails if the van doesn't load or answer, if dragging it moves the page, if it is still running once the project is
  * closed, or if the game is showing. Drawing 3D without a graphics card is slow, so it runs beside run.mjs as its own job.
  *
@@ -44,17 +45,28 @@ async function check(browser, name, w, h, base) {
     await page.waitForFunction(() => !('boot' in document.documentElement.dataset));
     if (await frames()) fail('the van is already running on the Work page');
     const van = await open();
-    await van.waitForFunction(() => { const no = document.querySelector('#nogl'); return window.van?.mode === 'explore' || (no && !no.hidden); });
+    await van.waitForFunction(() => { const no = document.querySelector('#nogl'); return (window.van && !window.van.busy) || (no && !no.hidden); });
     if (await van.evaluate(() => !document.querySelector('#nogl').hidden)) { await shoot('no-3d'); throw new Error('this browser could not draw the van'); }
     const settle = (n) => van.evaluate((k) => new Promise((done) => { const f = () => (--k < 0 ? done() : requestAnimationFrame(f)); f(); }), n);
-    await settle(12);
+    // the roof goes up and the camera comes in before anything is pressed
+    await van.waitForFunction(() => { const { E } = window.van, { open, goal } = E.van; return goal.PopTop === 1 && open.PopTop === 1 && open.Slider === 1 && !E.blend; });
+    await settle(6);
     await shoot('open');
 
     const box = await page.locator('#d-eurovan iframe').boundingBox();
     const bar = await page.locator('#d-eurovan .detail-steps').boundingBox();
     if (box.x || box.y || Math.abs(box.width - w) > 1 || Math.abs(box.y + box.height - bar.y) > 1 || Math.abs(bar.y + bar.height - h) > 1) fail(`the van does not fill the page above the bar (${JSON.stringify({ box, bar })})`);
-    const game = await van.evaluate(() => [...document.querySelectorAll('[data-go="play"]')].map((b) => b.textContent.trim()).concat(document.body.textContent.match(/campsite|go camping|raccoon/gi) || []));
+    const game = await van.evaluate(() => document.documentElement.outerHTML.match(/campsite|camping|raccoon|data-go="play"/gi) || []);
     if (game.length) fail(`the game is showing: ${game.join(', ')}`);
+
+    // From here on, a smaller picture and no glides between views: without a graphics card each frame takes seconds.
+    await van.evaluate(() => { const { E } = window.van; E.scale = innerWidth > 1000 ? 0.5 : 0.7; E.resize(); window.van.calm = true; });
+    const press = (l) => l[w < 1000 ? 'tap' : 'click']();
+    await van.waitForFunction(() => window.van.view.marks.some((m) => m.on && m.act === 'PopTop'));
+    const roof = await van.evaluate(() => { const m = window.van.view.marks.find((k) => k.on && k.act === 'PopTop'); return [m.x, m.y]; });
+    if (w < 1000) await page.touchscreen.tap(...roof); else await page.mouse.click(...roof);
+    await settle(4);
+    if (await van.evaluate(() => window.van.E.van.goal.PopTop) !== 0) fail('pressing the roof did not lower it');
 
     // Turn the van: a finger on touch screens, the mouse elsewhere. The page itself must stay where it is.
     const look = () => van.evaluate(() => { const { yaw, pitch } = window.van.orbit.now; return { yaw, pitch }; });
@@ -75,17 +87,21 @@ async function check(browser, name, w, h, base) {
     const now = await look();
     notes.push(`${where}: turned from ${was.yaw.toFixed(2)}, ${was.pitch.toFixed(2)} to ${now.yaw.toFixed(2)}, ${now.pitch.toFixed(2)}`);
     if (Math.abs(now.yaw - was.yaw) < 0.05) fail('dragging did not turn the van');
+    if (Math.abs(now.pitch - was.pitch) < 0.05) fail('dragging up did not tilt the view');
     const moved = await page.evaluate(() => [scrollX, scrollY, ...[...document.querySelectorAll('.content, #d-eurovan')].map((e) => e.scrollTop)]);
     if (moved.some((n, i) => n && i !== 2)) fail(`dragging the van scrolled the page (${moved})`); // the third is where the Work list was left
-    const roof = van.locator('.dock button', { hasText: 'Roof' });
-    const up = await roof.getAttribute('aria-pressed');
-    await roof[w < 1000 ? 'tap' : 'click']();
-    await settle(12);
-    if (await roof.getAttribute('aria-pressed') === up) fail('pressing Roof did nothing');
     await shoot('turned');
 
-    // Escape inside the van leads to its own front page.
-    if (w === 1440 || w === 390) { await van.locator('#stage').press('Escape'); await van.waitForFunction(() => window.van.mode === 'home'); await settle(12); await shoot('front'); }
+    for (const view of ['inside', 'pieces']) {
+      await press(van.locator(`[data-go="${view}"]`));
+      await van.waitForFunction((v) => window.van.mode === v && !window.van.busy, view);
+      await settle(view === 'pieces' ? 40 : 14); // the pieces drift into place
+      await shoot(view);
+    }
+    // Escape inside the van leads back to the outside of it, not out of the project.
+    await van.locator('#stage').press('Escape');
+    await van.waitForFunction(() => window.van.mode === 'outside');
+    if (path() !== PAGE) fail(`Escape inside the van went to ${path()}`);
 
     await page.locator('#d-eurovan [data-close]').click();
     await page.waitForURL('**/work/');
