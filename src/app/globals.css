@@ -40,10 +40,15 @@ html[data-boot] *, html[data-boot] *::before, html[data-boot] *::after { transit
 .stamp {
   position: absolute; display: block; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto;
   will-change: transform; -webkit-tap-highlight-color: transparent;
+  --lift: 0 12px 28px .9cqw rgba(0,0,0,.26);
 }
+/* The soft shadow is a box-shadow on a box just inside the perforations (--lift), not a drop-shadow filter: Safari on a Mac cuts a
+   blurred filter off in a straight line at the edge of a moving or tilted stamp. Only the thin contact shadow is a filter. */
+.stamp-art { display: block; position: relative; container-type: inline-size; transition: opacity .35s; }
+.stamp-art::before { content: ''; position: absolute; inset: 1.8cqw; box-shadow: var(--lift); pointer-events: none; } /* the perforations are 1.8% of the width deep */
 .stamp img {
-  display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none;
-  filter: drop-shadow(1px 2px 1px rgba(0,0,0,.28)) drop-shadow(0 12px 14px rgba(0,0,0,.26));
+  display: block; position: relative; width: 100%; height: auto; user-select: none; -webkit-user-drag: none;
+  filter: drop-shadow(1px 2px 1px rgba(0,0,0,.28));
 }
 .stamp::after { /* lifted corner */
   content: ''; position: absolute; right: 0; bottom: 0; width: 22%; height: 18%; pointer-events: none;
@@ -57,8 +62,7 @@ html[data-boot] *, html[data-boot] *::before, html[data-boot] *::after { transit
 .stamp[hidden] { display: none; }
 /* Section pages dim every stamp but the current one. While the stamps travel between home and a page (data-moving)
    nothing is dimmed and the labels hide, as they would be light on light mid-flight; both fade in once they land. */
-.stamp img { transition: opacity .35s; }
-.stage:not([data-moving]) .stamps[data-mode='mini'] .stamp:not([aria-current]) img { opacity: .6; }
+.stage:not([data-moving]) .stamps[data-mode='mini'] .stamp:not([aria-current]) .stamp-art { opacity: .6; }
 .stage[data-moving] .stamp .tag { opacity: 0 !important; }
 /* stand-in for the dark title block while it wipes in or out (engine.ts columnCurtain) */
 .column-curtain { position: absolute; z-index: 2; pointer-events: none; }
@@ -131,7 +135,7 @@ html[data-boot] *, html[data-boot] *::before, html[data-boot] *::after { transit
   .content { padding: 12px 14px 24px; }
   .lead { font-size: 24px; }
 }
-@media (prefers-reduced-motion: reduce) { .stamp img { filter: drop-shadow(0 6px 8px rgba(0,0,0,.25)); } }
+@media (prefers-reduced-motion: reduce) { .stamp { --lift: 0 6px 16px .9cqw rgba(0,0,0,.25); } .stamp img { filter: none; } }
 [hidden] { display: none !important; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 
@@ -162,7 +166,8 @@ html[data-boot] *, html[data-boot] *::before, html[data-boot] *::after { transit
 .stamp { touch-action: pinch-zoom; }
 .stamps[data-mode='nav'] .stamp:hover, .stamps[data-mode='nav'] .stamp:focus-visible { z-index: 10; }
 .stamp.held { z-index: 20; cursor: grabbing; }
-.stamp.held img { filter: drop-shadow(2px 4px 3px rgba(0,0,0,.25)) drop-shadow(0 24px 24px rgba(0,0,0,.3)); }
+.stamp.held { --lift: 0 24px 48px .9cqw rgba(0,0,0,.3); }
+.stamp.held img { filter: drop-shadow(2px 4px 3px rgba(0,0,0,.25)); }
 
 /* labels under the mini stamps on detail pages */
 .stamps[data-mode='mini'] .stamp .tag { display: block; opacity: .9; font-size: 12px; letter-spacing: .12em; transform: translate(-50%, 6px); pointer-events: none; }
@@ -227,10 +232,13 @@ body:has(#stage[data-state='page']) .footer { opacity: 0; pointer-events: none; 
 .card:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
 /* project detail overlay */
-.detail { position: fixed; inset: 0; z-index: 6; overflow-y: auto; background: var(--paper); color: var(--ink); }
+/* It always covers the whole window: the words and pictures scroll in .detail-scroll, with the previous/next bar under them. Close and the bar are
+   placed in it, never fixed inside something that scrolls: Safari cut the fixed bar off there, and the Work page showed where it should have been. */
+.detail { position: fixed; inset: 0; z-index: 6; display: flex; flex-direction: column; overflow: hidden; background: var(--paper); color: var(--ink); }
+.detail-scroll { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .detail[hidden] { display: none; }
-.detail-close { position: fixed; top: 20px; right: 28px; z-index: 7; font: 500 16px var(--mono); letter-spacing: .14em; text-transform: lowercase; background: var(--paper); color: var(--ink); border: 1px solid var(--ink); padding: 10px 14px; cursor: pointer; }
-.detail-steps { position: fixed; left: 0; right: 0; bottom: 0; z-index: 7; display: flex; justify-content: space-between; gap: 12px; }
+.detail-close { position: absolute; top: 20px; right: 28px; z-index: 7; font: 500 16px var(--mono); letter-spacing: .14em; text-transform: lowercase; background: var(--paper); color: var(--ink); border: 1px solid var(--ink); padding: 10px 14px; cursor: pointer; }
+.detail-steps { order: 1; flex: none; display: flex; justify-content: space-between; gap: 12px; }
 .detail-step { pointer-events: auto; background: var(--paper); color: var(--ink); border: 1px solid var(--ink); border-radius: 999px; cursor: pointer; font: inherit; }
 .detail-step:hover { background: var(--ink); color: var(--paper); }
 .step-dir { font: 500 16px var(--mono); letter-spacing: .14em; text-transform: lowercase; }
@@ -382,13 +390,12 @@ body:has(#stage[data-state='page']) .footer { opacity: 0; pointer-events: none; 
 /* backdrop-filter on .panel made it the containing block for the fixed project overlay, so on phones the overlay (and its close button) sat at the panel's scrolled position instead of the viewport. Drop it while a project is open. */
 .stage[data-detail-open] .panel { backdrop-filter: none; -webkit-backdrop-filter: none; }
 .stage[data-detail-open] .content { overflow: hidden; }
-.detail { overscroll-behavior: contain; }
 
 /* Phones: the blend-mode corner shading and the heavy shadow get clipped to a hard edge on tilted stamps, so keep both simple. */
 @media (max-width: 639px) {
   .stamp::after { mix-blend-mode: normal; background: linear-gradient(135deg, rgba(0,0,0,0) 48%, rgba(0,0,0,.1) 100%); }
-  .stamp img { filter: drop-shadow(0 3px 4px rgba(0,0,0,.25)); }
-  .stamp { will-change: auto; }
+  .stamp { --lift: 0 3px 8px .9cqw rgba(0,0,0,.25); will-change: auto; }
+  .stamp img { filter: none; }
 }
 
 /* programmatic focus on the section heading shouldn't draw a box (it is not a control) */
@@ -474,7 +481,8 @@ html.lb-open, html.lb-open body { overflow: clip; }
 :root[data-theme='night'] .stage[data-state='page'] .panel-head { background: #0a0b0e; color: var(--ink); }
 :root[data-theme='night'] .drawing { filter: invert(1); } /* charcoal strokes flip to chalk; the emailed doodle still flattens onto light paper */
 :root[data-theme='night'] .grain { mix-blend-mode: screen; opacity: .08; }
-:root[data-theme='night'] .stamp img { filter: drop-shadow(1px 2px 1px rgba(0,0,0,.5)) drop-shadow(0 12px 14px rgba(0,0,0,.55)); }
+:root[data-theme='night'] .stamp { --lift: 0 12px 28px .9cqw rgba(0,0,0,.55); }
+:root[data-theme='night'] .stamp img { filter: drop-shadow(1px 2px 1px rgba(0,0,0,.5)); }
 :root[data-theme='night'] .filmstrip { --fs-hole: #ece9e2; }
 :root[data-theme='night'] .icon-cursor, :root[data-theme='night'] .icon-stamp { filter: invert(1); } /* black icon strokes flip to white */
 :root[data-theme='night'] .icon-stamp { mix-blend-mode: screen; }
@@ -508,7 +516,6 @@ html, body, .panel, .footer { transition: background-color .5s ease, color .5s e
 /* Project detail: prev/next live in a solid bar below the scroller, so they never sit on top of the text or the "built with" list. */
 .detail-steps { padding: 9px clamp(16px, 3vw, 40px) calc(9px + env(safe-area-inset-bottom, 0px)); background: var(--paper); border-top: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); pointer-events: auto; }
 .detail-step { min-height: 42px; padding: 8px 20px; }
-.detail:has(.detail-steps) { bottom: calc(61px + env(safe-area-inset-bottom, 0px)); }
 .detail-inner { padding-bottom: 56px; }
 /* scoped to the project overlay so the Posters and Photography galleries keep their own, smaller section spacing */
 .detail .detail-gallery { padding-bottom: 72px; }
@@ -886,6 +893,8 @@ html.wwm-open, html.wwm-open body { overflow: clip; }
 .wwm-say { padding: 0 4px 0 36px; }
 .wwm-next[aria-disabled='true'] { opacity: .5; cursor: default; }
 .wwm-status { margin: 12px 0 0; font-style: italic; } .wwm-status:empty { display: none; } .wwm-status:has(+ .wwm-next) { margin: 0 0 14px; }
+.wwm-end { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.wwm-again { font: 500 16px var(--mono); letter-spacing: .12em; text-transform: lowercase; color: inherit; background: none; border: 0; padding: 0 0 0 8px; min-height: 44px; cursor: pointer; }
 .wwm-check { margin: 0 0 18px; }
 .wwm-check summary { cursor: pointer; font: 500 16px/44px var(--mono); letter-spacing: .1em; text-transform: lowercase; }
 .wwm-check dl { margin: 0; } .wwm-check dl > div { padding: 10px 0; border-top: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); }
@@ -924,7 +933,7 @@ html.wwm-open, html.wwm-open body { overflow: clip; }
   .wwm-head .wwm-art { --h: 54%; --x: 5px; --y: 5px; } .wwm-head [data-path='ai'] .wwm-art { --h: 62%; --x: 4px; }
   .wwm-head [data-path='other'] .wwm-name { font-size: 13px; } .wwm-head [data-path='other'] .wwm-no { font-size: 17px; }
   .wwm-row { font-size: 18px; }
-  .wwm-top, .wwm-field, .wwm-check summary { font-size: 14px; }
+  .wwm-top, .wwm-field, .wwm-check summary, .wwm-again { font-size: 14px; }
   .wwm-field input, .wwm-field textarea { font-size: 16px; }
 }
 /* The narrowest phones have no room between the words and the number for the dice, and less of it on the right-hand stamps. */
@@ -940,10 +949,9 @@ html.wwm-open, html.wwm-open body { overflow: clip; }
 
 /* A project that is one live page (the EuroVan): it fills everything above the previous/next bar, and Close sits in the
    middle of that bar. Nothing here scrolls, so a finger on the van turns the van and never gets stuck on the page. */
-.detail-live:has(.detail-steps) { bottom: 0; display: flex; flex-direction: column; overflow: hidden; }
 .live { flex: 1; min-height: 0; background: #f4eee1; }
 .live iframe { display: block; width: 100%; height: 100%; border: 0; }
-.detail-live .detail-steps { position: static; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.detail-live .detail-steps { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
 .detail-live .detail-step { justify-self: start; }
 .detail-live .detail-step.next { justify-self: end; }
 .detail-live .detail-close { position: static; min-height: 42px; padding: 8px 18px; white-space: nowrap; }

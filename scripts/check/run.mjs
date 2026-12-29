@@ -50,7 +50,7 @@ async function visit(context, base, path, where) {
 
 /** How far the page (or the box it scrolls in) can be pushed sideways, in px. */
 const sidewaysBy = (page) => page.evaluate(() => {
-  const inner = [...document.querySelectorAll('.content, .detail:not([hidden]), [data-check-scroller]')].map((el) => el.scrollWidth - el.clientWidth);
+  const inner = [...document.querySelectorAll('.content, .detail:not([hidden]), .detail:not([hidden]) .detail-scroll, [data-check-scroller]')].map((el) => el.scrollWidth - el.clientWidth);
   window.scrollTo(10000, 0); const x = scrollX; window.scrollTo(0, 0);
   return Math.max(0, x, ...inner);
 }).catch(() => 0);
@@ -89,11 +89,23 @@ async function checkHistory(context, base, where) {
   await page.close();
 }
 
+/** Where the page behind an open project can be seen, as points of the window that the project doesn't cover. */
+const showsThrough = (page) => page.evaluate(() => {
+  const d = document.querySelector('.detail:not([hidden])'), seen = [];
+  if (!d) return seen;
+  for (const fx of [0.01, 0.25, 0.5, 0.75, 0.99]) for (let y = 2; y < innerHeight; y += 20) {
+    if (!d.contains(document.elementFromPoint(innerWidth * fx, y))) seen.push(`${Math.round(innerWidth * fx)},${y}`);
+  }
+  const bar = d.querySelector('.detail-steps')?.getBoundingClientRect();
+  if (bar && Math.abs(bar.bottom - innerHeight) > 1) seen.push(`the previous/next bar ends at ${Math.round(bar.bottom)} of ${innerHeight}`);
+  return seen;
+});
+
 const fileName = (path) => path === '/' ? 'home' : path.replace(/^\/|\/$/g, '').replace(/\//g, '--');
 
 /** Scrolls through one open page, runs the layout checks on it and saves its screenshots. */
 async function inspect(page, errors, where, base_, viewH) {
-  // The page scrolls inside a panel (.content, or .detail on project pages), not the window. Find the biggest
+  // The page scrolls inside a panel (.content, or .detail-scroll on project pages), not the window. Find the biggest
   // scrolling box, step through it once so lazy images load, then check it and the window for sideways scroll.
   const box = await page.evaluate(() => {
     const els = [...document.querySelectorAll('*')].filter((e) => {
@@ -112,8 +124,18 @@ async function inspect(page, errors, where, base_, viewH) {
   const scrollH = box ? box.scrollH : await page.evaluate(() => document.documentElement.scrollHeight);
   const clientH = box ? box.clientH : viewH;
   for (let y = 0; y < scrollH; y += clientH * 0.8) { await scrollTo(y); await page.waitForTimeout(150); }
+  // An open project covers the whole window: scrolled to the end, in a smaller window, and back at the top.
+  const covered = async (when) => { const seen = await showsThrough(page); if (seen.length) fail(where, `the page behind shows through ${when}: ${seen.slice(0, 4).join(' / ')}`); };
+  await covered('at the end');
+  if (await page.locator('.detail:not([hidden])').count()) {
+    const size = page.viewportSize();
+    await page.setViewportSize({ width: size.width, height: size.height - 150 }); await page.waitForTimeout(150);
+    await covered('in a smaller window');
+    await page.setViewportSize(size);
+  }
   await scrollTo(0);
   await page.waitForTimeout(1500);
+  await covered('at the top');
   // The home page's stamps fly in when it opens, and a slow machine can still be mid-flight here.
   // Wait until no stamp has moved for 250ms, so the shot shows where they land.
   const settled = await page.evaluate(async () => {
@@ -399,7 +421,27 @@ async function checkWorkWithMe(context, base, where, base_, everyShot, phone) {
     await shoot('night-start');
     await page.keyboard.press('Escape');
     // Closing steps the browser back over the popup's own entry. Let that finish, or it undoes the page change below.
-    await page.waitForFunction(() => !document.querySelector('dialog.wwm').open && !history.state?.workWithMe, null, { timeout: 5000 });
+    const closed = () => page.waitForFunction(() => !document.querySelector('dialog.wwm').open && !history.state?.workWithMe, null, { timeout: 5000 });
+    await closed();
+    // "Start over" on the last step: back to the stamps with nothing kept, for the same stamp or another one.
+    await page.evaluate(() => { document.documentElement.dataset.theme = 'day'; });
+    await ask.press('Enter'); while (await popup.locator('.wwm-back').isVisible()) await popup.locator('.wwm-back').click();
+    const [site, siteSteps] = walks()[0];
+    const toLast = async () => { await popup.locator(`[data-go="${site.id}"]`).click(); for (const step of siteSteps) { await asks(FLOW.questions[step[0]].ask); await answer(step); } await asks('Where should I write back?'); };
+    await toLast();
+    await popup.locator('[name="name"]').fill('Sam Test'); await popup.locator('[name="email"]').fill('sam@example.com'); await popup.locator('[name="note"]').fill('A note');
+    const again = popup.locator('.wwm-again'), tap = await again.boundingBox();
+    if (tap.height < 44) fail(where, `"Start over" is only ${tap.height}px tall`);
+    await shoot('start-over');
+    await page.evaluate(() => { document.documentElement.dataset.theme = 'night'; }); await shoot('night-start-over');
+    await page.evaluate(() => { document.documentElement.dataset.theme = 'day'; }); await again.click(); await asks('What do you need?'); await shoot('started-over');
+    if (await popup.locator('.wwm-count').textContent() || await popup.locator('.wwm-back').isVisible()) fail(where, 'starting over kept the count or Back');
+    await popup.locator(`[data-go="${site.id}"]`).click(); await asks(FLOW.questions[siteSteps[0][0]].ask);
+    if (await popup.locator('[aria-pressed="true"]').count()) fail(where, 'starting over kept an answer');
+    await popup.locator('.wwm-back').click(); await toLast();
+    if (await popup.locator('[name="name"], [name="email"], [name="note"]').evaluateAll((els) => els.some((e) => e.value))) fail(where, 'starting over kept the name, the email or the note');
+    await popup.locator('.wwm-close').click();
+    await closed();
     await page.goto(`${base}/work/`); await page.waitForTimeout(3500);
     if (new URL(page.url()).pathname !== '/work/') fail(where, `opened /work/ but ended on ${page.url()}`);
     await ask.scrollIntoViewIfNeeded(); await shoot('work');

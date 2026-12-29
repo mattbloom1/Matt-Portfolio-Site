@@ -96,7 +96,7 @@ function buildStamps() {
     b.dataset.id = s.id;
     b.setAttribute('aria-label', s.label);
     const art = stampImage(s.id);
-    b.innerHTML = `<img src="${art.src}" srcset="${art.srcSet}" sizes="${small ? art.miniSizes : art.sizes}" alt="${s.alt}" width="${s.ratio >= 1 ? 1000 : 682}" height="${s.ratio >= 1 ? 682 : 1000}" draggable="false" /><span class="tag">${s.label}</span>`;
+    b.innerHTML = `<span class="stamp-art"><img src="${art.src}" srcset="${art.srcSet}" sizes="${small ? art.miniSizes : art.sizes}" alt="${s.alt}" width="${s.ratio >= 1 ? 1000 : 682}" height="${s.ratio >= 1 ? 682 : 1000}" draggable="false" /></span><span class="tag">${s.label}</span>`;
     b.addEventListener('click', () => { if (!justDragged) select(s.id); });
     b.addEventListener('pointermove', (e) => { if (!dragging) nudge(b, s.id, e.clientX, e.clientY); });
     enableDrag(b, s.id);
@@ -665,7 +665,7 @@ const showDetail = (d: HTMLElement, instant = false) => {
   setModal(true);
   stage.dataset.detailOpen = '1';
   document.title = `${d.getAttribute('aria-label')} · ${sectionTitle()}`;
-  d.scrollTop = 0;
+  d.querySelector('.detail-scroll')?.scrollTo(0, 0);
   if (instant) gsap.set(d, { opacity: 1 }); // opened by its own URL: no fade through the Work list
   else gsap.fromTo(d, { opacity: 0 }, { opacity: 1, duration: T(0.35) });
   d.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });

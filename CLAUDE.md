@@ -44,7 +44,9 @@ npm run build      # static site in out/ (prebuild makes image variants and sync
   and opens it at 375x667, 320x568, 900x760 and 1024x768.
 - Fails on: a page that isn't HTTP 200, a script error, a first layout that never finishes (`html[data-boot]` still set), stamps still moving 10s after the page opened,
   a broken same-site file (4xx/5xx), or a page that scrolls sideways.
-- Fails too if the page's scrolling panel (`.content`, or `.detail` on project pages; the window itself doesn't scroll) is wider than the screen.
+- Fails too if the page's scrolling panel (`.content`, or `.detail-scroll` on project pages; the window itself doesn't scroll) is wider than the screen.
+- Fails too if the page behind an open project shows anywhere in the window: at the end of its scroll, in a shorter window, and back at the top.
+  Safari on a Mac also cuts off things that Linux WebKit draws whole (fixed bars inside a scrolling panel, wide blurred filters), and these checks can't see that. Keep both out of the CSS.
 - Fails too if the browser's Back or Forward leaves the wrong page on screen (home, Work, a project, About; both engines, 1440 and 390).
 - Screenshots (JPEG, day theme) of each page at each size, one per screenful top to bottom (`-1.jpg`, `-2.jpg`, ... up to 8),
   plus `report.json` (sha, failures, file list).
@@ -89,6 +91,7 @@ To move Playwright to a new version, change that image tag and `playwright@` in 
   The old engravings on its stamps are `public/work-with-me/<path id>.webp` and `-s.webp` (phones and small stamps), listed in `ART` in `workWithMe.ts`: ink #141414 on
   transparent, public domain art only.
   An answer with `say` opens a text box that has to be filled in; every "Something else" has one. Who it's for, when and budget are asked on every path and can't be skipped (Matt).
+  The last step has "Start over" beside Send: it forgets every answer, the name and the address, and goes back to the stamps.
   Bots are stopped by Vercel BotID Basic (free, invisible, no keys): the popup wraps its own request (`initBotId`) and the mailer checks it before anything counts or is sent.
   The check only answers on Vercel, so prove a change to it on a preview or live, never locally. Any element with `data-work-with-me` opens it.
 - Fonts: `src/app/fonts.ts`. Branding and positioning: `docs/brand-positioning.md`. `docs/wireframes-site-structure.md` is the first plan; the built site has moved on from it.
