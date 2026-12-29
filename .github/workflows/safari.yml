@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-26, macos-15, macos-14]
+        os: [macos-26, macos-15]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
@@ -27,7 +27,7 @@ jobs:
       - run: node scripts/check/safari.mjs 2>&1 | tee safari.log
       - if: always()
         env:
-          REF: refs/ci/safari/${{ github.ref_name }}/${{ matrix.os }}
+          REF: refs/ci/safari-${{ matrix.os }}/${{ github.ref_name }}
         run: |
           mkdir -p safari-results; cp safari.log safari-results/ || true
           cd safari-results
