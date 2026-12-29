@@ -1,0 +1,28 @@
+name: Safari
+on:
+  push:
+    branches: [claude/safari-fixes]
+permissions:
+  contents: write
+jobs:
+  safari:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo safaridriver --enable
+      - run: sw_vers; system_profiler SPDisplaysDataType
+      - run: node scripts/check/safari.mjs
+        env:
+          CHECK_URL: https://www.matthewsbloomfield.com
+      - if: always()
+        env:
+          REF: refs/ci/safari/${{ github.ref_name }}
+        run: |
+          cd safari-results
+          git init -q -b shots
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Safari screenshots at ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:${REF}"
