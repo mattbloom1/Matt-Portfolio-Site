@@ -894,7 +894,7 @@ html.wwm-open, html.wwm-open body { overflow: clip; }
 .wwm-next[aria-disabled='true'] { opacity: .5; cursor: default; }
 .wwm-status { margin: 12px 0 0; font-style: italic; } .wwm-status:empty { display: none; } .wwm-status:has(+ .wwm-next) { margin: 0 0 14px; }
 .wwm-end { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.wwm-again { font: 500 16px var(--mono); letter-spacing: .12em; text-transform: lowercase; color: inherit; background: none; border: 0; padding: 0 8px; margin-right: -8px; min-height: 44px; cursor: pointer; }
+.wwm-again { font: 500 16px var(--mono); letter-spacing: .12em; text-transform: lowercase; color: inherit; background: none; border: 0; padding: 0 0 0 8px; min-height: 44px; cursor: pointer; }
 .wwm-check { margin: 0 0 18px; }
 .wwm-check summary { cursor: pointer; font: 500 16px/44px var(--mono); letter-spacing: .1em; text-transform: lowercase; }
 .wwm-check dl { margin: 0; } .wwm-check dl > div { padding: 10px 0; border-top: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); }
