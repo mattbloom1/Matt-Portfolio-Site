@@ -46,6 +46,7 @@ const edge = ([across, down, r]: [number, number, number]) => {
 /** A path's stamp. With its note it's one of the five to pick from; without, the small one that stays beside the questions. */
 const stamp = (p: Path, note = '') => `<span class="wwm-stamp" data-path="${p.id}"><span class="wwm-perf">${art(p.id, !note)}<span class="wwm-name">${esc(p.name)}</span>${note && `<span class="wwm-note">${esc(note).replace(/\bor .*/, '<span class="wwm-or">$&</span>')}</span>`}<span class="wwm-no">${p.no}</span></span></span>`;
 const BACK_ICON = '<svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7.5 2L3.5 6l4 4"/></svg>';
+const AGAIN_ICON = '<svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.2 4.4A4.2 4.2 0 1 1 1.8 6.6M2 1.8v2.7h2.7"/></svg>';
 /** A round cancellation mark with today's date, for the stamp once the answers have gone. */
 const postmark = () => {
   const d = new Date();
@@ -132,7 +133,7 @@ export function initWorkWithMe(): () => void {
     <label class="wwm-field">Anything else? You can leave this empty<textarea name="note" rows="3" maxlength="3000">${esc(contact.note)}</textarea></label>
     <input class="hp" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
     <details class="wwm-check"><summary>Look over your answers</summary><dl>${trail().map((id, i) => `<div><dt>${esc(QUESTIONS[id].ask)}</dt><dd>${esc(said(id))} <button type="button" data-to="${i + 1}" aria-label="Change your answer to: ${esc(QUESTIONS[id].ask)}">Change</button></dd></div>`).join('')}</dl></details>
-    <button type="submit" class="wwm-next">Send</button>
+    <div class="wwm-end"><button type="submit" class="wwm-next">Send</button><button type="button" class="wwm-again">${AGAIN_ICON} Start over</button></div>
     <p class="wwm-status" role="alert"></p>`;
   const done = () => `<div class="wwm-done"><div class="wwm-sent">${stamp(path as Path)}${postmark()}</div><h2 id="wwm-q" tabindex="-1">Sent. Thanks, ${esc(contact.name.trim().split(/\s+/)[0])}.</h2><p>Your answers are in my inbox. I’ll write back to <b>${esc(contact.email.trim())}</b>.</p><button type="button" class="wwm-next" data-done>Close</button></div>`;
 
@@ -155,6 +156,8 @@ export function initWorkWithMe(): () => void {
     btn.textContent = answers[id].pick.length || words(id) || needsWords(id) ? 'Next' : 'Skip';
   }
   const go = (to: number) => { const dir = to > at ? 1 : -1; at = to; show(dir); };
+  /** Forgets every answer, the name and the address. */
+  const clear = () => { path = null; answers = {}; contact.name = contact.email = contact.note = ''; };
   const back = () => { if (at && !sending) go(at - 1); };
 
   /** Scrolls the popup, and only the popup, until the field being typed in is on screen, with the button under it if both fit. */
@@ -204,7 +207,7 @@ export function initWorkWithMe(): () => void {
     document.documentElement.classList.remove('wwm-open');
     window.clearTimeout(timer); timer = 0;
     if (history.state?.workWithMe) history.back();
-    if (sent) { sent = false; path = null; answers = {}; contact.name = contact.email = contact.note = ''; at = 0; }
+    if (sent) { sent = false; clear(); at = 0; }
     opener?.focus({ preventScroll: true });
   };
   const onPop = () => {
@@ -222,6 +225,7 @@ export function initWorkWithMe(): () => void {
     if (el.classList.contains('wwm-close') || 'done' in el.dataset) { close(); return; }
     if (sending) return;
     if (el === backBtn) { back(); return; }
+    if (el.classList.contains('wwm-again')) { clear(); go(0); return; }
     if (el.dataset.to) { go(Number(el.dataset.to)); return; }
     if (timer) return; // already on the way to the next question
     if (el.dataset.go) {

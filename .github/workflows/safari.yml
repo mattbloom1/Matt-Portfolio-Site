@@ -6,19 +6,30 @@ permissions:
   contents: write
 jobs:
   safari:
-    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-15, macos-14]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && npm run build
+        env:
+          NEXT_PUBLIC_SANITY_PROJECT_ID: ${{ vars.NEXT_PUBLIC_SANITY_PROJECT_ID }}
+          NEXT_PUBLIC_SANITY_DATASET: ${{ vars.NEXT_PUBLIC_SANITY_DATASET }}
       - run: sudo safaridriver --enable
       - run: sw_vers; system_profiler SPDisplaysDataType
-      - run: node scripts/check/safari.mjs
-        env:
-          CHECK_URL: https://www.matthewsbloomfield.com
+      - run: node scripts/check/safari.mjs 2>&1 | tee safari.log
       - if: always()
         env:
-          REF: refs/ci/safari/${{ github.ref_name }}
+          REF: refs/ci/safari/${{ github.ref_name }}/${{ matrix.os }}
         run: |
+          mkdir -p safari-results; cp safari.log safari-results/ || true
           cd safari-results
           git init -q -b shots
           git config user.name "github-actions[bot]"

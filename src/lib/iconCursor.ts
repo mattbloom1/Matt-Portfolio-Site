@@ -44,7 +44,7 @@ export function initIconCursor(): () => void {
     if (!shown || e.pointerType !== 'mouse' || e.button !== 0) return;
     const t = e.target as HTMLElement;
     if (t.closest('a, button, summary, input, select, textarea')) return hide(); // never stamp on a control
-    const d = t.closest('.detail[data-icon-cursor]') as HTMLElement | null;
+    const d = t.closest('.detail[data-icon-cursor] .detail-scroll') as HTMLElement | null;
     if (!d) return;
     const st = document.createElement('img');
     st.className = 'icon-stamp';

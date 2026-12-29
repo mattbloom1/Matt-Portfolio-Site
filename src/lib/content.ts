@@ -250,6 +250,7 @@ function workViews(items: Project[], noun: string, defaultMeta: string) {
     <div class="detail" id="d-${esc(p.slug)}"${(p.extras?.cursorIcons || []).length ? ` data-icon-cursor="${esc(JSON.stringify(p.extras!.cursorIcons!.filter((u) => safeUrl(u)).map((u) => encodeURI(safeUrl(u)))))}"` : ''} role="dialog" aria-modal="true" aria-label="${esc(p.title)}" hidden>
       <button type="button" class="detail-close" data-close aria-label="Close details">Close ${X_ICON}</button>
       ${stepper(p)}
+      <div class="detail-scroll">
       <div class="detail-inner">
         <div class="detail-img${safeUrl(p.heroImage) ? ' has-img' : ''}" style="${bg(p, i)}"></div>
         <div class="detail-text">
@@ -265,6 +266,7 @@ function workViews(items: Project[], noun: string, defaultMeta: string) {
       ${kitHtml(p)}
       ${galleryHtml(p)}
       ${extrasHtml(p)}
+      </div>
     </div>`;
   return { card, detail };
 }

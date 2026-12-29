@@ -44,7 +44,7 @@ npm run build      # static site in out/ (prebuild makes image variants and sync
   and opens it at 375x667, 320x568, 900x760 and 1024x768.
 - Fails on: a page that isn't HTTP 200, a script error, a first layout that never finishes (`html[data-boot]` still set), stamps still moving 10s after the page opened,
   a broken same-site file (4xx/5xx), or a page that scrolls sideways.
-- Fails too if the page's scrolling panel (`.content`, or `.detail` on project pages; the window itself doesn't scroll) is wider than the screen.
+- Fails too if the page's scrolling panel (`.content`, or `.detail-scroll` on project pages; the window itself doesn't scroll) is wider than the screen.
 - Fails too if the browser's Back or Forward leaves the wrong page on screen (home, Work, a project, About; both engines, 1440 and 390).
 - Screenshots (JPEG, day theme) of each page at each size, one per screenful top to bottom (`-1.jpg`, `-2.jpg`, ... up to 8),
   plus `report.json` (sha, failures, file list).

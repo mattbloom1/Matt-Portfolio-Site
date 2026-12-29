@@ -1,8 +1,8 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { execFileSync, spawn } from 'node:child_process';
 import { join } from 'node:path';
+import { serve } from './serve.mjs';
 const OUT = 'safari-results';
-const base = process.env.CHECK_URL;
 await mkdir(OUT, { recursive: true });
 const driver = spawn('safaridriver', ['-p', '4555'], { stdio: 'inherit' });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -23,21 +23,31 @@ const shot = async (tag) => {
   execFileSync('screencapture', ['-x', join(OUT, `${tag}-screen.png`)]);
   await writeFile(join(OUT, `${tag}-driver.png`), Buffer.from(await call('GET', `${at}/screenshot`), 'base64'));
 };
-try {
+const walk = async (base, pre) => {
+  const snap = (t) => shot(`${pre}-${t}`);
+  const log = async (t) => console.log(pre, t, await run(`const d=document.querySelector('.detail:not([hidden])'), b=d&&d.querySelector('.detail-steps'); return JSON.stringify([innerWidth, innerHeight, devicePixelRatio, d&&d.getBoundingClientRect(), b&&b.getBoundingClientRect(), document.elementFromPoint(innerWidth/2, innerHeight-10)?.className])`));
   await go(base + '/');
   await run(`localStorage.setItem('theme.v1', 'day')`);
   await call('POST', `${at}/window/rect`, { x: 60, y: 30, width: 1323, height: 840 });
   const h = await run('return innerHeight');
   await call('POST', `${at}/window/rect`, { x: 60, y: 30, width: 1323, height: 840 + 753 - h });
-  await go(base + '/'); await wait(5000);
-  console.log(await run('return JSON.stringify([innerWidth, innerHeight, devicePixelRatio, navigator.userAgent])'));
-  await shot('home');
-  await click('.stamp[data-id="work"]'); await wait(3000); await shot('work');
-  await run(`document.querySelector('.content').scrollTop = 500`); await wait(800);
+  await go(base + '/'); await wait(5000); await log('home'); await snap('home');
+  await run(`document.querySelector('.stamp[data-id="posters"]').dispatchEvent(new PointerEvent('pointermove', {bubbles:true, clientX: 700, clientY: 300}))`); await wait(700); await snap('home-hover');
+  await click('.stamp[data-id="work"]'); await wait(3000); await snap('work');
   await run(`document.querySelector('[data-detail="d-docuease"]').scrollIntoView({block:'center'})`); await wait(800);
-  await click('[data-detail="d-docuease"]'); await wait(2500); await shot('docuease');
-  await run(`document.querySelector('.detail:not([hidden])').scrollTop = 300`); await wait(800); await shot('docuease-scrolled');
-  await go(base + '/work/docuease/'); await wait(4000); await shot('docuease-direct');
+  await click('[data-detail="d-docuease"]'); await wait(2500); await log('docuease'); await snap('docuease');
+  await run(`const d=document.querySelector('.detail:not([hidden])'); (d.querySelector('.detail-scroll')||d).scrollTop = 300`); await wait(800); await snap('docuease-scrolled');
+  await call('POST', `${at}/window/rect`, { x: 60, y: 30, width: 1100, height: 700 }); await wait(800); await log('smaller'); await snap('docuease-smaller');
+  await go(base + '/work/docuease/'); await wait(4000); await snap('docuease-direct');
+  await run(`localStorage.setItem('theme.v1', 'night')`); await go(base + '/'); await wait(5000); await snap('home-night');
+  await run(`document.querySelector('.footer [data-work-with-me]').click()`); await wait(1500); await snap('popup');
+  await run(`localStorage.setItem('theme.v1', 'day')`);
+};
+try {
+  await walk('https://www.matthewsbloomfield.com', 'live');
+  const server = await serve();
+  await walk(`http://127.0.0.1:${server.address().port}`, 'new');
 } catch (e) { console.log(e); await writeFile(join(OUT, 'error.txt'), String(e.stack)); }
 await call('DELETE', at).catch(() => {});
 driver.kill();
+process.exit(0);
