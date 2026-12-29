@@ -12,7 +12,8 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: checks-${{ github.event_name }}-${{ github.ref }}
+  # For a delete, github.ref is main whichever branch went, so the deleted branch's own name keeps the runs apart.
+  group: checks-${{ github.event_name }}-${{ github.event_name == 'delete' && github.event.ref || github.ref }}
   cancel-in-progress: true
 jobs:
   checks:
@@ -99,16 +100,10 @@ jobs:
           git add -A
           git commit -qm "Van screenshots for ${GITHUB_REF_NAME} at ${GITHUB_SHA} (check: ${{ steps.run.outcome }})"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:${REF}"
-  # A deleted branch takes its screenshots with it.
+  # A deleted branch takes its screenshots with it, and so does any earlier one whose screenshots were missed.
   forget:
     if: github.event_name == 'delete' && github.event.ref_type == 'branch'
     runs-on: ubuntu-latest
     steps:
-      - env:
-          GH_TOKEN: ${{ github.token }}
-          BRANCH: ${{ github.event.ref }}
-        run: |
-          gh api -X DELETE "repos/${GITHUB_REPOSITORY}/git/refs/ci/screenshots/${BRANCH}" || true
-          for ref in $(gh api "repos/${GITHUB_REPOSITORY}/git/matching-refs/ci/van/${BRANCH}/" --jq '.[].ref'); do
-            gh api -X DELETE "repos/${GITHUB_REPOSITORY}/git/${ref}" || true
-          done
+      - uses: actions/checkout@v4
+      - run: node scripts/check/forget.mjs
