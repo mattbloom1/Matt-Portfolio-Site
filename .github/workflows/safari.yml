@@ -24,6 +24,13 @@ jobs:
           NEXT_PUBLIC_SANITY_DATASET: ${{ vars.NEXT_PUBLIC_SANITY_DATASET }}
       - run: sudo safaridriver --enable
       - run: sw_vers; system_profiler SPDisplaysDataType
+      - run: |
+          defaults read com.apple.universalaccess reduceMotion || true
+          sudo defaults write com.apple.universalaccess reduceMotion -bool false || true
+          defaults write com.apple.universalaccess reduceMotion -bool false || true
+          defaults read com.apple.universalaccess reduceMotion || true
+          sudo sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" "select client,service from access where client like '%bash%' or client like '%provisioner%'" || true
+      - run: swift scripts/check/retina.swift || true
       - run: node scripts/check/safari.mjs 2>&1 | tee safari.log
       - if: always()
         env:

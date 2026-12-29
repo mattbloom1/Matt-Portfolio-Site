@@ -23,13 +23,9 @@ const shot = async (tag) => {
   execFileSync('screencapture', ['-x', join(OUT, `${tag}-screen.png`)]);
   await writeFile(join(OUT, `${tag}-driver.png`), Buffer.from(await call('GET', `${at}/screenshot`), 'base64'));
 };
-// Does this Mac draw anything at all?
-await call('POST', `${at}/window/rect`, { x: 0, y: 30, width: 1000, height: 640 });
-await go('data:text/html,<body style="background:gold"><h1>plain page</h1><div style="will-change:transform;width:200px;height:200px;background:teal">layer</div>'); await wait(1500); await shot('plain');
-await go('https://www.matthewsbloomfield.com/'); await wait(5000); console.log('visible', await run('return document.visibilityState + " " + document.querySelectorAll(".stamp").length + document.documentElement.className + JSON.stringify(document.documentElement.dataset)')); await shot('small');
 const walk = async (base, pre) => {
   const snap = (t) => shot(`${pre}-${t}`);
-  const log = async (t) => console.log(pre, t, await run(`const d=document.querySelector('.detail:not([hidden])'), b=d&&d.querySelector('.detail-steps'); return JSON.stringify([innerWidth, innerHeight, devicePixelRatio, d&&d.getBoundingClientRect(), b&&b.getBoundingClientRect(), document.elementFromPoint(innerWidth/2, innerHeight-10)?.className])`));
+  const log = async (t) => console.log(pre, t, await run(`const d=document.querySelector('.detail:not([hidden])'), b=d&&d.querySelector('.detail-steps'); return JSON.stringify([innerWidth, innerHeight, devicePixelRatio, d&&d.getBoundingClientRect(), b&&b.getBoundingClientRect(), document.elementFromPoint(innerWidth/2, innerHeight-10)?.className, matchMedia('(prefers-reduced-motion: reduce)').matches])`));
   await go(base + '/');
   await run(`localStorage.setItem('theme.v1', 'day')`);
   await call('POST', `${at}/window/rect`, { x: 60, y: 30, width: 1323, height: 840 });

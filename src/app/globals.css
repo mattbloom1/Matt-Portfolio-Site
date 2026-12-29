@@ -40,12 +40,12 @@ html[data-boot] *, html[data-boot] *::before, html[data-boot] *::after { transit
 .stamp {
   position: absolute; display: block; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto;
   will-change: transform; -webkit-tap-highlight-color: transparent;
-  --lift: 0 12px 28px 4px rgba(0,0,0,.26);
+  --lift: 0 12px 28px .9cqw rgba(0,0,0,.26);
 }
 /* The soft shadow is a box-shadow on a box just inside the perforations (--lift), not a drop-shadow filter: Safari on a Mac cuts a
    blurred filter off in a straight line at the edge of a moving or tilted stamp. Only the thin contact shadow is a filter. */
-.stamp-art { display: block; position: relative; transition: opacity .35s; }
-.stamp-art::before { content: ''; position: absolute; inset: 4.5% 3%; box-shadow: var(--lift); pointer-events: none; }
+.stamp-art { display: block; position: relative; container-type: inline-size; transition: opacity .35s; }
+.stamp-art::before { content: ''; position: absolute; inset: 1.8cqw; box-shadow: var(--lift); pointer-events: none; } /* the perforations are 1.8% of the width deep */
 .stamp img {
   display: block; position: relative; width: 100%; height: auto; user-select: none; -webkit-user-drag: none;
   filter: drop-shadow(1px 2px 1px rgba(0,0,0,.28));
@@ -135,7 +135,7 @@ html[data-boot] *, html[data-boot] *::before, html[data-boot] *::after { transit
   .content { padding: 12px 14px 24px; }
   .lead { font-size: 24px; }
 }
-@media (prefers-reduced-motion: reduce) { .stamp { --lift: 0 6px 16px 3px rgba(0,0,0,.25); } .stamp img { filter: none; } }
+@media (prefers-reduced-motion: reduce) { .stamp { --lift: 0 6px 16px .9cqw rgba(0,0,0,.25); } .stamp img { filter: none; } }
 [hidden] { display: none !important; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 
@@ -166,7 +166,7 @@ html[data-boot] *, html[data-boot] *::before, html[data-boot] *::after { transit
 .stamp { touch-action: pinch-zoom; }
 .stamps[data-mode='nav'] .stamp:hover, .stamps[data-mode='nav'] .stamp:focus-visible { z-index: 10; }
 .stamp.held { z-index: 20; cursor: grabbing; }
-.stamp.held { --lift: 0 24px 48px 4px rgba(0,0,0,.3); }
+.stamp.held { --lift: 0 24px 48px .9cqw rgba(0,0,0,.3); }
 .stamp.held img { filter: drop-shadow(2px 4px 3px rgba(0,0,0,.25)); }
 
 /* labels under the mini stamps on detail pages */
@@ -394,7 +394,7 @@ body:has(#stage[data-state='page']) .footer { opacity: 0; pointer-events: none; 
 /* Phones: the blend-mode corner shading and the heavy shadow get clipped to a hard edge on tilted stamps, so keep both simple. */
 @media (max-width: 639px) {
   .stamp::after { mix-blend-mode: normal; background: linear-gradient(135deg, rgba(0,0,0,0) 48%, rgba(0,0,0,.1) 100%); }
-  .stamp { --lift: 0 3px 8px 2px rgba(0,0,0,.25); will-change: auto; }
+  .stamp { --lift: 0 3px 8px .9cqw rgba(0,0,0,.25); will-change: auto; }
   .stamp img { filter: none; }
 }
 
@@ -481,7 +481,7 @@ html.lb-open, html.lb-open body { overflow: clip; }
 :root[data-theme='night'] .stage[data-state='page'] .panel-head { background: #0a0b0e; color: var(--ink); }
 :root[data-theme='night'] .drawing { filter: invert(1); } /* charcoal strokes flip to chalk; the emailed doodle still flattens onto light paper */
 :root[data-theme='night'] .grain { mix-blend-mode: screen; opacity: .08; }
-:root[data-theme='night'] .stamp { --lift: 0 12px 28px 4px rgba(0,0,0,.55); }
+:root[data-theme='night'] .stamp { --lift: 0 12px 28px .9cqw rgba(0,0,0,.55); }
 :root[data-theme='night'] .stamp img { filter: drop-shadow(1px 2px 1px rgba(0,0,0,.5)); }
 :root[data-theme='night'] .filmstrip { --fs-hole: #ece9e2; }
 :root[data-theme='night'] .icon-cursor, :root[data-theme='night'] .icon-stamp { filter: invert(1); } /* black icon strokes flip to white */
