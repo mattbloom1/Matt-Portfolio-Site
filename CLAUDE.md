@@ -63,7 +63,8 @@ Screenshots are kept in two places:
   mkdir -p /tmp/shots && git archive FETCH_HEAD | tar -x -C /tmp/shots && cat /tmp/shots/report.json
   ```
   Check `report.json`'s `sha` matches the commit you pushed, then open the `.jpg` files with the Read tool and look at each one.
-  The ref is deleted when its branch is.
+  When a branch is deleted, `scripts/check/forget.mjs` removes every `refs/ci/` ref whose branch no longer exists (`--list` only prints them).
+  Name a one-off set of pictures `refs/ci/<kind>/<branch>`, with the branch's exact name, or the next clean-up takes it.
 
 To run the checks yourself: `npm run build && npm i --no-save playwright@1.65.1 && npx playwright install chromium webkit && node scripts/check/run.mjs`
 (results in `check-results/`).
