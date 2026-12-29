@@ -1,0 +1,15 @@
+{
+  "sha": "2004c83f407624a27715f4b8bb0349e3dfcdb141",
+  "branch": "main",
+  "ok": true,
+  "failures": [],
+  "notes": [
+    "webkit 390: turned from -0.78, 0.12 to -1.62, -0.04"
+  ],
+  "screenshots": [
+    "webkit-390-open.jpg",
+    "webkit-390-turned.jpg",
+    "webkit-390-inside.jpg",
+    "webkit-390-pieces.jpg"
+  ]
+}
